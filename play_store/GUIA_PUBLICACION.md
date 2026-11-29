@@ -180,7 +180,7 @@ Sin clave, la app funciona, pero la búsqueda de canciones muestra «Búsqueda n
      | Huella | Para qué sirve | Dónde se saca |
      | --- | --- | --- |
      | Clave de firma de apps | La app instalada desde Play | Play Console → **Prueba y lanzamiento → Integridad de la app → Firma de apps** → «Certificado de la clave de firma de apps» |
-     | Clave de subida | Un APK de lanzamiento instalado a mano | Play Console, misma página → «Certificado de la clave de subida» |
+     | Clave de subida | Un APK de lanzamiento instalado a mano | `3A:8C:4E:55:D8:46:7C:58:D7:43:21:68:A6:9E:2F:82:0D:A9:A1:B3` (también en Play Console, misma página → «Certificado de la clave de subida») |
      | Depuración de esta PC | `flutter run` | `04:51:EF:4B:49:4F:E7:9F:DE:13:ED:25:20:DD:84:5D:86:32:8A:B8` |
    - **Restricciones de API → Restringir clave →** marca solo **YouTube Data API v3**.
 5. Copia `youtube_api.example.json` como `youtube_api.json` en la raíz del proyecto y pega ahí la clave. **`youtube_api.json` no se sube a GitHub** (está en `.gitignore`).
