@@ -6,6 +6,7 @@ import 'package:http/http.dart' as http;
 import '../core/constants.dart';
 import '../core/text_utils.dart';
 import '../models/station_model.dart';
+import 'remote_json_loader.dart';
 import 'storage_service.dart';
 
 /// Resultado de cargar el catálogo híbrido.
@@ -59,32 +60,16 @@ class RadioApiService {
 
   /// Catálogo curado: primero GitHub, luego la última copia descargada y, si
   /// todo falla, el JSON empaquetado en la app.
-  Future<(List<Station>, bool)> _loadCurated() async {
-    try {
-      final response = await _client
-          .get(Uri.parse(AppConstants.curatedJsonUrl), headers: _headers)
-          .timeout(AppConstants.networkTimeout);
-      if (response.statusCode == 200) {
-        final body = utf8.decode(response.bodyBytes);
-        final stations = parseCuratedJson(body);
-        if (stations.isNotEmpty) {
-          await _storage.saveCuratedCache(body);
-          return (stations, true);
-        }
-      }
-    } catch (_) {
-      // Sin conexión o repositorio privado: se usa la copia local.
-    }
-
-    final cached = _storage.getCuratedCache();
-    if (cached != null) {
-      final stations = parseCuratedJson(cached);
-      if (stations.isNotEmpty) return (stations, false);
-    }
-
-    final bundled = await _bundle.loadString(AppConstants.curatedAssetPath);
-    return (parseCuratedJson(bundled), false);
-  }
+  Future<(List<Station>, bool)> _loadCurated() => loadJsonWithFallback(
+        client: _client,
+        bundle: _bundle,
+        url: AppConstants.curatedJsonUrl,
+        assetPath: AppConstants.curatedAssetPath,
+        cached: _storage.getCuratedCache(),
+        saveCache: _storage.saveCuratedCache,
+        parse: parseCuratedJson,
+        isUsable: (stations) => stations.isNotEmpty,
+      );
 
   /// Emisoras peruanas de Radio Browser ordenadas por popularidad. Devuelve
   /// `null` si ningún servidor espejo respondió.

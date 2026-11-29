@@ -1,12 +1,19 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:math';
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
-import 'package:radios_peru_mix/core/constants.dart';
-import 'package:radios_peru_mix/models/station_model.dart';
-import 'package:radios_peru_mix/services/audio_handler.dart';
+import 'package:auralis/core/constants.dart';
+import 'package:auralis/models/station_model.dart';
+import 'package:auralis/providers/music_provider.dart';
+import 'package:auralis/services/audio_handler.dart';
+import 'package:auralis/services/music_catalog_service.dart';
+import 'package:auralis/services/music_video_controller.dart';
+import 'package:auralis/services/storage_service.dart';
+import 'package:auralis/services/youtube_api_service.dart';
 
 /// Reproductor falso que registra las llamadas sin usar plugins nativos.
 class FakeRadioPlayer implements RadioPlayer {
@@ -155,8 +162,219 @@ http.Client fakeHttpClient({
   });
 }
 
-http.Response _json(Object body) => http.Response.bytes(
+http.Response _json(Object body, [int statusCode = 200]) => http.Response.bytes(
       utf8.encode(jsonEncode(body)),
-      200,
+      statusCode,
       headers: {'content-type': 'application/json'},
+    );
+
+// -----------------------------------------------------------------------------
+// Música
+// -----------------------------------------------------------------------------
+
+/// Reproductor de video falso: registra las órdenes y deja emitir estados.
+class FakeMusicVideoController implements MusicVideoController {
+  final StreamController<VideoState> _states = StreamController.broadcast();
+
+  final List<String> loaded = [];
+  final List<String> playlists = [];
+  int plays = 0;
+  int pauses = 0;
+  int stops = 0;
+  int nexts = 0;
+  int previouses = 0;
+  bool? shuffle;
+  bool? loop;
+
+  @override
+  VideoInfo? currentVideo;
+
+  void emit(VideoState state) => _states.add(state);
+
+  @override
+  Stream<VideoState> get stateStream => _states.stream;
+
+  @override
+  void loadVideo(String videoId) {
+    loaded.add(videoId);
+    currentVideo = VideoInfo(videoId: videoId);
+  }
+
+  @override
+  void loadPlaylist(String playlistId, {bool shuffle = false}) {
+    playlists.add(playlistId);
+    this.shuffle = shuffle;
+  }
+
+  @override
+  void play() => plays++;
+  @override
+  void pause() => pauses++;
+  @override
+  void stop() => stops++;
+  @override
+  void nextVideo() => nexts++;
+  @override
+  void previousVideo() => previouses++;
+  @override
+  void setShuffle(bool shuffle) => this.shuffle = shuffle;
+  @override
+  void setLoop(bool loop) => this.loop = loop;
+
+  @override
+  Widget buildView() => const ColoredBox(color: Color(0xFF000000));
+
+  @override
+  void dispose() => _states.close();
+}
+
+/// Video de la API de YouTube (`videos.list`) de ejemplo.
+Map<String, Object> youtubeVideo(
+  String id,
+  String title,
+  String channel, {
+  String duration = 'PT3M30S',
+  bool embeddable = true,
+}) =>
+    {
+      'id': id,
+      'snippet': {
+        'title': title,
+        'channelTitle': channel,
+        'thumbnails': {
+          'high': {'url': 'https://i.ytimg.com/vi/$id/hqdefault.jpg'},
+        },
+      },
+      'contentDetails': {'duration': duration},
+      'status': {'embeddable': embeddable},
+    };
+
+final List<Map<String, Object>> sampleVideos = [
+  youtubeVideo('vid_motor', 'Grupo 5 - Motor y Motivo (Video Oficial)', 'Grupo 5',
+      duration: 'PT4M5S'),
+  youtubeVideo('vid_paloma', 'Agua Marina - Paloma Ajena', 'Agua Marina - Topic',
+      duration: 'PT3M58S'),
+  youtubeVideo('vid_bloqueado', 'Video que no se puede insertar', 'Otro canal',
+      embeddable: false),
+];
+
+/// API de YouTube falsa: cada búsqueda devuelve [searchIds] y registra las
+/// peticiones para contar el cupo gastado.
+class FakeYoutube {
+  FakeYoutube({List<Map<String, Object>>? videos})
+      : videos = {
+          for (final video in videos ?? sampleVideos) video['id']! as String: video,
+        };
+
+  final Map<String, Map<String, Object>> videos;
+  final List<http.Request> requests = [];
+
+  /// Ids que devuelve la búsqueda; por defecto, todos los videos.
+  List<String>? searchIds;
+
+  /// Respuesta de error que se devuelve en lugar de los datos.
+  http.Response? failure;
+
+  int count(String endpoint) =>
+      requests.where((r) => r.url.path == '/youtube/v3/$endpoint').length;
+
+  http.Client get client => MockClient((request) async {
+        requests.add(request);
+        final failure = this.failure;
+        if (failure != null) return failure;
+        switch (request.url.path) {
+          case '/youtube/v3/search':
+            return _json({
+              'items': [
+                for (final id in searchIds ?? videos.keys)
+                  {
+                    'id': {'kind': 'youtube#video', 'videoId': id},
+                  },
+              ],
+            });
+          case '/youtube/v3/playlistItems':
+            return _json({
+              'items': [
+                for (final id in videos.keys)
+                  {
+                    'contentDetails': {'videoId': id},
+                  },
+              ],
+            });
+          case '/youtube/v3/videos':
+            final ids = request.url.queryParameters['id']!.split(',');
+            return _json({
+              'items': [for (final id in ids) ?videos[id]],
+            });
+        }
+        return http.Response('', 404);
+      });
+
+  static http.Response quotaExceeded() => _json({
+        'error': {
+          'code': 403,
+          'errors': [
+            {'reason': 'quotaExceeded', 'domain': 'youtube.quota'},
+          ],
+        },
+      }, 403);
+}
+
+/// Mixes de ejemplo: uno con playlist de YouTube y otro que usa búsqueda.
+const List<Map<String, Object>> sampleMixes = [
+  {
+    'id': 'mix_cumbia',
+    'titulo': 'Cumbia peruana',
+    'descripcion': 'Grupo 5, Agua Marina y más',
+    'color': '#FF8A3D',
+    'playlist_id': 'PLcumbia',
+    'consulta': 'cumbia peruana',
+  },
+  {
+    'id': 'mix_salsa',
+    'titulo': 'Salsa para bailar',
+    'descripcion': 'Clásicos y salsa romántica',
+    'color': '#FF4D6D',
+    'playlist_id': '',
+    'consulta': 'salsa clásica',
+  },
+];
+
+/// Sirve [mixes] como `musica_peru.json` de GitHub (503 si es `null`).
+http.Client fakeMixesClient({List<Map<String, Object>>? mixes = sampleMixes}) =>
+    MockClient((request) async {
+      if (request.url.toString() == AppConstants.musicCatalogUrl) {
+        return mixes == null ? http.Response('', 503) : _json(mixes);
+      }
+      return http.Response('', 404);
+    });
+
+/// Servicio de YouTube con la API falsa y sin el canal nativo de identidad.
+YoutubeApiService fakeYoutubeService(
+  StorageService storage,
+  FakeYoutube youtube, {
+  String apiKey = 'clave-de-prueba',
+  DateTime Function()? clock,
+}) =>
+    YoutubeApiService(
+      storage: storage,
+      client: youtube.client,
+      apiKey: apiKey,
+      identityHeaders: () async => const {'X-Android-Package': 'com.prueba'},
+      clock: clock,
+    );
+
+MusicProvider createMusicProvider({
+  required StorageService storage,
+  required FakeYoutube youtube,
+  required FakeMusicVideoController video,
+  String apiKey = 'clave-de-prueba',
+  Random? random,
+}) =>
+    MusicProvider(
+      youtube: fakeYoutubeService(storage, youtube, apiKey: apiKey),
+      catalog: MusicCatalogService(storage: storage, client: fakeMixesClient()),
+      storage: storage,
+      video: video,
+      random: random,
     );

@@ -1,0 +1,58 @@
+[
+  {
+    "id": "mix_cumbia_peruana",
+    "titulo": "Cumbia peruana",
+    "descripcion": "Grupo 5, Agua Marina, Corazón Serrano y más",
+    "color": "#FF8A3D",
+    "playlist_id": "",
+    "consulta": "cumbia peruana éxitos"
+  },
+  {
+    "id": "mix_salsa",
+    "titulo": "Salsa para bailar",
+    "descripcion": "Clásicos y salsa romántica",
+    "color": "#FF4D6D",
+    "playlist_id": "",
+    "consulta": "salsa clásica éxitos"
+  },
+  {
+    "id": "mix_rock_espanol",
+    "titulo": "Rock en español",
+    "descripcion": "Del rock peruano a los clásicos latinos",
+    "color": "#4EA8FF",
+    "playlist_id": "",
+    "consulta": "rock en español clásicos"
+  },
+  {
+    "id": "mix_criollo",
+    "titulo": "Música criolla",
+    "descripcion": "Valses, festejos y marineras",
+    "color": "#FFC93C",
+    "playlist_id": "",
+    "consulta": "música criolla peruana valses"
+  },
+  {
+    "id": "mix_huayno",
+    "titulo": "Huaynos",
+    "descripcion": "Folklore de los Andes peruanos",
+    "color": "#B98CFF",
+    "playlist_id": "",
+    "consulta": "huaynos peruanos éxitos"
+  },
+  {
+    "id": "mix_baladas",
+    "titulo": "Baladas",
+    "descripcion": "Baladas en español de siempre",
+    "color": "#FF7AC6",
+    "playlist_id": "",
+    "consulta": "baladas en español éxitos"
+  },
+  {
+    "id": "mix_urbano",
+    "titulo": "Urbano",
+    "descripcion": "Reggaetón y música urbana latina",
+    "color": "#22D3EE",
+    "playlist_id": "",
+    "consulta": "reggaeton éxitos"
+  }
+]

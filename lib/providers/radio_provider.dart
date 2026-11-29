@@ -1,7 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../core/constants.dart';
 import '../core/text_utils.dart';
@@ -53,6 +53,19 @@ class RadioProvider extends ChangeNotifier {
 
   List<Station> get featuredStations =>
       _stations.where((station) => station.esDestacada).toList();
+
+  /// Emisoras de «Radios en Vivo»: destacadas, favoritas y luego el resto del
+  /// catálogo curado, sin repetir.
+  List<Station> get liveStations {
+    final seen = <String>{};
+    return [
+      ...featuredStations,
+      ...favoriteStations,
+      ..._stations.where((s) => s.source == StationSource.curated),
+    ].where((station) => seen.add(station.id)).take(liveStationsLimit).toList();
+  }
+
+  static const int liveStationsLimit = 18;
 
   Future<void> loadStations() async {
     if (_isLoading) return;
@@ -185,7 +198,12 @@ class RadioProvider extends ChangeNotifier {
 
   bool isCurrent(Station station) => _current?.id == station.id;
 
+  /// Se llama al empezar a sonar una radio; `main.dart` cierra aquí la música
+  /// para que no suenen las dos a la vez.
+  VoidCallback? onPlaybackStart;
+
   Future<void> play(Station station) async {
+    onPlaybackStart?.call();
     _current = station;
     _status = PlaybackStatus.loading;
     _nowPlaying = null;
@@ -205,6 +223,7 @@ class RadioProvider extends ChangeNotifier {
         notifyListeners();
         await _player.pause();
       case PlaybackStatus.paused:
+        onPlaybackStart?.call();
         await _player.resume();
       case PlaybackStatus.idle:
       case PlaybackStatus.error:

@@ -1,12 +1,12 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:radios_peru_mix/models/station_model.dart';
-import 'package:radios_peru_mix/providers/radio_provider.dart';
-import 'package:radios_peru_mix/services/audio_handler.dart';
-import 'package:radios_peru_mix/services/deep_link_service.dart';
-import 'package:radios_peru_mix/services/radio_api_service.dart';
-import 'package:radios_peru_mix/services/share_service.dart';
-import 'package:radios_peru_mix/services/storage_service.dart';
+import 'package:auralis/models/station_model.dart';
+import 'package:auralis/providers/radio_provider.dart';
+import 'package:auralis/services/audio_handler.dart';
+import 'package:auralis/services/deep_link_service.dart';
+import 'package:auralis/services/radio_api_service.dart';
+import 'package:auralis/services/share_service.dart';
+import 'package:auralis/services/storage_service.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'helpers/fakes.dart';
@@ -188,8 +188,10 @@ void main() {
 
   test('recuerda el tema elegido', () async {
     final provider = await createProvider(load: false);
-    expect(provider.themeMode, ThemeMode.system);
-    await provider.setThemeMode(ThemeMode.dark);
-    expect(storage.getThemeMode(), ThemeMode.dark);
+    // La versión 2 empieza en modo oscuro, como el diseño.
+    expect(provider.themeMode, ThemeMode.dark);
+    await provider.setThemeMode(ThemeMode.light);
+    expect(storage.getThemeMode(), ThemeMode.light);
+    expect((await createProvider(load: false)).themeMode, ThemeMode.light);
   });
 }

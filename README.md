@@ -1,6 +1,6 @@
-# 📻 Radios Perú Mix
+# 📻 Auralis
 
-Directorio y reproductor de emisoras de radio peruanas en vivo (nacionales, regionales y locales) para **Android** e **iOS**, hecho con **Flutter**.
+Auralis (antes **Radios Perú Mix**) es un directorio y reproductor de emisoras de radio peruanas en vivo (nacionales, regionales y locales), con música de YouTube y playlists propias, para **Android** e **iOS**. Está hecho con **Flutter**.
 
 La especificación completa está en [documentacion_proyecto_radio.md](documentacion_proyecto_radio.md).
 
@@ -11,14 +11,20 @@ La especificación completa está en [documentacion_proyecto_radio.md](documenta
 - **Metadatos en vivo (ICY)**: canción o programa en curso, en la app y en la notificación.
 - **Buscador y filtros** por nombre, frecuencia, departamento/región y género.
 - **Favoritos** guardados en el dispositivo, sin inicio de sesión.
+- **Música (v2):** canciones de YouTube con su reproductor oficial.
+  - **Recomendados:** mixes de `assets/data/musica_peru.json`, que también se descarga de GitHub.
+  - **Búsqueda** con la API de datos de YouTube.
+  - **Mi Mix:** playlists propias, historial y radios favoritas, todo guardado en el teléfono.
+  - El video siempre se ve: a pantalla completa o en una ventana flotante de 200 × 200. Se pausa al salir de la app, como exige YouTube.
+  - La radio y la música nunca suenan a la vez.
 - **Temporizador de apagado** de 15, 30, 45 o 60 minutos.
-- **Tema claro, oscuro o según el sistema**. El modo oscuro usa negro puro para ahorrar batería en pantallas OLED.
+- **Diseño de vidrio con brillos de neón**, en modo oscuro (predeterminado), claro o según el sistema.
 - **Compartir** la app o la emisora actual. El enlace `radiosperumix://station/<id>` abre la app reproduciendo esa emisora.
-- **Espacio para anuncios reservado**: la v1.0 sale sin publicidad y sin el SDK de AdMob (ver [Activar anuncios](#activar-anuncios-admob)).
+- **Sin publicidad propia** ni SDK de AdMob (ver [Activar anuncios](#activar-anuncios-admob)). El reproductor de YouTube puede mostrar sus propios anuncios.
 
 ## Requisitos
 
-- Flutter 3.47 o superior (Dart 3.13)
+- Flutter 3.50 o superior (Dart 3.14). Desde Flutter 3.50 los widgets de Material vienen en el paquete `material_ui`.
 - Android Studio con Android SDK para compilar en Android
 - Xcode en macOS para compilar en iOS
 
@@ -26,8 +32,10 @@ La especificación completa está en [documentacion_proyecto_radio.md](documenta
 
 ```bash
 flutter pub get
-flutter run
+flutter run --dart-define-from-file=youtube_api.json
 ```
+
+`youtube_api.json` guarda la clave de la API de YouTube y **no se sube a GitHub**. Cópialo de [`youtube_api.example.json`](youtube_api.example.json); los pasos para crear la clave están en la [guía de publicación](play_store/GUIA_PUBLICACION.md). Sin clave, la app funciona, pero la búsqueda de música muestra «Búsqueda no disponible».
 
 Pruebas y análisis estático:
 
@@ -40,25 +48,31 @@ flutter test
 
 ```text
 lib/
-├── main.dart                     # Inicializa audio en segundo plano, AdMob, Provider y deep links
+├── main.dart                         # Audio en segundo plano, Provider, deep links y exclusión radio/música
 ├── core/
-│   ├── constants.dart            # URLs, servidores de Radio Browser, bandera de AdMob, timers
-│   ├── theme.dart                # Modo Claro y Modo Oscuro
-│   ├── text_utils.dart           # Normalización de texto (búsqueda sin tildes)
-│   └── station_classifier.dart   # Deduce región, género y frecuencia de Radio Browser
-├── models/
-│   └── station_model.dart        # Clase Station con fromJson()/toJson()
+│   ├── constants.dart                # URLs, Radio Browser, YouTube, límites y timers
+│   ├── theme.dart                    # Colores de vidrio (GlassColors), neón por género, temas claro y oscuro
+│   ├── text_utils.dart               # Normalización de texto (búsqueda sin tildes)
+│   └── station_classifier.dart       # Deduce región, género y frecuencia de Radio Browser
+├── models/                           # Station, Song, Playlist y MusicMix
 ├── services/
-│   ├── radio_api_service.dart    # Servicio híbrido GitHub JSON + Radio Browser API
-│   ├── audio_handler.dart        # just_audio + audio_service, errores de stream y Sleep Timer
-│   ├── storage_service.dart      # Favoritos, tema y caché del catálogo
-│   ├── deep_link_service.dart    # Enlaces radiosperumix://station/<id>
-│   └── share_service.dart        # Textos y diálogo nativo para compartir
+│   ├── radio_api_service.dart        # Servicio híbrido GitHub JSON + Radio Browser API
+│   ├── remote_json_loader.dart       # Red → caché → JSON empaquetado (radios y mixes)
+│   ├── music_catalog_service.dart    # Mixes recomendados
+│   ├── youtube_api_service.dart      # Búsqueda y playlists de YouTube, con caché y avisos de cupo
+│   ├── music_video_controller.dart   # Contrato del reproductor de video (falso en las pruebas)
+│   ├── youtube_video_controller.dart # Reproductor oficial de YouTube (youtube_player)
+│   ├── audio_handler.dart            # just_audio + audio_service, errores de stream y Sleep Timer
+│   ├── storage_service.dart          # Favoritos, tema, playlists, historial y cachés
+│   ├── deep_link_service.dart        # Enlaces radiosperumix://station/<id>
+│   └── share_service.dart            # Textos y diálogo nativo para compartir
 ├── providers/
-│   └── radio_provider.dart       # Estado global
+│   ├── radio_provider.dart           # Estado de la radio
+│   └── music_provider.dart           # Búsqueda, playlists, cola, aleatorio y repetir
 └── ui/
-    ├── screens/                  # HomeScreen y PlayerScreen
-    └── widgets/                  # StationCard, MiniPlayer, AdSpace, StationLogo
+    ├── shell/                        # AppShell (4 pestañas), capa del video y ShellController
+    ├── screens/                      # Inicio, Buscar, Mi Mix, Playlist, Ajustes y reproductor de radio
+    └── widgets/                      # Vidrio, tarjetas, mini reproductor, hojas de playlist…
 ```
 
 ## Catálogo curado
@@ -66,12 +80,23 @@ lib/
 Para agregar, destacar o corregir emisoras, edita [`assets/data/radios_peru.json`](assets/data/radios_peru.json) y súbelo a `main`. La app lo descarga desde:
 
 ```
-https://raw.githubusercontent.com/abelreyna/Proyecto-Radio/main/assets/data/radios_peru.json
+https://raw.githubusercontent.com/abelreyna/Auralis/main/assets/data/radios_peru.json
 ```
 
 > **Importante:** el enlace *Raw* solo funciona si el repositorio es **público**. Mientras sea privado, la app usa la copia del JSON empaquetada en la versión instalada.
 
 Campos de cada emisora: `id` (único), `nombre`, `frecuencia`, `region` (departamento), `genero` (Noticias, Deportes, Cumbia, Salsa, Rock & Pop, Folklore, Baladas, Urbano o Variado), `url_stream`, `url_logo` y `es_destacada`.
+
+## Mixes recomendados
+
+[`assets/data/musica_peru.json`](assets/data/musica_peru.json) funciona igual que el catálogo de radios: se descarga de GitHub y, si no hay conexión, se usa la copia empaquetada.
+
+Cada mix tiene estos campos:
+- `id`: único.
+- `titulo` y `descripcion`.
+- `color`: en formato hexadecimal, para el brillo de la tarjeta.
+- `playlist_id`: el ID de una playlist pública de YouTube. Con él, el mix suena **sin gastar cupo de la API**.
+- `consulta`: la búsqueda que se usa si `playlist_id` está vacío. Cada vez cuesta 100 unidades del cupo diario de 10 000.
 
 ## Publicar en Google Play
 
@@ -80,13 +105,13 @@ Campos de cada emisora: `id` (único), `nombre`, `frecuencia`, `region` (departa
 - **Firma:** `tool/crear_clave_subida.ps1` crea la clave de subida en `C:\Users\ADMIN\keys\` y escribe `android/key.properties`. Ninguno de los dos se sube a GitHub. Sin `key.properties`, la versión de release se firma con la clave de depuración.
 - **Paquete para Play:**
   ```bash
-  flutter build appbundle --release
+  flutter build appbundle --release --dart-define-from-file=youtube_api.json
   ```
   El archivo queda en `build/app/outputs/bundle/release/app-release.aab`.
 - **Ícono y pantalla de carga:** `tool/generar_graficos.ps1` dibuja las imágenes. Después, `dart run flutter_launcher_icons` y `dart run flutter_native_splash:create` las aplican a Android e iOS.
 - **Capturas e imagen destacada de la ficha:** `tool/generar_promo.ps1` combina las capturas reales de `play_store/capturas_app/` con los textos de `tool/promo_textos.json`.
 - **R8:** `android/app/proguard-rules.pro` conserva las clases de los plugins de audio. Sin esas reglas, la radio suena pero no aparece la notificación con los controles y Android puede cerrar la app en segundo plano.
-- **Política de privacidad:** `docs/privacidad.html`, publicada con GitHub Pages desde la carpeta `/docs`.
+- **Política de privacidad:** `docs/privacidad.html`, publicada con GitHub Pages desde la carpeta `/docs`. Incluye la sección de YouTube que exigen sus políticas para desarrolladores.
 
 ## Pendiente para iOS
 
@@ -100,6 +125,6 @@ Campos de cada emisora: `id` (único), `nombre`, `frecuencia`, `region` (departa
    flutter pub add google_mobile_ads
    ```
 2. Agrega el ID de aplicación de AdMob en `AndroidManifest.xml` (`<meta-data android:name="com.google.android.gms.ads.APPLICATION_ID" .../>`) y en `Info.plist` (`GADApplicationIdentifier`).
-3. En `main.dart`, inicializa con `MobileAds.instance.initialize()`. En `lib/ui/widgets/ad_space.dart`, carga un `BannerAd` y muéstralo con `AdWidget`.
+3. En `main.dart`, inicializa con `MobileAds.instance.initialize()`. En `lib/ui/widgets/ad_space.dart`, carga un `BannerAd` y muéstralo con `AdWidget`. Después coloca `AdSpace` donde no tape el video de YouTube; por ejemplo, encima del mini reproductor, en `lib/ui/shell/app_shell.dart`.
 4. Cambia `AppConstants.enableAds` a `true`.
 5. Actualiza la política de privacidad y la sección de anuncios y datos en Play Console.

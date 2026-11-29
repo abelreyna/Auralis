@@ -71,7 +71,7 @@ class RadioAudioHandler extends BaseAudioHandler implements RadioPlayer {
 
   /// Canal de `MainActivity.kt` que saca la app de la pantalla de Recientes.
   static const MethodChannel _appChannel =
-      MethodChannel('com.radiosperumix.app/app');
+      MethodChannel(AppConstants.appChannelName);
 
   /// Ocupa el lugar de Detener en la notificación. Con la app en segundo
   /// plano, detener y cerrar son casi lo mismo, y así el botón se ve en todos

@@ -1,12 +1,14 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
+import '../../core/theme.dart';
 import '../../models/station_model.dart';
 import '../../providers/radio_provider.dart';
 import '../../services/audio_handler.dart';
+import 'glass.dart';
 import 'station_logo.dart';
 
-/// Tarjeta individual de cada emisora en la lista.
+/// Tarjeta de vidrio de cada emisora en la lista.
 class StationCard extends StatelessWidget {
   const StationCard({super.key, required this.station});
 
@@ -14,8 +16,7 @@ class StationCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final scheme = theme.colorScheme;
+    final glass = context.glass;
     // Solo se reconstruye la tarjeta cuando cambia algo que le afecta.
     final provider = context.read<RadioProvider>();
     final isFavorite =
@@ -24,18 +25,13 @@ class StationCard extends StatelessWidget {
         (p) => p.isCurrent(station) ? p.status : null);
     final isCurrent = status != null;
 
-    return Card(
-      elevation: 0,
-      color: isCurrent
-          ? scheme.primaryContainer
-          : scheme.surfaceContainerHighest.withValues(alpha: 0.5),
-      margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-      clipBehavior: Clip.antiAlias,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-      child: InkWell(
-        onTap: () => isCurrent
-            ? provider.togglePlayPause()
-            : provider.play(station),
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 5),
+      child: GlassPanel(
+        radius: 18,
+        glow: isCurrent ? AppColors.live : null,
+        onTap: () =>
+            isCurrent ? provider.togglePlayPause() : provider.play(station),
         child: Padding(
           padding: const EdgeInsets.fromLTRB(12, 10, 4, 10),
           child: Row(
@@ -50,9 +46,10 @@ class StationCard extends StatelessWidget {
                       station.nombre,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: theme.textTheme.titleMedium?.copyWith(
+                      style: TextStyle(
+                        color: glass.textPrimary,
                         fontWeight: FontWeight.w600,
-                        color: isCurrent ? scheme.onPrimaryContainer : null,
+                        fontSize: 16,
                       ),
                     ),
                     const SizedBox(height: 2),
@@ -62,11 +59,7 @@ class StationCard extends StatelessWidget {
                           .join(' · '),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: theme.textTheme.bodySmall?.copyWith(
-                        color: isCurrent
-                            ? scheme.onPrimaryContainer
-                            : scheme.onSurfaceVariant,
-                      ),
+                      style: TextStyle(color: glass.textSecondary, fontSize: 12.5),
                     ),
                   ],
                 ),
@@ -77,7 +70,7 @@ class StationCard extends StatelessWidget {
                 onPressed: () => provider.toggleFavorite(station),
                 icon: Icon(
                   isFavorite ? Icons.favorite : Icons.favorite_border,
-                  color: isFavorite ? scheme.primary : null,
+                  color: isFavorite ? AppColors.live : glass.textSecondary,
                 ),
               ),
             ],
@@ -95,18 +88,18 @@ class _NowPlayingIndicator extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color = Theme.of(context).colorScheme.onPrimaryContainer;
+    const color = AppColors.live;
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 4),
       child: switch (status) {
-        PlaybackStatus.loading => SizedBox.square(
+        PlaybackStatus.loading => const SizedBox.square(
             dimension: 20,
             child: CircularProgressIndicator(strokeWidth: 2, color: color),
           ),
-        PlaybackStatus.playing => Icon(Icons.graphic_eq, color: color),
-        PlaybackStatus.error => Icon(Icons.error_outline, color: color),
+        PlaybackStatus.playing => const Icon(Icons.graphic_eq, color: color),
+        PlaybackStatus.error => const Icon(Icons.error_outline, color: color),
         PlaybackStatus.paused || PlaybackStatus.idle =>
-          Icon(Icons.pause, color: color),
+          const Icon(Icons.pause, color: color),
       },
     );
   }

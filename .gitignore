@@ -54,3 +54,6 @@ app.*.map.json
 # Claves de firma: nunca subirlas
 *.jks
 *.keystore
+
+# Clave de la API de YouTube: nunca subirla (ver youtube_api.example.json)
+youtube_api.json

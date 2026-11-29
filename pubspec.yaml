@@ -1,12 +1,12 @@
-name: radios_peru_mix
-description: "Radios Perú Mix: directorio y reproductor de radios del Perú en vivo."
+name: auralis
+description: "Auralis: radios del Perú en vivo y música de YouTube en playlists propias."
 publish_to: 'none'
 
 # versionName+versionCode (Android) / CFBundleShortVersionString+CFBundleVersion (iOS)
-version: 1.0.1+2
+version: 2.0.0+3
 
 environment:
-  sdk: ^3.13.7
+  sdk: ^3.14.0
 
 dependencies:
   flutter:
@@ -28,9 +28,13 @@ dependencies:
   app_links: ^7.2.2
   # Abrir la política de privacidad en el navegador
   url_launcher: ^6.3.2
-  # Caché de logos
+  # Caché de logos y miniaturas
   cached_network_image: ^4.0.5
+  # Reproductor oficial de YouTube (pestaña Música)
+  youtube_player: ^4.0.3
   cupertino_icons: ^1.0.8
+  # Widgets de Material (desde Flutter 3.50 ya no vienen en flutter/material.dart)
+  material_ui: ^1.11.1
 
 dev_dependencies:
   flutter_test:
@@ -43,6 +47,7 @@ flutter:
   uses-material-design: true
   assets:
     - assets/data/radios_peru.json
+    - assets/data/musica_peru.json
 
 # Íconos de la app: dart run flutter_launcher_icons
 # (las imágenes se regeneran con tool/generar_graficos.ps1)
@@ -50,18 +55,18 @@ flutter_launcher_icons:
   android: true
   ios: true
   image_path: assets/icon/icon.png
-  adaptive_icon_background: "#D91023"
+  adaptive_icon_background: assets/icon/icon_background.png
   adaptive_icon_foreground: assets/icon/icon_foreground.png
-  adaptive_icon_monochrome: assets/icon/icon_foreground.png
+  adaptive_icon_monochrome: assets/icon/icon_monochrome.png
   remove_alpha_ios: true
   min_sdk_android: 24
 
 # Pantalla de carga: dart run flutter_native_splash:create
 flutter_native_splash:
-  color: "#D91023"
+  color: "#0A0E1A"
   image: assets/icon/splash.png
   android_12:
-    color: "#D91023"
+    color: "#0A0E1A"
     image: assets/icon/splash_android12.png
   android: true
   ios: true

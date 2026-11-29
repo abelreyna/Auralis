@@ -1,9 +1,9 @@
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:radios_peru_mix/core/constants.dart';
-import 'package:radios_peru_mix/models/station_model.dart';
-import 'package:radios_peru_mix/services/radio_api_service.dart';
-import 'package:radios_peru_mix/services/storage_service.dart';
+import 'package:auralis/core/constants.dart';
+import 'package:auralis/models/station_model.dart';
+import 'package:auralis/services/radio_api_service.dart';
+import 'package:auralis/services/storage_service.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'helpers/fakes.dart';

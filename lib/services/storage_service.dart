@@ -1,12 +1,14 @@
 import 'dart:convert';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../models/playlist.dart';
+import '../models/song.dart';
 import '../models/station_model.dart';
 
-/// Lectura y escritura de Favoritos y preferencias en la memoria del
-/// dispositivo. No requiere inicio de sesión.
+/// Lectura y escritura de Favoritos, playlists y preferencias en la memoria
+/// del dispositivo. No requiere inicio de sesión.
 class StorageService {
   StorageService(this._prefs);
 
@@ -19,6 +21,11 @@ class StorageService {
   static const String _kFavoriteSnapshots = 'favorite_snapshots';
   static const String _kThemeMode = 'theme_mode';
   static const String _kCuratedCache = 'curated_catalog_cache';
+  static const String _kMusicCatalogCache = 'music_catalog_cache';
+  static const String _kPlaylists = 'playlists';
+  static const String _kRecentSongs = 'recent_songs';
+  static const String _kRecentSearches = 'recent_searches';
+  static const String _kYoutubeCache = 'youtube_cache';
 
   // ---------------------------------------------------------------------------
   // Favoritos
@@ -59,11 +66,12 @@ class StorageService {
   // Tema
   // ---------------------------------------------------------------------------
 
+  /// Sin elección guardada se usa el Modo Oscuro, el diseño principal.
   ThemeMode getThemeMode() {
     final value = _prefs.getString(_kThemeMode);
     return ThemeMode.values.firstWhere(
       (mode) => mode.name == value,
-      orElse: () => ThemeMode.system,
+      orElse: () => ThemeMode.dark,
     );
   }
 
@@ -79,4 +87,59 @@ class StorageService {
 
   Future<void> saveCuratedCache(String json) =>
       _prefs.setString(_kCuratedCache, json);
+
+  /// Último `musica_peru.json` descargado correctamente desde GitHub.
+  String? getMusicCatalogCache() => _prefs.getString(_kMusicCatalogCache);
+
+  Future<void> saveMusicCatalogCache(String json) =>
+      _prefs.setString(_kMusicCatalogCache, json);
+
+  // ---------------------------------------------------------------------------
+  // Música: playlists, historial y búsquedas
+  // ---------------------------------------------------------------------------
+
+  List<Playlist> getPlaylists() => _readList(_kPlaylists, Playlist.fromJson)
+      .where((playlist) => playlist.id.isNotEmpty)
+      .toList();
+
+  Future<void> savePlaylists(List<Playlist> playlists) => _prefs.setString(
+        _kPlaylists,
+        jsonEncode(playlists.map((playlist) => playlist.toJson()).toList()),
+      );
+
+  /// Canciones escuchadas, la más reciente primero.
+  List<Song> getRecentSongs() =>
+      _readList(_kRecentSongs, Song.fromJson).where((song) => song.isValid).toList();
+
+  Future<void> saveRecentSongs(List<Song> songs) => _prefs.setString(
+        _kRecentSongs,
+        jsonEncode(songs.map((song) => song.toJson()).toList()),
+      );
+
+  List<String> getRecentSearches() =>
+      _prefs.getStringList(_kRecentSearches) ?? [];
+
+  Future<void> saveRecentSearches(List<String> searches) =>
+      _prefs.setStringList(_kRecentSearches, searches);
+
+  /// Respuestas guardadas de la API de YouTube (para ahorrar cupo).
+  String? getYoutubeCache() => _prefs.getString(_kYoutubeCache);
+
+  Future<void> saveYoutubeCache(String json) =>
+      _prefs.setString(_kYoutubeCache, json);
+
+  List<T> _readList<T>(
+    String key,
+    T Function(Map<String, dynamic> json) fromJson,
+  ) {
+    final raw = _prefs.getString(key);
+    if (raw == null) return [];
+    try {
+      final list = jsonDecode(raw);
+      if (list is! List) return [];
+      return list.whereType<Map<String, dynamic>>().map(fromJson).toList();
+    } on FormatException {
+      return [];
+    }
+  }
 }

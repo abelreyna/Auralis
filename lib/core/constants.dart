@@ -1,9 +1,12 @@
-/// Configuración global de Radios Perú Mix.
+/// Configuración global de Auralis.
 ///
 /// Todo lo que pueda cambiar entre versiones (URLs, servidores, banderas de
 /// monetización) se centraliza aquí para no tener que buscarlo en el código.
 abstract final class AppConstants {
-  static const String appName = 'Radios Perú Mix';
+  static const String appName = 'Auralis';
+
+  /// Debe coincidir con `version` de `pubspec.yaml`.
+  static const String appVersion = '2.0.0';
 
   // ---------------------------------------------------------------------------
   // Catálogo curado (JSON en GitHub)
@@ -13,10 +16,40 @@ abstract final class AppConstants {
   /// que la app pueda descargarlo; si no responde se usa la última copia
   /// descargada y, en último caso, la versión empaquetada en [curatedAssetPath].
   static const String curatedJsonUrl =
-      'https://raw.githubusercontent.com/abelreyna/Proyecto-Radio/main/assets/data/radios_peru.json';
+      'https://raw.githubusercontent.com/abelreyna/Auralis/main/assets/data/radios_peru.json';
 
   /// Copia del catálogo incluida en la app (funciona sin conexión).
   static const String curatedAssetPath = 'assets/data/radios_peru.json';
+
+  // ---------------------------------------------------------------------------
+  // Música (YouTube)
+  // ---------------------------------------------------------------------------
+
+  /// Mixes recomendados. Igual que el catálogo de radios: GitHub, luego la
+  /// última copia descargada y por último la copia empaquetada.
+  static const String musicCatalogUrl =
+      'https://raw.githubusercontent.com/abelreyna/Auralis/main/assets/data/musica_peru.json';
+  static const String musicCatalogAssetPath = 'assets/data/musica_peru.json';
+
+  /// Clave de la API de datos de YouTube. Se pasa al compilar con
+  /// `--dart-define-from-file=youtube_api.json` (archivo que no se sube a
+  /// GitHub). Sin clave no hay búsqueda, pero los mixes sí suenan.
+  static const String youtubeApiKey = String.fromEnvironment('YOUTUBE_API_KEY');
+  static const String youtubeApiHost = 'www.googleapis.com';
+
+  /// Cada búsqueda cuesta 100 unidades del cupo diario (10 000), así que se
+  /// guardan una semana en el teléfono.
+  static const Duration youtubeSearchCacheTtl = Duration(days: 7);
+  static const Duration youtubePlaylistCacheTtl = Duration(hours: 24);
+  static const int youtubeSearchResults = 20;
+  static const int youtubeCacheEntries = 60;
+  static const int recentSongsLimit = 30;
+  static const int recentSearchesLimit = 10;
+
+  /// YouTube exige enlazar sus Términos y la Política de privacidad de Google
+  /// en las apps que usan su API.
+  static const String youtubeTermsUrl = 'https://www.youtube.com/t/terms';
+  static const String googlePrivacyUrl = 'https://policies.google.com/privacy';
 
   // ---------------------------------------------------------------------------
   // Radio Browser API
@@ -33,7 +66,7 @@ abstract final class AppConstants {
   static const int radioBrowserLimit = 500;
 
   /// Radio Browser pide identificar la app en cada petición.
-  static const String userAgent = 'RadiosPeruMix/1.0';
+  static const String userAgent = 'Auralis/2.0';
   static const Duration networkTimeout = Duration(seconds: 12);
 
   // ---------------------------------------------------------------------------
@@ -41,6 +74,10 @@ abstract final class AppConstants {
   // ---------------------------------------------------------------------------
 
   static const String androidPackageId = 'com.radiosperumix.app';
+  static const String iosBundleId = 'com.radiosperumix.app';
+
+  /// Canal de `MainActivity.kt`: cerrar la app y leer la huella de su firma.
+  static const String appChannelName = 'com.radiosperumix.app/app';
   static const String playStoreUrl =
       'https://play.google.com/store/apps/details?id=$androidPackageId';
 
@@ -51,7 +88,7 @@ abstract final class AppConstants {
   /// Política de privacidad publicada con GitHub Pages (carpeta `docs/`).
   /// Google Play exige enlazarla en la ficha y dentro de la app.
   static const String privacyPolicyUrl =
-      'https://abelreyna.github.io/Proyecto-Radio/privacidad.html';
+      'https://abelreyna.github.io/Auralis/privacidad.html';
 
   /// Esquema propio: `radiosperumix://station/<id>` abre la app y reproduce la
   /// emisora indicada.
