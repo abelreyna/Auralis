@@ -3,7 +3,7 @@ description: "Radios Perú Mix: directorio y reproductor de radios del Perú en 
 publish_to: 'none'
 
 # versionName+versionCode (Android) / CFBundleShortVersionString+CFBundleVersion (iOS)
-version: 1.0.0+1
+version: 1.0.1+2
 
 environment:
   sdk: ^3.13.7

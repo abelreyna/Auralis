@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:audio_service/audio_service.dart';
 import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
 import 'package:just_audio/just_audio.dart';
 
 import '../core/constants.dart';
@@ -28,7 +29,9 @@ abstract interface class RadioPlayer {
   Future<void> playStation(Station station);
   Future<void> pause();
   Future<void> resume();
-  Future<void> stop();
+
+  /// Detiene la radio sin cerrar la app (botón Detener de la app).
+  Future<void> stopPlayback();
   void setSleepTimer(Duration duration);
   void cancelSleepTimer();
 }
@@ -37,7 +40,7 @@ abstract interface class RadioPlayer {
 ///
 /// `audio_service` mantiene la reproducción activa con la pantalla apagada y
 /// publica la notificación nativa (Android) y los controles de la pantalla de
-/// bloqueo (iOS) con Play/Pausa/Detener.
+/// bloqueo (iOS) con Play/Pausa y Cerrar.
 class RadioAudioHandler extends BaseAudioHandler implements RadioPlayer {
   RadioAudioHandler({AudioPlayer? player}) : _player = player ?? AudioPlayer() {
     _player.playbackEventStream.listen(
@@ -65,6 +68,20 @@ class RadioAudioHandler extends BaseAudioHandler implements RadioPlayer {
       ),
     );
   }
+
+  /// Canal de `MainActivity.kt` que saca la app de la pantalla de Recientes.
+  static const MethodChannel _appChannel =
+      MethodChannel('com.radiosperumix.app/app');
+
+  /// Ocupa el lugar de Detener en la notificación. Con la app en segundo
+  /// plano, detener y cerrar son casi lo mismo, y así el botón se ve en todos
+  /// los Android: audio_service solo muestra botones personalizados desde
+  /// Android 13.
+  static const MediaControl _closeControl = MediaControl(
+    androidIcon: 'drawable/ic_notification_close',
+    label: 'Cerrar',
+    action: MediaAction.stop,
+  );
 
   final AudioPlayer _player;
   final StreamController<String> _errors = StreamController.broadcast();
@@ -151,7 +168,7 @@ class RadioAudioHandler extends BaseAudioHandler implements RadioPlayer {
   }
 
   @override
-  Future<void> stop() async {
+  Future<void> stopPlayback() async {
     cancelSleepTimer();
     _pausedAt = null;
     await _player.stop();
@@ -163,9 +180,27 @@ class RadioAudioHandler extends BaseAudioHandler implements RadioPlayer {
     ));
   }
 
+  /// Botón Cerrar de la notificación y de la pantalla de bloqueo (también llega
+  /// con la tecla Detener de auriculares o Bluetooth): detiene la radio y
+  /// cierra la app.
+  @override
+  Future<void> stop() async {
+    await stopPlayback();
+    try {
+      await _appChannel.invokeMethod<void>('close');
+    } on MissingPluginException {
+      // iOS no permite que una app se cierre sola: solo se detiene la radio.
+    }
+  }
+
   /// El usuario cerró la app desde recientes (Android): se detiene el audio.
   @override
-  Future<void> onTaskRemoved() => stop();
+  Future<void> onTaskRemoved() => stopPlayback();
+
+  /// Al descartar la notificación con la radio en pausa solo se detiene el
+  /// audio; la app sigue en Recientes.
+  @override
+  Future<void> onNotificationDeleted() => stopPlayback();
 
   // ---------------------------------------------------------------------------
   // Temporizador de apagado
@@ -179,7 +214,7 @@ class RadioAudioHandler extends BaseAudioHandler implements RadioPlayer {
     _sleepTicker = Timer.periodic(const Duration(seconds: 1), (_) {
       final left = endsAt.difference(DateTime.now());
       if (left <= Duration.zero) {
-        stop();
+        stopPlayback();
       } else {
         _sleepRemaining.value = left;
       }
@@ -216,7 +251,7 @@ class RadioAudioHandler extends BaseAudioHandler implements RadioPlayer {
     playbackState.add(playbackState.value.copyWith(
       controls: [
         if (playing) MediaControl.pause else MediaControl.play,
-        MediaControl.stop,
+        _closeControl,
       ],
       systemActions: const {
         MediaAction.play,

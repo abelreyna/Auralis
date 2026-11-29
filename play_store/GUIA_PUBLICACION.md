@@ -75,7 +75,7 @@ Radios nacionales, regionales y locales: noticias, cumbia, salsa, rock & pop, fo
 Busca por nombre o frecuencia y filtra por departamento (Lima, Arequipa, Cusco, Piura, La Libertad, Áncash y todas las regiones) o por género.
 
 🎵 SIGUE ESCUCHANDO CON LA PANTALLA APAGADA
-La radio continúa sonando en segundo plano, con controles de Play, Pausa y Detener en la notificación y en la pantalla de bloqueo.
+La radio continúa sonando en segundo plano, con controles de Play, Pausa y Cerrar en la notificación y en la pantalla de bloqueo.
 
 🎤 QUÉ ESTÁ SONANDO
 Si la emisora lo transmite, verás en tiempo real el nombre de la canción, el artista o el programa.
@@ -124,7 +124,7 @@ Aviso: Radios Perú Mix es un directorio independiente. Los nombres, logos y tra
 
 **Texto para la declaración de servicio en primer plano:**
 ```
-Radios Perú Mix es un reproductor de radio en vivo. Cuando el usuario toca una emisora, la app inicia un servicio en primer plano de tipo mediaPlayback para que el audio siga sonando con la pantalla apagada o mientras usa otras apps. El servicio muestra una notificación con los controles Play, Pausa y Detener, y termina cuando el usuario detiene la radio, cuando vence el temporizador de apagado o cuando cierra la app desde Recientes.
+Radios Perú Mix es un reproductor de radio en vivo. Cuando el usuario toca una emisora, la app inicia un servicio en primer plano de tipo mediaPlayback para que el audio siga sonando con la pantalla apagada o mientras usa otras apps. El servicio muestra una notificación con los controles Play, Pausa y Cerrar, y termina cuando el usuario detiene la radio, cuando pulsa Cerrar, cuando vence el temporizador de apagado o cuando cierra la app desde Recientes.
 ```
 **Video de demostración** (Play puede pedirlo). Grábalo tú con la grabadora de pantalla del teléfono para controlar lo que aparece:
 1. Primero **borra o silencia tus notificaciones personales** (WhatsApp, etc.) para que no salgan en el video.

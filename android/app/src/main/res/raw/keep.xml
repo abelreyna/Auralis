@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- audio_service busca el ícono por nombre (getIdentifier) con el texto que le
+     pasa Dart, así que el reductor de recursos de la versión de release no lo ve
+     usado y lo borraría. -->
+<resources xmlns:tools="http://schemas.android.com/tools"
+    tools:keep="@drawable/ic_notification_close" />

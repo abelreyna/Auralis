@@ -214,7 +214,7 @@ class RadioProvider extends ChangeNotifier {
 
   /// Detiene el audio y oculta el mini reproductor.
   Future<void> stop() async {
-    await _player.stop();
+    await _player.stopPlayback();
     _current = null;
     _status = PlaybackStatus.idle;
     _nowPlaying = null;

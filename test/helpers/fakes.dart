@@ -55,7 +55,7 @@ class FakeRadioPlayer implements RadioPlayer {
   Future<void> resume() async => _status.add(PlaybackStatus.playing);
 
   @override
-  Future<void> stop() async {
+  Future<void> stopPlayback() async {
     stops++;
     _sleep.value = null;
     _status.add(PlaybackStatus.idle);

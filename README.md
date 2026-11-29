@@ -7,7 +7,7 @@ La especificación completa está en [documentacion_proyecto_radio.md](documenta
 ## Funcionalidades
 
 - **Catálogo híbrido**: el JSON curado [`assets/data/radios_peru.json`](assets/data/radios_peru.json), servido desde GitHub, se combina con cientos de emisoras peruanas de [Radio Browser API](https://www.radio-browser.info/) sin duplicados.
-- **Reproducción en segundo plano** con controles de Play/Pausa/Detener en la notificación y en la pantalla de bloqueo.
+- **Reproducción en segundo plano** con controles de Play/Pausa y Cerrar en la notificación y en la pantalla de bloqueo. Cerrar detiene la radio y saca la app de Recientes.
 - **Metadatos en vivo (ICY)**: canción o programa en curso, en la app y en la notificación.
 - **Buscador y filtros** por nombre, frecuencia, departamento/región y género.
 - **Favoritos** guardados en el dispositivo, sin inicio de sesión.
