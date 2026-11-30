@@ -19,7 +19,7 @@ La especificación completa está en [documentacion_proyecto_radio.md](documenta
 - **Metadatos en vivo (ICY)**: canción o programa en curso, en la app y en la notificación.
 - **Buscador y filtros** por nombre, frecuencia, departamento/región y género.
 - **Búsqueda por voz:** el micrófono de cada buscador abre el reconocimiento de voz del teléfono; lo dicho se escribe y se busca solo. Mientras se habla, la radio o la música se pausan. La app no graba audio ni pide el permiso de micrófono.
-- **Géneros de radio:** en Inicio y en Buscar (modo Radios), tarjetas con el brillo de cada género que filtran las emisoras.
+- **Inicio y Buscar sin repetirse:** Inicio es para escuchar (Radios en Vivo y todas las emisoras del país). Buscar es para encontrar: el buscador, los géneros de radio (tarjetas con el brillo de cada género), las regiones y las radios escuchadas hace poco. Buscar está solo en la barra de abajo.
 - **Mis favoritos:** en modo Radios, la tercera pestaña es «Favoritos» con las radios guardadas con el corazón; en modo Música es «Mi Mix».
 - **Cuenta de Google (opcional, Firebase):**
   - «Continuar con Google» guarda las playlists y las radios favoritas en la nube y las sincroniza entre teléfonos. Al iniciar sesión se juntan las de la cuenta con las del teléfono sin perder nada; después cada cambio se sube a los pocos segundos y los de otros teléfonos llegan solos.

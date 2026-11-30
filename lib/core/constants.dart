@@ -63,6 +63,9 @@ abstract final class AppConstants {
   static const int unplayableSongsLimit = 300;
   static const int recentSearchesLimit = 10;
 
+  /// Radios escuchadas hace poco que se muestran en Buscar.
+  static const int recentStationsLimit = 6;
+
   /// YouTube exige enlazar sus Términos y la Política de privacidad de Google
   /// en las apps que usan su API.
   static const String youtubeTermsUrl = 'https://www.youtube.com/t/terms';

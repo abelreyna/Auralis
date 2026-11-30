@@ -27,7 +27,8 @@ class RadioProvider extends ChangeNotifier {
        _countryChoice = storage.getRadioCountry(),
        _themeMode = storage.getThemeMode(),
        _favoriteIds = storage.getFavoriteIds().toList(),
-       _favoriteSnapshots = storage.getFavoriteSnapshots() {
+       _favoriteSnapshots = storage.getFavoriteSnapshots(),
+       _recentStations = storage.getRecentStations() {
     _subscriptions
       ..add(player.statusStream.listen(_onStatus))
       ..add(player.nowPlayingStream.listen(_onNowPlaying))
@@ -306,6 +307,7 @@ class RadioProvider extends ChangeNotifier {
     _status = PlaybackStatus.loading;
     _nowPlaying = null;
     _errorMessage = null;
+    _rememberRecent(station);
     notifyListeners();
     await _player.playStation(station);
   }
@@ -427,6 +429,37 @@ class RadioProvider extends ChangeNotifier {
       ..addAll({for (final station in favorites) station.id: station});
     notifyListeners();
     await _storage.saveFavorites(favoriteStations);
+  }
+
+  // ---------------------------------------------------------------------------
+  // Escuchadas hace poco
+  // ---------------------------------------------------------------------------
+
+  final List<Station> _recentStations;
+
+  /// Las últimas radios que sonaron, la más reciente primero. Si la emisora
+  /// sigue en el catálogo se usan sus datos al día.
+  List<Station> get recentStations => [
+    for (final station in _recentStations) _byId[station.id] ?? station,
+  ];
+
+  void _rememberRecent(Station station) {
+    _recentStations
+      ..removeWhere((recent) => recent.id == station.id)
+      ..insert(0, station);
+    if (_recentStations.length > AppConstants.recentStationsLimit) {
+      _recentStations.removeRange(
+        AppConstants.recentStationsLimit,
+        _recentStations.length,
+      );
+    }
+    unawaited(_storage.saveRecentStations(_recentStations));
+  }
+
+  Future<void> clearRecentStations() async {
+    _recentStations.clear();
+    notifyListeners();
+    await _storage.saveRecentStations(const []);
   }
 
   // ---------------------------------------------------------------------------

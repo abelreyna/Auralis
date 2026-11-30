@@ -11,11 +11,9 @@ import '../widgets/glass.dart';
 /// un solo lugar de la app.
 abstract final class TourTargets {
   static final GlobalKey mode = GlobalKey(debugLabel: 'tour:mode');
-  static final GlobalKey search = GlobalKey(debugLabel: 'tour:search');
   static final GlobalKey account = GlobalKey(debugLabel: 'tour:account');
   static final GlobalKey country = GlobalKey(debugLabel: 'tour:country');
   static final GlobalKey liveRadios = GlobalKey(debugLabel: 'tour:live');
-  static final GlobalKey genres = GlobalKey(debugLabel: 'tour:genres');
   static final GlobalKey tabSearch = GlobalKey(debugLabel: 'tour:tab-search');
   static final GlobalKey tabLibrary = GlobalKey(debugLabel: 'tour:tab-library');
   static final GlobalKey tabSettings = GlobalKey(
@@ -63,12 +61,6 @@ List<TourStep> appTourSteps(
       title: l10n.tourModeTitle,
       body: l10n.tourModeBody,
     ),
-    TourStep(
-      target: TourTargets.search,
-      icon: Icons.search_rounded,
-      title: l10n.tourSearchTitle,
-      body: l10n.tourSearchBody,
-    ),
     if (hasAccount)
       TourStep(
         target: TourTargets.account,
@@ -90,14 +82,8 @@ List<TourStep> appTourSteps(
       body: l10n.tourLiveBody,
     ),
     TourStep(
-      target: TourTargets.genres,
-      icon: Icons.category_rounded,
-      title: l10n.tourGenresTitle,
-      body: l10n.tourGenresBody,
-    ),
-    TourStep(
       target: TourTargets.tabSearch,
-      icon: Icons.mic_rounded,
+      icon: Icons.search_rounded,
       title: l10n.tourVoiceTitle,
       body: l10n.tourVoiceBody,
     ),

@@ -196,9 +196,8 @@ void main() {
   const unlockHint = 'Mantén presionado el candado para desbloquear';
 
   group('radios', () {
-    testWidgets('Inicio muestra Radios en Vivo, los géneros y el catálogo', (
-      tester,
-    ) async {
+    testWidgets('Inicio muestra Radios en Vivo y el catálogo; Buscar, los '
+        'géneros y las regiones sin repetir el catálogo', (tester) async {
       await pumpApp(tester);
 
       for (final label in ['Inicio', 'Buscar', 'Favoritos', 'Ajustes']) {
@@ -210,15 +209,33 @@ void main() {
       // El país de las radios, con su bandera.
       expect(find.text('Perú'), findsOneWidget);
       expect(find.text('🇵🇪'), findsOneWidget);
-      // Los géneros de radio; los mixes son de la sección Música.
+      expect(find.text('Todas las emisoras'), findsOneWidget);
+      expect(find.text('4 emisoras'), findsOneWidget);
+      expect(find.byType(StationCard), findsNWidgets(4));
+      // Inicio no repite Buscar: ni lupa, ni géneros, ni filtros. Los mixes
+      // son de la sección Música.
+      expect(
+        find.widgetWithIcon(IconButton, Icons.search_rounded),
+        findsNothing,
+      );
+      expect(find.byType(GenreCard), findsNothing);
+      expect(find.byType(ChoiceChip), findsNothing);
+      expect(find.byType(MixCard), findsNothing);
+
+      // Buscar tiene los géneros y las regiones, pero no el catálogo.
+      await openTab(tester, 'Buscar');
       expect(find.text('Géneros'), findsOneWidget);
       expect(find.byType(GenreCard), findsWidgets);
-      expect(find.byType(MixCard), findsNothing);
-      expect(find.text('Todas las emisoras'), findsOneWidget);
       expect(find.widgetWithText(ChoiceChip, 'Arequipa'), findsOneWidget);
-      expect(find.byType(StationCard), findsNWidgets(4));
+      expect(find.text('Todas las emisoras'), findsNothing);
+      expect(find.byType(StationCard), findsNothing);
+      expect(
+        find.textContaining('Las radios que escuches aparecerán aquí'),
+        findsOneWidget,
+      );
 
       // En Música están los mixes, y la tercera pestaña es Mi Mix.
+      await openTab(tester, 'Inicio');
       await showMode(tester, 'Música');
       expect(find.text('Recomendados'), findsOneWidget);
       expect(find.byType(MixCard), findsNWidgets(2));
@@ -264,6 +281,42 @@ void main() {
       await tester.tap(find.byType(GenreCard).first);
       await tester.pumpAndSettle();
       expect(provider.selectedGenre, isNull);
+    });
+
+    testWidgets('Buscar muestra las radios escuchadas hace poco', (
+      tester,
+    ) async {
+      await pumpApp(tester);
+      await tester.tap(find.widgetWithText(StationCard, 'RPP Noticias'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.widgetWithText(StationCard, 'Radio Moda'));
+      await tester.pumpAndSettle();
+
+      await openTab(tester, 'Buscar');
+      expect(find.text('Escuchado recientemente'), findsOneWidget);
+      List<String> names() => [
+        for (final card in tester.widgetList<StationCard>(
+          find.byType(StationCard),
+        ))
+          card.station.nombre,
+      ];
+      expect(names(), ['Radio Moda', 'RPP Noticias']);
+
+      // Al escribir, lo reciente deja lugar a los resultados.
+      await tester.enterText(find.byType(TextField), 'rpp');
+      await tester.pumpAndSettle();
+      expect(find.text('Escuchado recientemente'), findsNothing);
+      expect(names(), ['RPP Noticias']);
+      await tester.tap(find.text('Limpiar'));
+      await tester.pumpAndSettle();
+      expect(provider.query, isEmpty);
+      expect(names(), ['Radio Moda', 'RPP Noticias']);
+
+      // «Limpiar» borra lo reciente.
+      await tester.tap(find.text('Limpiar'));
+      await tester.pumpAndSettle();
+      expect(find.byType(StationCard), findsNothing);
+      expect(storage.getRecentStations(), isEmpty);
     });
 
     testWidgets('tocar una emisora la reproduce en el mini reproductor', (
@@ -690,7 +743,7 @@ void main() {
         expect(find.text(label), findsOneWidget);
       }
       expect(find.text('Live Radio'), findsOneWidget);
-      expect(find.text('Genres'), findsOneWidget);
+      expect(find.text('All stations'), findsOneWidget);
       await showMode(tester, 'Music');
       expect(find.text('My Mix'), findsOneWidget);
       expect(find.widgetWithText(MixCard, 'Cumbia peruana'), findsOneWidget);
@@ -1044,11 +1097,11 @@ void main() {
 
       // El recorrido empieza solo.
       expect(find.text('Te mostramos la app'), findsOneWidget);
-      expect(find.text('1 de 11'), findsOneWidget);
+      expect(find.text('1 de 9'), findsOneWidget);
       await tester.tap(find.text('Siguiente'));
       await tester.pumpAndSettle();
       expect(find.text('Radios o música'), findsOneWidget);
-      expect(find.text('2 de 11'), findsOneWidget);
+      expect(find.text('2 de 9'), findsOneWidget);
 
       // «Omitir» lo cierra y no vuelve a salir.
       await tester.tap(find.text('Omitir'));
@@ -1073,11 +1126,9 @@ void main() {
       expect(await walkTour(tester), [
         'Te mostramos la app',
         'Radios o música',
-        'Buscar',
         'Tu cuenta',
         'País de las radios',
         'Radios en vivo',
-        'Géneros',
         'Buscar y por voz',
         'Favoritos y Mi Mix',
         'Ajustes',
@@ -1162,11 +1213,9 @@ void main() {
       expect(await walkTour(tester), [
         'Te mostramos la app',
         'Radios o música',
-        'Buscar',
         'Tu cuenta',
         'País de las radios',
         'Radios en vivo',
-        'Géneros',
         'Buscar y por voz',
         'Favoritos y Mi Mix',
         'Ajustes',
@@ -1204,7 +1253,7 @@ void main() {
 
       await tester.tap(find.text('Siguiente'));
       await tester.pumpAndSettle();
-      expect(find.text('Géneros'), findsWidgets);
+      expect(find.text('Buscar y por voz'), findsOneWidget);
       await tester.tap(find.text('Omitir'));
       await tester.pumpAndSettle();
       expect(storage.getTourSeen(), isTrue);

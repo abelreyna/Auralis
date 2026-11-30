@@ -718,6 +718,12 @@ abstract class AppLocalizations {
   /// **'Prueba con'**
   String get tryWith;
 
+  /// No description provided for @radioSearchTip.
+  ///
+  /// In es, this message translates to:
+  /// **'Escribe el nombre o la frecuencia de una radio, o elige un género o una región. Las radios que escuches aparecerán aquí.'**
+  String get radioSearchTip;
+
   /// No description provided for @youtubeNote.
   ///
   /// In es, this message translates to:
@@ -1491,18 +1497,6 @@ abstract class AppLocalizations {
   /// **'Este botón cambia entre las radios en vivo y tu música de YouTube. Inicio, Buscar y la tercera pestaña cambian con él.'**
   String get tourModeBody;
 
-  /// No description provided for @tourSearchTitle.
-  ///
-  /// In es, this message translates to:
-  /// **'Buscar'**
-  String get tourSearchTitle;
-
-  /// No description provided for @tourSearchBody.
-  ///
-  /// In es, this message translates to:
-  /// **'Esta lupa abre la búsqueda de radios o de canciones.'**
-  String get tourSearchBody;
-
   /// No description provided for @tourAccountTitle.
   ///
   /// In es, this message translates to:
@@ -1545,18 +1539,6 @@ abstract class AppLocalizations {
   /// **'Toca una radio para escucharla. Sigue sonando con la pantalla apagada y la controlas desde la notificación.'**
   String get tourLiveBody;
 
-  /// No description provided for @tourGenresTitle.
-  ///
-  /// In es, this message translates to:
-  /// **'Géneros'**
-  String get tourGenresTitle;
-
-  /// No description provided for @tourGenresBody.
-  ///
-  /// In es, this message translates to:
-  /// **'Toca un género para ver solo esas radios: noticias, cumbia, salsa y más. Tócalo otra vez para quitarlo.'**
-  String get tourGenresBody;
-
   /// No description provided for @tourVoiceTitle.
   ///
   /// In es, this message translates to:
@@ -1566,7 +1548,7 @@ abstract class AppLocalizations {
   /// No description provided for @tourVoiceBody.
   ///
   /// In es, this message translates to:
-  /// **'En esta pestaña escribes el nombre de una radio o canción, o tocas el micrófono y la dices en voz alta.'**
+  /// **'Aquí buscas una radio o una canción: escríbela o toca el micrófono y dila en voz alta. En Radios también están los géneros, las regiones y las radios que escuchaste hace poco.'**
   String get tourVoiceBody;
 
   /// No description provided for @tourLibraryTitle.
@@ -1710,7 +1692,7 @@ abstract class AppLocalizations {
   /// No description provided for @manualCountryBody.
   ///
   /// In es, this message translates to:
-  /// **'El botón con la bandera elige de qué país son las radios. Los géneros y las regiones filtran la lista; tócalos otra vez para quitarlos.'**
+  /// **'En Inicio, el botón con la bandera elige de qué país son las radios. En Buscar, los géneros y las regiones filtran las emisoras; tócalos otra vez para quitarlos.'**
   String get manualCountryBody;
 
   /// No description provided for @manualMusicTitle.
@@ -1734,7 +1716,7 @@ abstract class AppLocalizations {
   /// No description provided for @manualSearchBody.
   ///
   /// In es, this message translates to:
-  /// **'En Buscar escribe el nombre de una radio o de una canción, o toca el micrófono y dilo en voz alta. En Radios también ves los géneros recomendados.'**
+  /// **'En Buscar escribe el nombre de una radio o de una canción, o toca el micrófono y dilo en voz alta. Antes de buscar ves lo reciente: en Radios, los géneros, las regiones y las radios que escuchaste hace poco; en Música, los mixes y tus búsquedas recientes.'**
   String get manualSearchBody;
 
   /// No description provided for @manualFavoritesTitle.

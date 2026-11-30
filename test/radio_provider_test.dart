@@ -98,6 +98,37 @@ void main() {
     });
   });
 
+  group('escuchadas hace poco', () {
+    test(
+      'recuerda las últimas radios sin repetir y se pueden borrar',
+      () async {
+        final provider = await createProvider();
+        final rpp = provider.stations[0];
+        final moda = provider.stations[1];
+        expect(provider.recentStations, isEmpty);
+
+        await provider.play(rpp);
+        await provider.play(moda);
+        await provider.play(rpp);
+        expect(provider.recentStations.map((s) => s.id), [
+          'pe_rpp_lima',
+          'pe_moda_lima',
+        ]);
+
+        // Quedan en el teléfono y se ven aunque el catálogo no cargue.
+        final restored = await createProvider(load: false);
+        expect(restored.recentStations.map((s) => s.nombre), [
+          'RPP Noticias',
+          'Radio Moda',
+        ]);
+
+        await provider.clearRecentStations();
+        expect(provider.recentStations, isEmpty);
+        expect(storage.getRecentStations(), isEmpty);
+      },
+    );
+  });
+
   group('reproducción', () {
     test('reproduce, pausa, reanuda y detiene', () async {
       final provider = await createProvider();

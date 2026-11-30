@@ -358,6 +358,10 @@ class AppLocalizationsEs extends AppLocalizations {
   String get tryWith => 'Prueba con';
 
   @override
+  String get radioSearchTip =>
+      'Escribe el nombre o la frecuencia de una radio, o elige un género o una región. Las radios que escuches aparecerán aquí.';
+
+  @override
   String get youtubeNote =>
       'Las canciones vienen de YouTube y se ven en su reproductor. Al salir de la app siguen en una ventana flotante; con la pantalla apagada se pausan.';
 
@@ -815,13 +819,6 @@ class AppLocalizationsEs extends AppLocalizations {
       'Este botón cambia entre las radios en vivo y tu música de YouTube. Inicio, Buscar y la tercera pestaña cambian con él.';
 
   @override
-  String get tourSearchTitle => 'Buscar';
-
-  @override
-  String get tourSearchBody =>
-      'Esta lupa abre la búsqueda de radios o de canciones.';
-
-  @override
   String get tourAccountTitle => 'Tu cuenta';
 
   @override
@@ -847,18 +844,11 @@ class AppLocalizationsEs extends AppLocalizations {
       'Toca una radio para escucharla. Sigue sonando con la pantalla apagada y la controlas desde la notificación.';
 
   @override
-  String get tourGenresTitle => 'Géneros';
-
-  @override
-  String get tourGenresBody =>
-      'Toca un género para ver solo esas radios: noticias, cumbia, salsa y más. Tócalo otra vez para quitarlo.';
-
-  @override
   String get tourVoiceTitle => 'Buscar y por voz';
 
   @override
   String get tourVoiceBody =>
-      'En esta pestaña escribes el nombre de una radio o canción, o tocas el micrófono y la dices en voz alta.';
+      'Aquí buscas una radio o una canción: escríbela o toca el micrófono y dila en voz alta. En Radios también están los géneros, las regiones y las radios que escuchaste hace poco.';
 
   @override
   String get tourLibraryTitle => 'Favoritos y Mi Mix';
@@ -943,7 +933,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get manualCountryBody =>
-      'El botón con la bandera elige de qué país son las radios. Los géneros y las regiones filtran la lista; tócalos otra vez para quitarlos.';
+      'En Inicio, el botón con la bandera elige de qué país son las radios. En Buscar, los géneros y las regiones filtran las emisoras; tócalos otra vez para quitarlos.';
 
   @override
   String get manualMusicTitle => 'Música de YouTube';
@@ -957,7 +947,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get manualSearchBody =>
-      'En Buscar escribe el nombre de una radio o de una canción, o toca el micrófono y dilo en voz alta. En Radios también ves los géneros recomendados.';
+      'En Buscar escribe el nombre de una radio o de una canción, o toca el micrófono y dilo en voz alta. Antes de buscar ves lo reciente: en Radios, los géneros, las regiones y las radios que escuchaste hace poco; en Música, los mixes y tus búsquedas recientes.';
 
   @override
   String get manualFavoritesTitle => 'Mis favoritos';

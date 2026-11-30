@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
+import '../../core/constants.dart';
 import '../../core/theme.dart';
 import '../../l10n/l10n.dart';
 import '../../providers/account_provider.dart';
@@ -11,18 +12,17 @@ import '../shell/shell_controller.dart';
 import '../widgets/account_widgets.dart';
 import '../widgets/add_to_playlist_sheet.dart';
 import '../widgets/country_picker.dart';
-import '../widgets/genre_card.dart';
 import '../widgets/glass.dart';
 import '../widgets/live_station_tile.dart';
 import '../widgets/mix_card.dart';
 import '../widgets/segmented_pill.dart';
 import '../widgets/song_tile.dart';
 import '../widgets/station_card.dart';
-import '../widgets/station_filters.dart';
 import 'playlist_screen.dart';
 
-/// Inicio: «Radios en Vivo», recomendados y el catálogo completo, o la música
-/// según el selector «Radios | Música».
+/// Inicio, para escuchar: «Radios en Vivo» y todas las emisoras del país, o
+/// los mixes, tus playlists y lo último que escuchaste, según el selector
+/// «Radios | Música». Buscar, filtrar y lo reciente están en Buscar.
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});
 
@@ -43,31 +43,22 @@ class HomeScreen extends StatelessWidget {
   }
 }
 
-/// Lupa, selector «Radios | Música» y la foto de la cuenta (o, si la app no
-/// tiene cuentas, el botón de tema, que también está en Ajustes).
+/// Logo, selector «Radios | Música» y la foto de la cuenta (o, si la app no
+/// tiene cuentas, el botón de tema, que también está en Ajustes). Para buscar
+/// está la pestaña Buscar de abajo.
 class _TopBar extends StatelessWidget {
   const _TopBar();
 
   @override
   Widget build(BuildContext context) {
     final shell = context.watch<ShellController>();
-    final glass = context.glass;
     return SafeArea(
       bottom: false,
       child: Padding(
         padding: const EdgeInsets.fromLTRB(8, 8, 8, 0),
         child: Row(
           children: [
-            IconButton(
-              key: TourTargets.search,
-              tooltip: context.l10n.tabSearch,
-              onPressed: () => shell.selectTab(ShellTab.search),
-              icon: Icon(
-                Icons.search_rounded,
-                color: glass.textPrimary,
-                size: 28,
-              ),
-            ),
+            const _Logo(),
             Expanded(
               child: Center(
                 child: SegmentedPill<ContentMode>(
@@ -86,6 +77,28 @@ class _TopBar extends StatelessWidget {
             else
               const ThemeToggleButton(),
           ],
+        ),
+      ),
+    );
+  }
+}
+
+/// El logo de Auralis, del ancho de un botón para que el selector quede al
+/// centro.
+class _Logo extends StatelessWidget {
+  const _Logo();
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.all(6),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(10),
+        child: Image.asset(
+          AppConstants.logoAssetPath,
+          width: 36,
+          height: 36,
+          semanticLabel: AppConstants.appName,
         ),
       ),
     );
@@ -153,69 +166,44 @@ class _RadiosHome extends StatelessWidget {
       );
     }
 
-    final results = provider.filteredStations;
+    // Inicio muestra siempre todo el catálogo: los filtros de Buscar no lo
+    // cambian.
+    final stations = provider.stations;
     return RefreshIndicator(
       onRefresh: provider.loadStations,
       child: CustomScrollView(
         slivers: [
-          if (!provider.hasActiveFilters) ...[
-            SliverToBoxAdapter(
-              child: SectionHeader(
-                l10n.liveRadios,
-                trailing: CountryButton(key: TourTargets.country),
-              ),
+          SliverToBoxAdapter(
+            child: SectionHeader(
+              l10n.liveRadios,
+              trailing: CountryButton(key: TourTargets.country),
             ),
-            SliverToBoxAdapter(
-              child: LiveStationsGrid(
-                key: TourTargets.liveRadios,
-                stations: provider.liveStations,
-              ),
+          ),
+          SliverToBoxAdapter(
+            child: LiveStationsGrid(
+              key: TourTargets.liveRadios,
+              stations: provider.liveStations,
             ),
-            // Los mixes son de la sección Música; aquí van los géneros de
-            // radio, que filtran la lista de abajo.
-            if (provider.genres.isNotEmpty) ...[
-              SliverToBoxAdapter(child: SectionHeader(l10n.radioGenres)),
-              SliverToBoxAdapter(
-                child: GenreCarousel(
-                  key: TourTargets.genres,
-                  genres: provider.genres,
-                ),
-              ),
-            ],
-          ],
+          ),
           if (!provider.radioBrowserAvailable)
             const SliverToBoxAdapter(child: _OfflineNotice()),
           SliverToBoxAdapter(
             child: SectionHeader(
-              provider.hasActiveFilters
-                  ? l10n.stationCount(results.length)
-                  : l10n.allStations,
-              trailing: provider.hasActiveFilters
-                  ? TextButton(
-                      onPressed: provider.clearFilters,
-                      child: Text(l10n.clear),
-                    )
-                  : null,
+              l10n.allStations,
+              trailing: Text(
+                l10n.stationCount(stations.length),
+                style: TextStyle(
+                  color: context.glass.textSecondary,
+                  fontSize: 13,
+                ),
+              ),
             ),
           ),
-          const SliverToBoxAdapter(child: StationFilters()),
-          if (results.isEmpty)
-            SliverFillRemaining(
-              hasScrollBody: false,
-              child: MessageView(
-                icon: Icons.search_off_rounded,
-                title: l10n.noResults,
-                message: l10n.noStationsMatch,
-                actionLabel: l10n.clearFilters,
-                onAction: provider.clearFilters,
-              ),
-            )
-          else
-            SliverList.builder(
-              itemCount: results.length,
-              itemBuilder: (context, index) =>
-                  StationCard(station: results[index]),
-            ),
+          SliverList.builder(
+            itemCount: stations.length,
+            itemBuilder: (context, index) =>
+                StationCard(station: stations[index]),
+          ),
           SliverPadding(padding: EdgeInsets.only(bottom: bottom + 16)),
         ],
       ),
@@ -337,27 +325,6 @@ class _MusicHome extends StatelessWidget {
               onTap: () =>
                   music.playSongs(recent, start: i, title: l10n.recentlyPlayed),
             ),
-        ],
-        if (music.canSearch && music.recentSearches.isNotEmpty) ...[
-          SectionHeader(l10n.recentSearches),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 20),
-            child: Wrap(
-              spacing: 8,
-              runSpacing: 8,
-              children: [
-                for (final query in music.recentSearches)
-                  ActionChip(
-                    avatar: const Icon(Icons.history_rounded, size: 18),
-                    label: Text(query),
-                    onPressed: () {
-                      shell.selectTab(ShellTab.search);
-                      music.search(query);
-                    },
-                  ),
-              ],
-            ),
-          ),
         ],
       ],
     );

@@ -23,6 +23,8 @@ import '../widgets/station_filters.dart';
 /// El buscador queda arriba y, debajo, siguen a la vista los géneros de radio
 /// (en Radios) o los mixes recomendados (en Música). Un género filtra la lista
 /// de emisoras; un mix abre su categoría, que tiene su propio buscador.
+/// Antes de buscar se ve lo reciente: las radios escuchadas hace poco o las
+/// últimas búsquedas de música. El catálogo completo está en Inicio.
 class SearchScreen extends StatefulWidget {
   const SearchScreen({super.key});
 
@@ -174,39 +176,89 @@ class _RadioResults extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final provider = context.watch<RadioProvider>();
-    final results = provider.filteredStations;
-    final l10n = context.l10n;
     return CustomScrollView(
       keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
       slivers: [
         ..._genreSlivers(context, provider),
-        SliverToBoxAdapter(
-          child: SectionHeader(
-            provider.hasActiveFilters
-                ? l10n.stationCount(results.length)
-                : l10n.allStations,
-          ),
-        ),
-        const SliverToBoxAdapter(child: StationFilters()),
-        if (results.isEmpty)
-          SliverToBoxAdapter(
-            child: MessageView(
-              icon: Icons.search_off_rounded,
-              title: l10n.noResults,
-              message: l10n.noStationsMatch,
-              actionLabel: l10n.clearFilters,
-              onAction: provider.clearFilters,
-            ),
-          )
+        const SliverToBoxAdapter(child: RegionFilter()),
+        if (provider.hasActiveFilters)
+          ..._matchSlivers(context, provider)
         else
-          SliverList.builder(
-            itemCount: results.length,
-            itemBuilder: (context, index) =>
-                StationCard(station: results[index]),
-          ),
+          ..._recentSlivers(context, provider),
         SliverPadding(padding: EdgeInsets.only(bottom: _bottomSpace(context))),
       ],
     );
+  }
+
+  /// Las emisoras que coinciden con la búsqueda, el género y la región.
+  List<Widget> _matchSlivers(BuildContext context, RadioProvider provider) {
+    final l10n = context.l10n;
+    final results = provider.filteredStations;
+    return [
+      SliverToBoxAdapter(
+        child: SectionHeader(
+          l10n.stationCount(results.length),
+          trailing: TextButton(
+            onPressed: provider.clearFilters,
+            child: Text(l10n.clear),
+          ),
+        ),
+      ),
+      if (results.isEmpty)
+        SliverToBoxAdapter(
+          child: MessageView(
+            icon: Icons.search_off_rounded,
+            title: l10n.noResults,
+            message: l10n.noStationsMatch,
+            actionLabel: l10n.clearFilters,
+            onAction: provider.clearFilters,
+          ),
+        )
+      else
+        SliverList.builder(
+          itemCount: results.length,
+          itemBuilder: (context, index) => StationCard(station: results[index]),
+        ),
+    ];
+  }
+
+  /// Antes de buscar: las radios escuchadas hace poco o, si aún no hay, una
+  /// pista de qué se puede buscar.
+  List<Widget> _recentSlivers(BuildContext context, RadioProvider provider) {
+    final l10n = context.l10n;
+    final recent = provider.recentStations;
+    if (recent.isEmpty) {
+      return [
+        SliverToBoxAdapter(
+          child: Padding(
+            padding: const EdgeInsets.all(24),
+            child: Text(
+              l10n.radioSearchTip,
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                color: context.glass.textSecondary,
+                fontSize: 13,
+              ),
+            ),
+          ),
+        ),
+      ];
+    }
+    return [
+      SliverToBoxAdapter(
+        child: SectionHeader(
+          l10n.recentlyPlayed,
+          trailing: TextButton(
+            onPressed: provider.clearRecentStations,
+            child: Text(l10n.clear),
+          ),
+        ),
+      ),
+      SliverList.builder(
+        itemCount: recent.length,
+        itemBuilder: (context, index) => StationCard(station: recent[index]),
+      ),
+    ];
   }
 }
 

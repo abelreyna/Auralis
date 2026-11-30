@@ -28,6 +28,7 @@ class StorageService {
   static const String _kPlaylists = 'playlists';
   static const String _kRecentSongs = 'recent_songs';
   static const String _kRecentSearches = 'recent_searches';
+  static const String _kRecentStations = 'recent_stations';
   static const String _kUnplayableSongs = 'unplayable_songs';
   static const String _kYoutubeCache = 'youtube_cache';
   static const String _kWelcomeSeen = 'welcome_seen';
@@ -158,6 +159,18 @@ class StorageService {
   Future<void> saveRecentSongs(List<Song> songs) => _prefs.setString(
     _kRecentSongs,
     jsonEncode(songs.map((song) => song.toJson()).toList()),
+  );
+
+  /// Radios escuchadas hace poco, la última primero. Se guarda una copia de
+  /// cada una para mostrarla aunque sea de otro país.
+  List<Station> getRecentStations() => _readList(
+    _kRecentStations,
+    Station.fromJson,
+  ).where((station) => station.isValid).toList();
+
+  Future<void> saveRecentStations(List<Station> stations) => _prefs.setString(
+    _kRecentStations,
+    jsonEncode(stations.map((station) => station.toJson()).toList()),
   );
 
   List<String> getRecentSearches() =>

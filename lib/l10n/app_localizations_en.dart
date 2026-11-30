@@ -354,6 +354,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get tryWith => 'Try';
 
   @override
+  String get radioSearchTip =>
+      'Type a station’s name or frequency, or pick a genre or a region. The stations you play will show up here.';
+
+  @override
   String get youtubeNote =>
       'Songs come from YouTube and play in its player. When you leave the app they keep playing in a floating window; with the screen off they pause.';
 
@@ -807,13 +811,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'This button switches between live radio and your YouTube music. Home, Search and the third tab change with it.';
 
   @override
-  String get tourSearchTitle => 'Search';
-
-  @override
-  String get tourSearchBody =>
-      'This magnifier opens the search for stations or songs.';
-
-  @override
   String get tourAccountTitle => 'Your account';
 
   @override
@@ -839,18 +836,11 @@ class AppLocalizationsEn extends AppLocalizations {
       'Tap a station to listen. It keeps playing with the screen off and you control it from the notification.';
 
   @override
-  String get tourGenresTitle => 'Genres';
-
-  @override
-  String get tourGenresBody =>
-      'Tap a genre to see only those stations: news, cumbia, salsa and more. Tap it again to clear it.';
-
-  @override
   String get tourVoiceTitle => 'Search and voice';
 
   @override
   String get tourVoiceBody =>
-      'In this tab you type a station or song name, or tap the microphone and say it out loud.';
+      'Search for a station or a song here: type it or tap the microphone and say it out loud. In Radio you also find genres, regions and the stations you played recently.';
 
   @override
   String get tourLibraryTitle => 'Favorites and My Mix';
@@ -935,7 +925,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get manualCountryBody =>
-      'The button with the flag chooses which country the stations are from. Genres and regions filter the list; tap them again to clear them.';
+      'On Home, the button with the flag chooses which country the stations are from. In Search, genres and regions filter the stations; tap them again to clear them.';
 
   @override
   String get manualMusicTitle => 'YouTube music';
@@ -949,7 +939,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get manualSearchBody =>
-      'In Search, type a station or song name, or tap the microphone and say it out loud. In Radio you also see recommended genres.';
+      'In Search, type a station or song name, or tap the microphone and say it out loud. Before you search you see what is recent: in Radio, genres, regions and the stations you played recently; in Music, the mixes and your recent searches.';
 
   @override
   String get manualFavoritesTitle => 'My favorites';
