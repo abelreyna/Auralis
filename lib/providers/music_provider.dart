@@ -30,7 +30,8 @@ class MusicProvider extends ChangeNotifier {
         _random = random ?? Random(),
         _playlists = storage.getPlaylists(),
         _recentSongs = storage.getRecentSongs(),
-        _recentSearches = storage.getRecentSearches() {
+        _recentSearches = storage.getRecentSearches(),
+        _unplayable = storage.getUnplayableSongs().toSet() {
     _videoSubscription = video.stateStream.listen(_onVideoState);
   }
 
@@ -95,7 +96,7 @@ class MusicProvider extends ChangeNotifier {
     _searchError = null;
     notifyListeners();
     try {
-      _results = await _youtube.search(query);
+      _results = _playable(await _youtube.search(query));
       _rememberSearch(query);
     } on YoutubeException catch (error) {
       _results = const [];
@@ -115,7 +116,8 @@ class MusicProvider extends ChangeNotifier {
 
   /// Busca sin tocar los resultados de la pestaña Buscar (por ejemplo, la
   /// canción que suena en la radio). Lanza [YoutubeException].
-  Future<List<Song>> findSongs(String query) => _youtube.search(query);
+  Future<List<Song>> findSongs(String query) async =>
+      _playable(await _youtube.search(query));
 
   void _rememberSearch(String query) {
     _recentSearches
@@ -211,6 +213,29 @@ class MusicProvider extends ChangeNotifier {
     await _storage.savePlaylists(_playlists);
   }
 
+  /// Canciones que YouTube no dejó reproducir en la app (por derechos de
+  /// autor, borradas o privadas). Se guardan en el teléfono y se quitan de
+  /// los mixes y de los resultados.
+  final Set<String> _unplayable;
+
+  List<Song> _playable(List<Song> songs) => [
+        for (final song in songs)
+          if (!_unplayable.contains(song.videoId)) song,
+      ];
+
+  void _rememberUnplayable(String videoId) {
+    _unplayable
+      ..remove(videoId)
+      ..add(videoId);
+    while (_unplayable.length > AppConstants.unplayableSongsLimit) {
+      _unplayable.remove(_unplayable.first);
+    }
+    unawaited(_storage.saveUnplayableSongs(_unplayable.toList()));
+    if (_results.any((song) => song.videoId == videoId)) {
+      _results = _playable(_results);
+    }
+  }
+
   void _rememberSong(Song song) {
     _recentSongs = [
       song,
@@ -237,6 +262,13 @@ class MusicProvider extends ChangeNotifier {
   MusicRepeat _repeat = MusicRepeat.off;
   bool _expanded = false;
   bool _locked = false;
+
+  /// Videos seguidos que no se pudieron reproducir; evita saltar sin fin.
+  int _failedInARow = 0;
+
+  /// En un mix de YouTube no se sabe cuántos videos quedan: se salta hasta
+  /// este número de videos bloqueados seguidos.
+  static const int _maxSkipsInMix = 10;
 
   /// Hay una sesión de música abierta: el video se muestra.
   bool get isActive => _current != null || _mix != null;
@@ -269,12 +301,20 @@ class MusicProvider extends ChangeNotifier {
   bool get hasPrevious => _mix != null || _position > 0;
 
   /// Reproduce [songs] empezando por [start], como una cola llamada [title].
+  ///
+  /// Las canciones que YouTube ya bloqueó se quitan de la cola, salvo la que
+  /// se eligió: esa se intenta igual.
   void playSongs(List<Song> songs, {int start = 0, required String title}) {
     if (songs.isEmpty) return;
+    final chosen = songs[start.clamp(0, songs.length - 1)];
     _startSession(title: title);
-    _queue = List.of(songs);
+    _queue = [
+      for (final song in songs)
+        if (identical(song, chosen) || !_unplayable.contains(song.videoId))
+          song,
+    ];
     _order = List.generate(_queue.length, (i) => i);
-    _position = start.clamp(0, _queue.length - 1);
+    _position = _queue.indexWhere((song) => identical(song, chosen));
     if (_shuffle) _shuffleOrder(keepCurrent: true);
     _playCurrent();
   }
@@ -295,7 +335,7 @@ class MusicProvider extends ChangeNotifier {
       return;
     }
     try {
-      final songs = await _youtube.search(mix.query);
+      final songs = _playable(await _youtube.search(mix.query));
       if (songs.isEmpty) {
         _errorMessage = 'No se encontraron canciones para ${mix.title}.';
         notifyListeners();
@@ -311,6 +351,7 @@ class MusicProvider extends ChangeNotifier {
   void playAt(int position) {
     if (_mix != null || position < 0 || position >= _order.length) return;
     _position = position;
+    _failedInARow = 0;
     _playCurrent();
   }
 
@@ -366,8 +407,22 @@ class MusicProvider extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Botón del reproductor a pantalla completa: no repetir → repetir la
+  /// lista → repetir la canción.
   void cycleRepeat() {
-    _repeat = MusicRepeat.values[(_repeat.index + 1) % MusicRepeat.values.length];
+    _setRepeat(
+        MusicRepeat.values[(_repeat.index + 1) % MusicRepeat.values.length]);
+  }
+
+  /// Botón Repetir del mini reproductor: repite la canción que suena o, si ya
+  /// se estaba repitiendo algo, quita la repetición.
+  void toggleRepeatSong() {
+    _setRepeat(
+        _repeat == MusicRepeat.off ? MusicRepeat.one : MusicRepeat.off);
+  }
+
+  void _setRepeat(MusicRepeat repeat) {
+    _repeat = repeat;
     if (_mix != null) _video.setLoop(_repeat != MusicRepeat.off);
     notifyListeners();
   }
@@ -434,6 +489,7 @@ class MusicProvider extends ChangeNotifier {
     _current = null;
     _queueTitle = title;
     _errorMessage = null;
+    _failedInARow = 0;
   }
 
   void _playCurrent() {
@@ -494,6 +550,7 @@ class MusicProvider extends ChangeNotifier {
         if (_status != MusicStatus.playing && song != null) _rememberSong(song);
         _status = MusicStatus.playing;
         _errorMessage = null;
+        _failedInARow = 0;
       case VideoState.paused:
         _status = MusicStatus.paused;
       case VideoState.buffering:
@@ -505,19 +562,45 @@ class MusicProvider extends ChangeNotifier {
           _advance(auto: true);
           return;
         }
-        // En un mix el reproductor pasa solo al siguiente video; si era el
-        // último, queda en pausa.
-        _status = MusicStatus.paused;
-      case VideoState.error:
-        // Algunos videos no se pueden ver fuera de YouTube: se salta al
-        // siguiente para que la playlist no se detenga.
-        _errorMessage = 'Esta canción no se puede reproducir aquí.';
-        if (_mix == null && _position < _order.length - 1) {
-          _advance(auto: false);
+        // En un mix el reproductor pasa solo al siguiente video; si se
+        // repite la canción, se vuelve a empezar. Si era el último, queda en
+        // pausa.
+        if (_repeat == MusicRepeat.one) {
+          _video.replay();
           return;
         }
-        _status = MusicStatus.error;
+        _status = MusicStatus.paused;
+      case VideoState.unavailable:
+        // Bloqueada por su autor, borrada o privada: se recuerda para no
+        // volver a ponerla. (En un mix de YouTube no se sabe cuál era.)
+        final song = _current;
+        if (_mix == null && song != null) _rememberUnplayable(song.videoId);
+        _skipUnplayable();
+        return;
+      case VideoState.error:
+        _skipUnplayable();
+        return;
     }
+    notifyListeners();
+  }
+
+  /// Algunos videos no se pueden ver fuera de YouTube: se pasa al siguiente
+  /// para que la lista no se detenga. Si no hay otro, queda el aviso.
+  void _skipUnplayable() {
+    _failedInARow++;
+    final canSkip = _mix != null
+        ? _failedInARow < _maxSkipsInMix
+        : _failedInARow < _order.length &&
+            (_position < _order.length - 1 || _repeat != MusicRepeat.off);
+    if (!canSkip) {
+      _status = MusicStatus.error;
+      _errorMessage = 'Esta canción no se puede reproducir aquí.';
+      notifyListeners();
+      return;
+    }
+    _advance(auto: false);
+    _status = MusicStatus.loading;
+    _errorMessage = 'Canción no disponible; pasando a la siguiente…';
     notifyListeners();
   }
 

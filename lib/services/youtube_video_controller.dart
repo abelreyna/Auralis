@@ -30,6 +30,23 @@ class YoutubeVideoController implements MusicVideoController {
   PlayerState _lastState = PlayerState.unknown;
   YoutubeError _lastError = YoutubeError.none;
 
+  /// El paquete no vuelve a avisar un error igual al anterior hasta que algún
+  /// video suena. Si se salta una canción bloqueada y la siguiente también lo
+  /// está, no llegaría ningún aviso y la app quedaría «cargando». Por eso, al
+  /// pedir otro video con un error pendiente, se revisa si llegó a sonar.
+  static const Duration _errorCheckDelay = Duration(seconds: 4);
+
+  /// Mientras el video sigue cargando se espera más (hasta 5 revisiones).
+  static const int _maxErrorChecks = 5;
+  Timer? _errorCheck;
+  bool _errorReported = false;
+  bool _pauseRequested = false;
+
+  /// Posición en la playlist de YouTube del video que suena, o -1 si no se
+  /// está reproduciendo una playlist.
+  int _playlistIndex = -1;
+  bool _inPlaylist = false;
+
   @override
   Stream<VideoState> get stateStream => _states.stream;
 
@@ -44,12 +61,17 @@ class YoutubeVideoController implements MusicVideoController {
     if (value.error != _lastError) {
       _lastError = value.error;
       if (value.hasError) {
-        _states.add(VideoState.error);
+        _reportError(value.error);
         return;
       }
     }
     if (value.playerState == _lastState) return;
     _lastState = value.playerState;
+    if (value.playerState == PlayerState.playing) {
+      _errorCheck?.cancel();
+      _errorReported = false;
+      if (_inPlaylist) unawaited(_rememberPlaylistIndex());
+    }
     final state = switch (value.playerState) {
       PlayerState.unStarted || PlayerState.cued => VideoState.unstarted,
       PlayerState.buffering => VideoState.buffering,
@@ -61,29 +83,114 @@ class YoutubeVideoController implements MusicVideoController {
     if (state != null) _states.add(state);
   }
 
+  void _reportError(YoutubeError error) {
+    _errorCheck?.cancel();
+    if (_errorReported) return;
+    _errorReported = true;
+    _states.add(switch (error) {
+      YoutubeError.videoNotFound ||
+      YoutubeError.notEmbeddable =>
+        VideoState.unavailable,
+      _ => VideoState.error,
+    });
+  }
+
+  /// Se llama cada vez que se pide otro video.
+  void _onNewVideo() {
+    _errorReported = false;
+    _pauseRequested = false;
+    _errorCheck?.cancel();
+    if (_controller.value.hasError) _scheduleErrorCheck(0);
+  }
+
+  void _scheduleErrorCheck(int attempt) {
+    _errorCheck = Timer(_errorCheckDelay, () {
+      final value = _controller.value;
+      // Al sonar, el paquete borra el error: si sigue, el video no empezó.
+      if (!value.hasError || value.isAutoplayBlocked || _pauseRequested) return;
+      switch (value.playerState) {
+        case PlayerState.playing:
+          return;
+        case PlayerState.buffering when attempt < _maxErrorChecks:
+          _scheduleErrorCheck(attempt + 1);
+        default:
+          _reportError(value.error);
+      }
+    });
+  }
+
+  Future<void> _rememberPlaylistIndex() async {
+    try {
+      final index = await _controller.playlistIndex;
+      if (_inPlaylist) _playlistIndex = index;
+    } catch (_) {
+      // Si el reproductor no responde, se repite desde el inicio del video.
+    }
+  }
+
   @override
-  void loadVideo(String videoId) => _controller.loadVideoById(videoId: videoId);
+  void loadVideo(String videoId) {
+    _inPlaylist = false;
+    _playlistIndex = -1;
+    _onNewVideo();
+    _controller.loadVideoById(videoId: videoId);
+  }
 
   @override
   void loadPlaylist(String playlistId, {bool shuffle = false}) {
+    _inPlaylist = true;
+    _playlistIndex = -1;
+    _onNewVideo();
     _controller.loadPlaylist(list: [playlistId], listType: ListType.playlist);
     if (shuffle) _controller.setShuffle(shufflePlaylists: true);
   }
 
+  /// En una playlist vuelve al video guardado, aunque YouTube ya haya pasado
+  /// al siguiente; si no, regresa al segundo 0.
   @override
-  void play() => _controller.playVideo();
+  void replay() {
+    _onNewVideo();
+    if (_inPlaylist && _playlistIndex >= 0) {
+      _controller.playVideoAt(_playlistIndex);
+    } else {
+      _controller
+        ..seekTo(seconds: 0, allowSeekAhead: true)
+        ..playVideo();
+    }
+  }
 
   @override
-  void pause() => _controller.pauseVideo();
+  void play() {
+    if (_pauseRequested) {
+      _pauseRequested = false;
+      if (_controller.value.hasError && !_errorReported) _scheduleErrorCheck(0);
+    }
+    _controller.playVideo();
+  }
 
   @override
-  void stop() => _controller.stopVideo();
+  void pause() {
+    _pauseRequested = true;
+    _controller.pauseVideo();
+  }
 
   @override
-  void nextVideo() => _controller.nextVideo();
+  void stop() {
+    _errorCheck?.cancel();
+    _controller.stopVideo();
+  }
 
   @override
-  void previousVideo() => _controller.previousVideo();
+  void nextVideo() {
+    _onNewVideo();
+    _controller.nextVideo();
+  }
+
+  @override
+  void previousVideo() {
+    _onNewVideo();
+    _controller.previousVideo();
+  }
 
   @override
   void setShuffle(bool shuffle) =>
@@ -103,6 +210,7 @@ class YoutubeVideoController implements MusicVideoController {
 
   @override
   void dispose() {
+    _errorCheck?.cancel();
     _subscription.cancel();
     _states.close();
     _controller.close();

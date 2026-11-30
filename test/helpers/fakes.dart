@@ -182,6 +182,7 @@ class FakeMusicVideoController implements MusicVideoController {
   int pauses = 0;
   int stops = 0;
   int nexts = 0;
+  int replays = 0;
   int previouses = 0;
   bool? shuffle;
   bool? loop;
@@ -213,6 +214,8 @@ class FakeMusicVideoController implements MusicVideoController {
   @override
   void stop() => stops++;
   @override
+  void replay() => replays++;
+  @override
   void nextVideo() => nexts++;
   @override
   void previousVideo() => previouses++;
@@ -238,6 +241,8 @@ Map<String, Object> youtubeVideo(
   String channel, {
   String duration = 'PT3M30S',
   bool embeddable = true,
+  List<String>? allowedIn,
+  List<String>? blockedIn,
 }) =>
     {
       'id': id,
@@ -248,7 +253,14 @@ Map<String, Object> youtubeVideo(
           'high': {'url': 'https://i.ytimg.com/vi/$id/hqdefault.jpg'},
         },
       },
-      'contentDetails': {'duration': duration},
+      'contentDetails': {
+        'duration': duration,
+        if (allowedIn != null || blockedIn != null)
+          'regionRestriction': {
+            'allowed': ?allowedIn,
+            'blocked': ?blockedIn,
+          },
+      },
       'status': {'embeddable': embeddable},
     };
 

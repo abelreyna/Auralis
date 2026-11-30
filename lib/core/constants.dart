@@ -44,6 +44,9 @@ abstract final class AppConstants {
   static const int youtubeSearchResults = 20;
   static const int youtubeCacheEntries = 60;
   static const int recentSongsLimit = 30;
+
+  /// Canciones bloqueadas que se recuerdan para no volver a ponerlas.
+  static const int unplayableSongsLimit = 300;
   static const int recentSearchesLimit = 10;
 
   /// YouTube exige enlazar sus Términos y la Política de privacidad de Google

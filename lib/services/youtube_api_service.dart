@@ -128,6 +128,9 @@ class YoutubeApiService {
       final status = item['status'];
       if (status is Map && status['embeddable'] == false) continue;
       final details = item['contentDetails'];
+      if (details is Map && !_availableIn(details['regionRestriction'], 'PE')) {
+        continue;
+      }
       byId[id] = Song(
         videoId: id,
         title: (snippet['title'] ?? '').toString(),
@@ -139,6 +142,16 @@ class YoutubeApiService {
       );
     }
     return [for (final id in ids) ?byId[id]];
+  }
+
+  /// `regionRestriction` de YouTube: lista de países donde se permite o
+  /// donde se bloquea el video.
+  static bool _availableIn(Object? restriction, String region) {
+    if (restriction is! Map) return true;
+    final allowed = restriction['allowed'];
+    if (allowed is List && !allowed.contains(region)) return false;
+    final blocked = restriction['blocked'];
+    return !(blocked is List && blocked.contains(region));
   }
 
   Future<Map<String, dynamic>> _get(

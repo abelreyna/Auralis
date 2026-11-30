@@ -187,19 +187,46 @@ class _MusicMiniPlayer extends StatelessWidget {
                 ],
               ),
             ),
+            _RepeatSongButton(music: music),
             MusicPlayPauseButton(status: music.status, onPressed: music.togglePlayPause),
             IconButton(
               tooltip: 'Siguiente',
+              visualDensity: VisualDensity.compact,
               onPressed: music.hasNext ? music.next : null,
               icon: const Icon(Icons.skip_next_rounded),
             ),
             IconButton(
               tooltip: 'Cerrar música',
+              visualDensity: VisualDensity.compact,
               onPressed: music.close,
               icon: Icon(Icons.close_rounded, color: glass.textSecondary),
             ),
           ],
         ),
+      ),
+    );
+  }
+}
+
+/// Repetir la canción que suena, o quitar la repetición. Se enciende en rojo
+/// mientras se repite algo, igual que en el reproductor a pantalla completa.
+/// (Sin avisos emergentes: taparían el video, y YouTube no lo permite.)
+class _RepeatSongButton extends StatelessWidget {
+  const _RepeatSongButton({required this.music});
+
+  final MusicProvider music;
+
+  @override
+  Widget build(BuildContext context) {
+    final repeat = music.repeat;
+    return IconButton(
+      tooltip: repeat == MusicRepeat.off ? 'Repetir esta canción' : 'Quitar repetir',
+      visualDensity: VisualDensity.compact,
+      isSelected: repeat != MusicRepeat.off,
+      onPressed: music.toggleRepeatSong,
+      icon: Icon(
+        repeat == MusicRepeat.all ? Icons.repeat_rounded : Icons.repeat_one_rounded,
+        color: repeat == MusicRepeat.off ? context.glass.textSecondary : AppColors.live,
       ),
     );
   }

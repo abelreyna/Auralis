@@ -1,7 +1,19 @@
 import 'package:flutter/widgets.dart';
 
 /// Estado del reproductor de video de YouTube.
-enum VideoState { unstarted, buffering, playing, paused, ended, error }
+///
+/// [unavailable]: el video no se puede ver aquí porque se borró, es privado o
+/// su autor no deja verlo fuera de YouTube (por derechos de autor).
+/// [error]: cualquier otro fallo del reproductor.
+enum VideoState {
+  unstarted,
+  buffering,
+  playing,
+  paused,
+  ended,
+  unavailable,
+  error,
+}
 
 /// Video que está sonando según el propio reproductor. En los mixes de YouTube
 /// el reproductor pasa solo de un video a otro y así se sabe cuál suena.
@@ -29,6 +41,11 @@ abstract interface class MusicVideoController {
   void play();
   void pause();
   void stop();
+
+  /// Vuelve a empezar el video que acaba de sonar. En una playlist de
+  /// YouTube lo usa «Repetir esta canción», porque ahí el reproductor pasa
+  /// solo al siguiente video.
+  void replay();
 
   /// Solo para playlists de YouTube ([loadPlaylist]).
   void nextVideo();

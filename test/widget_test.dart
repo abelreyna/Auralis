@@ -411,6 +411,26 @@ void main() {
       expect(find.text(unlockHint), findsNothing);
     });
 
+    testWidgets('el botón Repetir del mini reproductor repite la canción',
+        (tester) async {
+      await pumpApp(tester);
+      await playCumbiaMix(tester);
+
+      await tester.tap(inMiniPlayer(find.byTooltip('Repetir esta canción')));
+      await tester.pump();
+      expect(music.repeat, MusicRepeat.one);
+      expect(video.loop, isTrue);
+      expect(inMiniPlayer(find.byIcon(Icons.repeat_one_rounded)), findsOneWidget);
+      // Ningún aviso tapa el video.
+      expect(find.byType(SnackBar), findsNothing);
+
+      await tester.tap(inMiniPlayer(find.byTooltip('Quitar repetir')));
+      await tester.pump();
+      expect(music.repeat, MusicRepeat.off);
+      expect(inMiniPlayer(find.byTooltip('Repetir esta canción')), findsOneWidget);
+      await tester.pumpAndSettle();
+    });
+
     testWidgets('con la pantalla apagada la música se pausa', (tester) async {
       await pumpApp(tester);
       await playCumbiaMix(tester);

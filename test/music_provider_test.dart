@@ -194,6 +194,73 @@ void main() {
       expect(music.errorMessage, isNotNull);
     });
 
+    test('una canción bloqueada por YouTube se salta y no vuelve a la cola',
+        () async {
+      final music = create();
+      music.playSongs(_songs, title: 'Prueba');
+
+      // Dos bloqueadas seguidas: no se queda «cargando».
+      video.emit(VideoState.unavailable);
+      await settle();
+      expect(music.current, _songs[1]);
+      expect(music.status, MusicStatus.loading);
+      expect(music.errorMessage, contains('pasando a la siguiente'));
+      video.emit(VideoState.unavailable);
+      await settle();
+      expect(music.current, _songs[2]);
+      video.emit(VideoState.playing);
+      await settle();
+      expect(music.errorMessage, isNull);
+
+      // La próxima vez (aunque se cierre la app) ya no se ponen en la cola,
+      // salvo si se elige esa canción.
+      final reopened = create();
+      reopened.playSongs(_songs, start: 2, title: 'Prueba');
+      expect(reopened.queue, [_songs[2]]);
+      reopened.playSongs(_songs, start: 1, title: 'Prueba');
+      expect(reopened.queue, [_songs[1], _songs[2]]);
+      expect(reopened.current, _songs[1]);
+    });
+
+    test('si se repite la lista y todo está bloqueado, se detiene', () async {
+      final music = create();
+      music
+        ..playSongs(_songs, title: 'Prueba')
+        ..cycleRepeat();
+      for (var i = 0; i < 2; i++) {
+        video.emit(VideoState.unavailable);
+        await settle();
+      }
+      expect(video.loaded, ['a', 'b', 'c']);
+      video.emit(VideoState.unavailable);
+      await settle();
+      expect(video.loaded, ['a', 'b', 'c']);
+      expect(music.status, MusicStatus.error);
+    });
+
+    test('Repetir esta canción: un toque la repite y otro lo quita', () async {
+      final music = create();
+      music
+        ..playSongs(_songs, title: 'Prueba')
+        ..toggleRepeatSong();
+      expect(music.repeat, MusicRepeat.one);
+      video.emit(VideoState.ended);
+      await settle();
+      expect(video.loaded, ['a', 'a']);
+
+      music.toggleRepeatSong();
+      expect(music.repeat, MusicRepeat.off);
+      video.emit(VideoState.ended);
+      await settle();
+      expect(music.current, _songs[1]);
+
+      // Si se repetía la lista, el mismo botón quita la repetición.
+      music
+        ..cycleRepeat()
+        ..toggleRepeatSong();
+      expect(music.repeat, MusicRepeat.off);
+    });
+
     test('pausar, reanudar, pausar al salir de la app y cerrar', () async {
       final music = create();
       music.playSongs(_songs, title: 'Prueba');
@@ -266,6 +333,58 @@ void main() {
       expect(video.nexts, 1);
       music.toggleShuffle();
       expect(video.shuffle, isTrue);
+    });
+
+    test('en un mix, repetir la canción la vuelve a empezar', () async {
+      final music = create();
+      await music.loadMixes();
+      await music.playMix(music.mixes.first);
+      music.toggleRepeatSong();
+      expect(video.loop, isTrue);
+
+      video.emit(VideoState.ended);
+      await settle();
+      expect(video.replays, 1);
+
+      music.toggleRepeatSong();
+      expect(video.loop, isFalse);
+      video.emit(VideoState.ended);
+      await settle();
+      expect(video.replays, 1);
+      expect(music.status, MusicStatus.paused);
+    });
+
+    test('en un mix, un video bloqueado pasa al siguiente', () async {
+      final music = create();
+      await music.loadMixes();
+      await music.playMix(music.mixes.first);
+
+      for (var i = 1; i < 10; i++) {
+        video.emit(VideoState.unavailable);
+        await settle();
+        expect(video.nexts, i);
+        expect(music.status, MusicStatus.loading);
+      }
+      // Si nada se puede ver, se detiene con un aviso en vez de saltar sin fin.
+      video.emit(VideoState.unavailable);
+      await settle();
+      expect(video.nexts, 9);
+      expect(music.status, MusicStatus.error);
+      expect(music.errorMessage, isNotNull);
+    });
+
+    test('un mix de búsqueda no pone canciones ya bloqueadas', () async {
+      final music = create();
+      await music.loadMixes();
+      await music.playMix(music.mixes.last);
+      video.emit(VideoState.unavailable);
+      await settle();
+      expect(music.current?.videoId, 'vid_paloma');
+
+      await music.playMix(music.mixes.last);
+      expect(music.queue.map((s) => s.videoId), ['vid_paloma']);
+      await music.search('grupo 5');
+      expect(music.results.map((s) => s.videoId), ['vid_paloma']);
     });
 
     test('un mix sin playlist se arma con una búsqueda', () async {

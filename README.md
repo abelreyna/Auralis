@@ -18,6 +18,8 @@ La especificación completa está en [documentacion_proyecto_radio.md](documenta
   - El video siempre se ve: a pantalla completa o en una ventana flotante de 200 × 200 dentro de la app.
   - Al salir de la app con una canción sonando, sigue en la ventana flotante de Android (picture-in-picture), con botones de anterior, pausa y siguiente. Con la pantalla apagada o la ventanita cerrada se pausa, porque YouTube no permite que su reproductor suene oculto (`lib/services/player_window.dart` y `MainActivity.kt`).
   - **Pantalla bloqueada:** con el candado del reproductor o de la ventanita, la música sigue en una pantalla negra con reloj, como un protector de pantalla. El video queda en el centro, la pantalla no se apaga sola y el brillo baja. Los toques se ignoran hasta mantener presionado el candado. Si se apaga la pantalla con el botón de encendido, la música se pausa.
+  - **Repetir:** el mini reproductor tiene un botón Repetir: un toque repite la canción que suena (también en los mixes) y otro quita la repetición. El reproductor a pantalla completa además permite repetir la lista.
+  - **Canciones bloqueadas:** si YouTube no deja reproducir una canción en la app (por derechos de autor, borrada o privada), se salta sola y se recuerda para no volver a ponerla en los mixes ni en la búsqueda. La búsqueda descarta además los videos que no se pueden ver en Perú.
   - La radio y la música nunca suenan a la vez.
 - **Temporizador de apagado** de 15, 30, 45 o 60 minutos.
 - **Diseño de vidrio con brillos de neón**, en modo oscuro (predeterminado), claro o según el sistema.

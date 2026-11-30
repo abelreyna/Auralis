@@ -64,6 +64,23 @@ void main() {
       expect(youtube.count('search'), 2);
     });
 
+    test('descarta los videos que no se pueden ver en Perú', () async {
+      youtube = FakeYoutube(videos: [
+        ...sampleVideos,
+        youtubeVideo('vid_fuera', 'Solo en otros países', 'Canal',
+            allowedIn: ['US', 'MX']),
+        youtubeVideo('vid_sin_pe', 'Bloqueado en Perú', 'Canal',
+            blockedIn: ['PE']),
+        youtubeVideo('vid_con_pe', 'Permitido en Perú', 'Canal',
+            allowedIn: ['CL', 'PE']),
+      ]);
+      final songs = await fakeYoutubeService(storage, youtube).search('cumbia');
+      expect(
+        songs.map((s) => s.videoId),
+        ['vid_motor', 'vid_paloma', 'vid_con_pe'],
+      );
+    });
+
     test('sin resultados no pide los datos de los videos', () async {
       youtube.searchIds = const [];
       final songs = await fakeYoutubeService(storage, youtube).search('xyz');

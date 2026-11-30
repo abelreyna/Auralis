@@ -25,6 +25,7 @@ class StorageService {
   static const String _kPlaylists = 'playlists';
   static const String _kRecentSongs = 'recent_songs';
   static const String _kRecentSearches = 'recent_searches';
+  static const String _kUnplayableSongs = 'unplayable_songs';
   static const String _kYoutubeCache = 'youtube_cache';
 
   // ---------------------------------------------------------------------------
@@ -121,6 +122,14 @@ class StorageService {
 
   Future<void> saveRecentSearches(List<String> searches) =>
       _prefs.setStringList(_kRecentSearches, searches);
+
+  /// Videos que YouTube no deja reproducir en la app (ids, el más reciente
+  /// al final).
+  List<String> getUnplayableSongs() =>
+      _prefs.getStringList(_kUnplayableSongs) ?? [];
+
+  Future<void> saveUnplayableSongs(List<String> videoIds) =>
+      _prefs.setStringList(_kUnplayableSongs, videoIds);
 
   /// Respuestas guardadas de la API de YouTube (para ahorrar cupo).
   String? getYoutubeCache() => _prefs.getString(_kYoutubeCache);
