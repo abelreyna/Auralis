@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/theme.dart';
+import '../../l10n/l10n.dart';
 import '../../models/station_model.dart';
 import '../../providers/radio_provider.dart';
 import '../../services/audio_handler.dart';
@@ -62,7 +63,9 @@ class LiveStationTile extends StatelessWidget {
         ? AppColors.live
         : (station.esDestacada ? AppColors.genre(station.genero) : null);
     final subtitle = nowPlaying ??
-        (station.subtitle.isEmpty ? station.genero : station.subtitle);
+        (station.subtitle.isEmpty
+            ? genreLabel(context.l10n, station.genero)
+            : station.subtitle);
 
     return Semantics(
       button: true,

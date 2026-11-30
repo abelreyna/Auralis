@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:auralis/core/constants.dart';
 import 'package:auralis/main.dart';
+import 'package:auralis/providers/language_provider.dart';
 import 'package:auralis/providers/music_provider.dart';
 import 'package:auralis/providers/radio_provider.dart';
 import 'package:auralis/services/music_video_controller.dart';
@@ -25,17 +26,27 @@ void main() {
   late FakeYoutube youtube;
   late RadioProvider provider;
   late MusicProvider music;
+  late LanguageProvider language;
+  late FakeDeviceService device;
+  late StorageService storage;
+
+  /// Idioma del teléfono en las pruebas: español del Perú, salvo que la
+  /// prueba lo cambie antes de abrir la app.
+  var systemLocales = const [Locale('es', 'PE')];
 
   setUp(() async {
     SharedPreferences.setMockInitialValues({});
-    final storage = await StorageService.create();
+    storage = await StorageService.create();
     player = FakeRadioPlayer();
     video = FakeMusicVideoController();
     youtube = FakeYoutube();
+    device = FakeDeviceService();
+    systemLocales = const [Locale('es', 'PE')];
     provider = RadioProvider(
       api: RadioApiService(storage: storage, client: fakeHttpClient()),
       storage: storage,
       player: player,
+      device: device,
     );
     music = createMusicProvider(storage: storage, youtube: youtube, video: video);
     linkPlayers(radio: provider, music: music);
@@ -47,12 +58,20 @@ void main() {
     tester.view.devicePixelRatio = 2.5;
     addTearDown(tester.view.reset);
 
+    language = LanguageProvider(
+      storage: storage,
+      systemLocales: () => systemLocales,
+    );
+    addTearDown(language.dispose);
     await tester.runAsync(provider.loadStations);
     await tester.runAsync(music.loadMixes);
+    await tester.runAsync(() => provider.loadCountryNames(language.languageCode));
     await tester.pumpWidget(AuralisApp(
       provider: provider,
       music: music,
+      language: language,
       shareService: ShareService(),
+      device: device,
     ));
     await tester.pumpAndSettle();
   }
@@ -127,8 +146,11 @@ void main() {
         expect(find.text(label), findsOneWidget);
       }
       expect(find.text('Radios en Vivo'), findsOneWidget);
-      // Las 3 emisoras del catálogo curado (las de Radio Browser no).
-      expect(find.byType(LiveStationTile), findsNWidgets(3));
+      // Las 3 emisoras del catálogo curado y luego las de Radio Browser.
+      expect(find.byType(LiveStationTile), findsNWidgets(4));
+      // El país de las radios, con su bandera.
+      expect(find.text('Perú'), findsOneWidget);
+      expect(find.text('🇵🇪'), findsOneWidget);
       expect(find.text('Recomendados'), findsOneWidget);
       expect(find.byType(MixCard), findsNWidgets(2));
       expect(find.text('Todas las emisoras'), findsOneWidget);
@@ -517,6 +539,150 @@ void main() {
       await openTab(tester, 'Ajustes');
       expect(find.text('Términos de servicio de YouTube'), findsOneWidget);
       expect(find.text('Política de privacidad de Google'), findsOneWidget);
+    });
+  });
+
+  group('idioma, país y voz', () {
+    testWidgets('en un teléfono en inglés la app está en inglés y se puede '
+        'cambiar en Ajustes', (tester) async {
+      systemLocales = const [Locale('en', 'US')];
+      await pumpApp(tester);
+
+      for (final label in ['Home', 'Search', 'My Mix', 'Settings']) {
+        expect(find.text(label), findsOneWidget);
+      }
+      expect(find.text('Live Radio'), findsOneWidget);
+      // Los mixes también se traducen.
+      expect(find.widgetWithText(MixCard, 'Cumbia peruana'), findsOneWidget);
+
+      await openTab(tester, 'Settings');
+      expect(find.text('Automatic · English'), findsOneWidget);
+      await tester.tap(find.text('Language'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Español'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Ajustes'), findsWidgets);
+      expect(find.text('Inicio'), findsOneWidget);
+      expect(language.choice, 'es');
+      expect(storage.getLanguage(), 'es');
+    });
+
+    testWidgets('elegir otro país muestra sus radios', (tester) async {
+      await pumpApp(tester);
+
+      await tester.tap(find.text('Perú'));
+      await tester.pumpAndSettle();
+      expect(find.text('Elige un país'), findsOneWidget);
+      expect(find.text('Automático · Perú'), findsOneWidget);
+      // Se puede buscar el país.
+      await tester.enterText(
+        find.descendant(
+          of: find.byType(BottomSheet),
+          matching: find.byType(TextField),
+        ),
+        'estados',
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('México'), findsNothing);
+      await tester.tap(find.text('Estados Unidos'));
+      await tester.pumpAndSettle();
+
+      expect(provider.countryCode, 'US');
+      expect(storage.getRadioCountry(), 'US');
+      expect(find.text('🇺🇸'), findsOneWidget);
+      expect(find.widgetWithText(StationCard, 'KEXP 90.3 FM'), findsOneWidget);
+      expect(find.widgetWithText(StationCard, 'RPP Noticias'), findsNothing);
+    });
+
+    testWidgets('buscar música deja a la vista los Recomendados y busca por '
+        'voz', (tester) async {
+      await pumpApp(tester);
+      await openTab(tester, 'Buscar');
+      await tester.tap(find.text('Música'));
+      await tester.pumpAndSettle();
+      expect(find.text('Recomendados'), findsOneWidget);
+      expect(find.byType(MixCard), findsNWidgets(2));
+
+      // Lo dicho se escribe y se busca solo.
+      device.voiceText = 'grupo 5';
+      await tester.tap(find.byTooltip('Buscar por voz'));
+      await tester.pumpAndSettle();
+      expect(device.listens.single.prompt, 'Di una canción o artista');
+      expect(device.listens.single.language, 'es');
+      expect(find.widgetWithText(TextField, 'grupo 5'), findsOneWidget);
+      expect(youtube.count('search'), 1);
+      expect(find.byType(SongTile), findsNWidgets(2));
+      // Los Recomendados siguen ahí, encima de los resultados.
+      expect(find.text('Recomendados'), findsOneWidget);
+      expect(find.byType(MixCard), findsNWidgets(2));
+    });
+
+    testWidgets('la voz pausa la radio mientras se habla y busca emisoras',
+        (tester) async {
+      await pumpApp(tester);
+      await tester.tap(find.widgetWithText(StationCard, 'RPP Noticias'));
+      await tester.pumpAndSettle();
+      await openTab(tester, 'Buscar');
+
+      device.voiceText = 'moda';
+      await tester.tap(find.byTooltip('Buscar por voz'));
+      await tester.pumpAndSettle();
+      expect(device.listens.single.prompt, 'Di el nombre de una emisora');
+      expect(player.pauses, 1);
+      expect(provider.isPlaying, isTrue);
+      expect(provider.query, 'moda');
+      expect(find.byType(StationCard), findsOneWidget);
+    });
+
+    testWidgets('sin reconocimiento de voz avisa', (tester) async {
+      await pumpApp(tester);
+      await openTab(tester, 'Buscar');
+      device.voiceAvailable = false;
+      await tester.tap(find.byTooltip('Buscar por voz'));
+      await tester.pumpAndSettle();
+      expect(find.text('La búsqueda por voz no está disponible en este '
+          'teléfono.'), findsOneWidget);
+    });
+
+    testWidgets('dentro de una categoría se buscan sus canciones',
+        (tester) async {
+      await pumpApp(tester);
+      await tester.tap(find.widgetWithText(MixCard, 'Cumbia peruana'));
+      await tester.pumpAndSettle();
+      final tiles = find.descendant(
+          of: find.byType(MixScreen), matching: find.byType(SongTile));
+      expect(tiles, findsNWidgets(2));
+
+      await tester.enterText(
+        find.descendant(
+            of: find.byType(MixScreen), matching: find.byType(TextField)),
+        'paloma',
+      );
+      await tester.pumpAndSettle();
+      expect(tiles, findsOneWidget);
+      expect(find.text('1 de 2'), findsOneWidget);
+      // No gasta cupo: filtra la lista que ya se cargó.
+      expect(youtube.count('search'), 0);
+
+      // «Reproducir» toca solo lo encontrado.
+      await tester.tap(find.text('Reproducir'));
+      await tester.pump();
+      expect(video.loaded, ['vid_paloma']);
+      expect(music.queue.map((s) => s.videoId), ['vid_paloma']);
+      video.emit(VideoState.playing);
+      await tester.pumpAndSettle();
+
+      // También por voz.
+      device.voiceText = 'motor';
+      await tester.tap(find.descendant(
+        of: find.byType(MixScreen),
+        matching: find.byTooltip('Buscar por voz'),
+      ));
+      await tester.pumpAndSettle();
+      expect(tiles, findsOneWidget);
+      expect(find.widgetWithText(SongTile, 'Grupo 5 - Motor y Motivo'),
+          findsOneWidget);
     });
   });
 }

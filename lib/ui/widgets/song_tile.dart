@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/theme.dart';
+import '../../l10n/l10n.dart';
 import '../../models/playlist.dart';
 import '../../models/song.dart';
 import '../../providers/music_provider.dart';
@@ -71,7 +72,7 @@ class SongTile extends StatelessWidget {
               ),
             if (showAddButton)
               IconButton(
-                tooltip: 'Agregar a playlist',
+                tooltip: context.l10n.addToPlaylist,
                 onPressed: () => showAddToPlaylistSheet(context, song),
                 icon: Icon(Icons.playlist_add_rounded, color: glass.textSecondary),
               ),

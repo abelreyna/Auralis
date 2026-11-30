@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/theme.dart';
+import '../../l10n/l10n.dart';
 import '../../models/station_model.dart';
 import '../../providers/radio_provider.dart';
 import '../../services/audio_handler.dart';
@@ -54,7 +55,7 @@ class StationCard extends StatelessWidget {
                     ),
                     const SizedBox(height: 2),
                     Text(
-                      [station.subtitle, station.genero]
+                      [station.subtitle, genreLabel(context.l10n, station.genero)]
                           .where((part) => part.isNotEmpty)
                           .join(' · '),
                       maxLines: 1,
@@ -66,7 +67,9 @@ class StationCard extends StatelessWidget {
               ),
               if (isCurrent) _NowPlayingIndicator(status: status),
               IconButton(
-                tooltip: isFavorite ? 'Quitar de favoritos' : 'Agregar a favoritos',
+                tooltip: isFavorite
+                    ? context.l10n.removeFavorite
+                    : context.l10n.addFavorite,
                 onPressed: () => provider.toggleFavorite(station),
                 icon: Icon(
                   isFavorite ? Icons.favorite : Icons.favorite_border,

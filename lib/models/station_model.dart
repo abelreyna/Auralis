@@ -47,11 +47,16 @@ class Station {
     String read(String key) => (json[key] ?? '').toString().trim();
     final name = read('name');
     final resolved = read('url_resolved');
+    final country = read('countrycode').toUpperCase();
     return Station(
       id: 'rb_${read('stationuuid')}',
       nombre: name,
       frecuencia: extractFrequency(name),
-      region: inferRegion(read('state')),
+      // Las regiones del Perú se reconocen por departamento; las de otros
+      // países se muestran como vienen.
+      region: country.isEmpty || country == 'PE'
+          ? inferRegion(read('state'))
+          : cleanRegion(read('state')),
       genero: inferGenre(read('tags'), name),
       urlStream: resolved.isNotEmpty ? resolved : read('url'),
       urlLogo: read('favicon'),

@@ -71,8 +71,21 @@ abstract final class AppConstants {
     'fi1.api.radio-browser.info',
     'de2.api.radio-browser.info',
   ];
-  static const String radioBrowserCountryCode = 'PE';
   static const int radioBrowserLimit = 500;
+
+  /// País de las radios cuando no se puede saber dónde está el teléfono.
+  static const String defaultCountryCode = 'PE';
+
+  /// País del catálogo curado (`radios_peru.json`): sus radios se suman a las
+  /// de Radio Browser solo cuando se eligen las radios de este país.
+  static const String curatedCountryCode = 'PE';
+
+  /// Países que aparecen en el selector: los que tienen al menos estas radios
+  /// en Radio Browser.
+  static const int radioBrowserMinStations = 5;
+
+  /// La lista de países cambia poco: se guarda una semana.
+  static const Duration countriesCacheTtl = Duration(days: 7);
 
   /// Radio Browser pide identificar la app en cada petición.
   static const String userAgent = 'Auralis/2.0';
@@ -91,6 +104,9 @@ abstract final class AppConstants {
   /// Canal de `MainActivity.kt` para la ventana del reproductor de música:
   /// ventana flotante (picture-in-picture) y pantalla bloqueada.
   static const String playerWindowChannelName = 'com.radiosperumix.app/player_window';
+
+  /// Canal de `MainActivity.kt` para la búsqueda por voz.
+  static const String voiceChannelName = 'com.radiosperumix.app/voice';
   static const String playStoreUrl =
       'https://play.google.com/store/apps/details?id=$androidPackageId';
 
@@ -127,16 +143,23 @@ abstract final class AppConstants {
   /// lugar de continuar con audio atrasado del búfer.
   static const Duration liveResyncAfterPause = Duration(seconds: 30);
 
-  /// Orden en que se muestran los géneros en los filtros.
+  /// Orden en que se muestran los géneros en los filtros. Se guardan en
+  /// español; `genreLabel` los traduce.
   static const List<String> genreOrder = [
     'Noticias',
     'Deportes',
     'Cumbia',
     'Salsa',
+    'Latina',
     'Rock & Pop',
-    'Folklore',
     'Baladas',
     'Urbano',
+    'Folklore',
+    'Electrónica',
+    'Clásica',
+    'Jazz',
+    'Country',
+    'Religiosa',
     'Variado',
   ];
 }

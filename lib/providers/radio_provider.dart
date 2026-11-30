@@ -5,21 +5,26 @@ import 'package:material_ui/material_ui.dart';
 
 import '../core/constants.dart';
 import '../core/text_utils.dart';
+import '../l10n/l10n.dart';
+import '../models/radio_country.dart';
 import '../models/station_model.dart';
 import '../services/audio_handler.dart';
 import '../services/deep_link_service.dart';
+import '../services/device_service.dart';
 import '../services/radio_api_service.dart';
 import '../services/storage_service.dart';
 
-/// Estado global de la app: catálogo, filtros, reproducción, favoritos,
-/// temporizador y tema.
+/// Estado global de la app: país y catálogo, filtros, reproducción,
+/// favoritos, temporizador y tema.
 class RadioProvider extends ChangeNotifier {
   RadioProvider({
     required this._api,
     required StorageService storage,
     required RadioPlayer player,
+    required this._device,
   })  : _storage = storage,
         _player = player,
+        _countryChoice = storage.getRadioCountry(),
         _themeMode = storage.getThemeMode(),
         _favoriteIds = storage.getFavoriteIds().toList(),
         _favoriteSnapshots = storage.getFavoriteSnapshots() {
@@ -32,7 +37,83 @@ class RadioProvider extends ChangeNotifier {
   final RadioApiService _api;
   final StorageService _storage;
   final RadioPlayer _player;
+  final DeviceService _device;
   final List<StreamSubscription<Object?>> _subscriptions = [];
+
+  // ---------------------------------------------------------------------------
+  // País de las radios
+  // ---------------------------------------------------------------------------
+
+  String? _countryChoice;
+  String? _detectedCountry;
+  List<RadioCountry> _countries = const [];
+  bool _loadingCountries = false;
+  Map<String, String> _countryNames = const {};
+
+  /// País elegido por el usuario; `null` en modo automático.
+  String? get countryChoice => _countryChoice;
+
+  /// País donde está el teléfono (red móvil, chip o región del teléfono).
+  String? get detectedCountry => _detectedCountry;
+
+  /// País de las radios que se muestran.
+  String get countryCode =>
+      _countryChoice ?? _detectedCountry ?? AppConstants.defaultCountryCode;
+
+  /// Países con radios, de más a menos radios. Vacío hasta llamar a
+  /// [loadCountries].
+  List<RadioCountry> get countries => _countries;
+  bool get isLoadingCountries => _loadingCountries;
+
+  /// Nombre de un país en el idioma de la app («PE» → «Perú»).
+  String countryName(String code) =>
+      _countryNames[code] ??
+      _countries.where((country) => country.code == code).firstOrNull?.name ??
+      code;
+
+  /// Carga los nombres de los países en [language] («es», «en», «pt»).
+  Future<void> loadCountryNames(String language) async {
+    final names = await _device.countryNames(language);
+    if (names.isEmpty) return;
+    _countryNames = names;
+    notifyListeners();
+  }
+
+  /// Descarga la lista de países con radios (una vez por sesión, o de nuevo
+  /// si la anterior falló).
+  Future<void> loadCountries() async {
+    if (_loadingCountries || _countries.isNotEmpty) return;
+    _loadingCountries = true;
+    notifyListeners();
+    try {
+      _countries = await _api.fetchCountries();
+    } finally {
+      _loadingCountries = false;
+      notifyListeners();
+    }
+  }
+
+  /// Cambia el país de las radios; `null` vuelve al país del teléfono. Quita
+  /// los filtros y descarga las radios del país nuevo.
+  Future<void> setCountry(String? code) async {
+    final choice = code?.toUpperCase();
+    if (choice == _countryChoice) return;
+    final previous = countryCode;
+    _countryChoice = choice;
+    await _storage.saveRadioCountry(choice);
+    if (choice == null) _detectedCountry ??= await _device.country();
+    if (countryCode == previous) {
+      notifyListeners();
+      return;
+    }
+    _query = '';
+    _region = null;
+    _genre = null;
+    _stations = const [];
+    _byId = const {};
+    _refreshFilterOptions();
+    await loadStations();
+  }
 
   // ---------------------------------------------------------------------------
   // Catálogo
@@ -42,6 +123,7 @@ class RadioProvider extends ChangeNotifier {
   Map<String, Station> _byId = const {};
   bool _isLoading = false;
   bool _radioBrowserAvailable = true;
+  int _loadRequest = 0;
 
   List<Station> get stations => _stations;
   bool get isLoading => _isLoading;
@@ -54,33 +136,41 @@ class RadioProvider extends ChangeNotifier {
   List<Station> get featuredStations =>
       _stations.where((station) => station.esDestacada).toList();
 
-  /// Emisoras de «Radios en Vivo»: destacadas, favoritas y luego el resto del
-  /// catálogo curado, sin repetir.
+  /// Emisoras de «Radios en Vivo»: destacadas, favoritas, el resto del
+  /// catálogo curado y, si faltan, las más escuchadas del país, sin repetir.
   List<Station> get liveStations {
     final seen = <String>{};
     return [
       ...featuredStations,
       ...favoriteStations,
       ..._stations.where((s) => s.source == StationSource.curated),
+      ..._stations,
     ].where((station) => seen.add(station.id)).take(liveStationsLimit).toList();
   }
 
   static const int liveStationsLimit = 18;
 
+  /// Descarga las radios del país actual. Si se cambia de país a mitad de la
+  /// descarga, gana la última.
   Future<void> loadStations() async {
-    if (_isLoading) return;
+    final request = ++_loadRequest;
     _isLoading = true;
     notifyListeners();
     try {
-      final catalog = await _api.loadCatalog();
+      if (_countryChoice == null) _detectedCountry ??= await _device.country();
+      final catalog = await _api.loadCatalog(countryCode: countryCode);
+      if (request != _loadRequest) return;
       _stations = catalog.stations;
       _byId = {for (final station in _stations) station.id: station};
       _radioBrowserAvailable = catalog.radioBrowserAvailable;
       _refreshFilterOptions();
     } finally {
-      _isLoading = false;
-      notifyListeners();
+      if (request == _loadRequest) {
+        _isLoading = false;
+        notifyListeners();
+      }
     }
+    if (request != _loadRequest) return;
     final pending = _pendingStationId;
     if (pending != null) {
       _pendingStationId = null;
@@ -336,7 +426,7 @@ class RadioProvider extends ChangeNotifier {
         _favoriteSnapshots[id] ??
         await _api.fetchRadioBrowserStation(id);
     if (station == null) {
-      _errorMessage = 'La emisora compartida ya no está disponible.';
+      _errorMessage = appStrings.sharedStationUnavailable;
       notifyListeners();
       return;
     }

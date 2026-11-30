@@ -5,6 +5,7 @@ import 'package:http/http.dart' as http;
 
 import '../core/constants.dart';
 import '../core/text_utils.dart';
+import '../models/radio_country.dart';
 import '../models/station_model.dart';
 import 'remote_json_loader.dart';
 import 'storage_service.dart';
@@ -27,28 +28,36 @@ class StationCatalog {
   final bool radioBrowserAvailable;
 }
 
-/// Servicio híbrido: combina el JSON curado de GitHub con las emisoras
-/// peruanas de Radio Browser API.
+/// Servicio híbrido: combina el JSON curado de GitHub (radios del Perú) con
+/// las emisoras de Radio Browser API del país elegido.
 class RadioApiService {
   RadioApiService({
     required this._storage,
     http.Client? client,
     AssetBundle? bundle,
+    DateTime Function()? clock,
   })  : _client = client ?? http.Client(),
-        _bundle = bundle ?? rootBundle;
+        _bundle = bundle ?? rootBundle,
+        _clock = clock ?? DateTime.now;
 
   final StorageService _storage;
   final http.Client _client;
   final AssetBundle _bundle;
+  final DateTime Function() _clock;
 
   static const Map<String, String> _headers = {
     'User-Agent': AppConstants.userAgent,
   };
 
-  /// Descarga ambos catálogos en paralelo y los une.
-  Future<StationCatalog> loadCatalog() async {
-    final curatedFuture = _loadCurated();
-    final automatedFuture = fetchRadioBrowserStations();
+  /// Descarga ambos catálogos en paralelo y los une. El curado solo se usa
+  /// con las radios del Perú ([AppConstants.curatedCountryCode]).
+  Future<StationCatalog> loadCatalog({
+    String countryCode = AppConstants.defaultCountryCode,
+  }) async {
+    final curatedFuture = countryCode == AppConstants.curatedCountryCode
+        ? _loadCurated()
+        : Future.value((const <Station>[], false));
+    final automatedFuture = fetchRadioBrowserStations(countryCode);
     final (curated, fromNetwork) = await curatedFuture;
     final automated = await automatedFuture;
     return StationCatalog(
@@ -71,13 +80,15 @@ class RadioApiService {
         isUsable: (stations) => stations.isNotEmpty,
       );
 
-  /// Emisoras peruanas de Radio Browser ordenadas por popularidad. Devuelve
-  /// `null` si ningún servidor espejo respondió.
-  Future<List<Station>?> fetchRadioBrowserStations() async {
+  /// Emisoras de un país en Radio Browser ordenadas por popularidad.
+  /// Devuelve `null` si ningún servidor espejo respondió.
+  Future<List<Station>?> fetchRadioBrowserStations([
+    String countryCode = AppConstants.defaultCountryCode,
+  ]) async {
     for (final host in AppConstants.radioBrowserHosts) {
       try {
         final uri = Uri.https(host, '/json/stations/search', {
-          'countrycode': AppConstants.radioBrowserCountryCode,
+          'countrycode': countryCode,
           'hidebroken': 'true',
           'order': 'clickcount',
           'reverse': 'true',
@@ -94,6 +105,88 @@ class RadioApiService {
       }
     }
     return null;
+  }
+
+  /// Países con radios en Radio Browser, de más a menos radios. Se guardan una
+  /// semana; sin conexión se usa la última lista guardada (o una vacía).
+  Future<List<RadioCountry>> fetchCountries() async {
+    final cache = _readCountriesCache();
+    if (cache != null &&
+        _clock().difference(cache.$1) < AppConstants.countriesCacheTtl) {
+      return cache.$2;
+    }
+    for (final host in AppConstants.radioBrowserHosts) {
+      try {
+        final uri = Uri.https(host, '/json/countries', {
+          'hidebroken': 'true',
+          'order': 'stationcount',
+          'reverse': 'true',
+        });
+        final response = await _client
+            .get(uri, headers: _headers)
+            .timeout(AppConstants.networkTimeout);
+        if (response.statusCode != 200) continue;
+        final countries = parseCountriesJson(utf8.decode(response.bodyBytes));
+        if (countries.isEmpty) continue;
+        await _storage.saveCountriesCache(jsonEncode({
+          'saved': _clock().millisecondsSinceEpoch,
+          'countries': [for (final country in countries) country.toJson()],
+        }));
+        return countries;
+      } catch (_) {
+        // Se prueba con el siguiente servidor espejo.
+      }
+    }
+    return cache?.$2 ?? const [];
+  }
+
+  (DateTime, List<RadioCountry>)? _readCountriesCache() {
+    final raw = _storage.getCountriesCache();
+    if (raw == null) return null;
+    try {
+      final json = jsonDecode(raw) as Map<String, dynamic>;
+      final countries = (json['countries'] as List<dynamic>)
+          .whereType<Map<String, dynamic>>()
+          .map(RadioCountry.fromJson)
+          .where((country) => country.isValid)
+          .toList();
+      final saved = DateTime.fromMillisecondsSinceEpoch(json['saved'] as int);
+      return countries.isEmpty ? null : (saved, countries);
+    } catch (_) {
+      return null;
+    }
+  }
+
+  /// Países de `/json/countries` con al menos
+  /// [AppConstants.radioBrowserMinStations] radios. Radio Browser repite
+  /// algunos países con nombres distintos: se suman.
+  static List<RadioCountry> parseCountriesJson(String body) {
+    final Object? decoded;
+    try {
+      decoded = jsonDecode(body);
+    } on FormatException {
+      return const [];
+    }
+    if (decoded is! List) return const [];
+    final byCode = <String, RadioCountry>{};
+    for (final country in decoded
+        .whereType<Map<String, dynamic>>()
+        .map(RadioCountry.fromRadioBrowser)
+        .where((country) => country.isValid)) {
+      final previous = byCode[country.code];
+      byCode[country.code] = previous == null
+          ? country
+          : RadioCountry(
+              code: country.code,
+              name: previous.name,
+              stationCount: previous.stationCount + country.stationCount,
+            );
+    }
+    return byCode.values
+        .where((country) =>
+            country.stationCount >= AppConstants.radioBrowserMinStations)
+        .toList()
+      ..sort((a, b) => b.stationCount.compareTo(a.stationCount));
   }
 
   /// Busca una emisora concreta de Radio Browser por su ID (`rb_<uuid>`).

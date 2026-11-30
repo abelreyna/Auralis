@@ -6,6 +6,7 @@ import 'package:http/http.dart' as http;
 
 import '../core/constants.dart';
 import '../core/text_utils.dart';
+import '../l10n/l10n.dart';
 import '../models/song.dart';
 import 'storage_service.dart';
 
@@ -18,16 +19,10 @@ class YoutubeException implements Exception {
   final YoutubeErrorKind kind;
 
   String get message => switch (kind) {
-        YoutubeErrorKind.notConfigured =>
-          'La búsqueda de música no está disponible en esta versión. '
-              'Los mixes recomendados sí suenan.',
-        YoutubeErrorKind.quotaExceeded =>
-          'Se alcanzó el límite diario de búsquedas de YouTube. Vuelve a '
-              'intentarlo mañana; tus playlists y los mixes siguen sonando.',
-        YoutubeErrorKind.keyRejected =>
-          'YouTube no aceptó la búsqueda. Inténtalo más tarde o actualiza la app.',
-        YoutubeErrorKind.network =>
-          'No se pudo conectar con YouTube. Revisa tu conexión.',
+        YoutubeErrorKind.notConfigured => appStrings.youtubeNotConfigured,
+        YoutubeErrorKind.quotaExceeded => appStrings.youtubeQuotaExceeded,
+        YoutubeErrorKind.keyRejected => appStrings.youtubeKeyRejected,
+        YoutubeErrorKind.network => appStrings.youtubeNetwork,
       };
 
   @override
@@ -44,6 +39,9 @@ typedef IdentityHeaders = Future<Map<String, String>> Function();
 /// El cupo gratuito es de 10 000 unidades al día para todos los usuarios: una
 /// búsqueda cuesta 100 y leer una playlist o los datos de los videos, 1. Por
 /// eso las respuestas se guardan en el teléfono ([AppConstants.youtubeSearchCacheTtl]).
+///
+/// Las búsquedas dan prioridad al país de las radios ([region]) y al idioma
+/// de la app ([language]), y se descartan los videos bloqueados en ese país.
 class YoutubeApiService {
   YoutubeApiService({
     required this._storage,
@@ -51,15 +49,24 @@ class YoutubeApiService {
     this._apiKey = AppConstants.youtubeApiKey,
     IdentityHeaders? identityHeaders,
     DateTime Function()? clock,
+    String Function()? region,
+    String Function()? language,
   })  : _client = client ?? http.Client(),
         _identityHeaders = identityHeaders ?? appIdentityHeaders,
-        _clock = clock ?? DateTime.now;
+        _clock = clock ?? DateTime.now,
+        _region = region ?? (() => AppConstants.defaultCountryCode),
+        _language = language ?? (() => 'es');
 
   final StorageService _storage;
   final http.Client _client;
   final String _apiKey;
   final IdentityHeaders _identityHeaders;
   final DateTime Function() _clock;
+  final String Function() _region;
+  final String Function() _language;
+
+  /// País para el que se buscan y filtran los videos («PE», «US»).
+  String get region => _region();
 
   Map<String, dynamic>? _cache;
 
@@ -69,10 +76,12 @@ class YoutubeApiService {
   /// Canciones que coinciden con [query], solo videos de música que se pueden
   /// reproducir dentro de otras apps.
   Future<List<Song>> search(String query) async {
-    final key = 's:${normalizeText(query)}';
+    final region = _region();
+    final language = _language();
+    final key = 's:$region:$language:${normalizeText(query)}';
     final cached = _readCache(key, AppConstants.youtubeSearchCacheTtl);
     if (cached != null) return cached;
-    final json = await _get('search', {
+    final params = {
       'part': 'id',
       'type': 'video',
       'q': query,
@@ -80,21 +89,29 @@ class YoutubeApiService {
       'videoCategoryId': '10',
       'videoEmbeddable': 'true',
       'videoSyndicated': 'true',
-      'regionCode': 'PE',
-      'relevanceLanguage': 'es',
-    });
+      'regionCode': region,
+      'relevanceLanguage': language,
+    };
+    Map<String, dynamic> json;
+    try {
+      json = await _get('search', params);
+    } on _InvalidRegion {
+      // YouTube no tiene todos los países: se busca sin país.
+      json = await _get('search', params..remove('regionCode'));
+    }
     final ids = [
       for (final item in _items(json))
         if (item['id'] case {'videoId': final String id}) id,
     ];
-    final songs = await _videos(ids);
+    final songs = await _videos(ids, region);
     await _writeCache(key, songs);
     return songs;
   }
 
   /// Canciones de una playlist pública de YouTube (hasta 50).
   Future<List<Song>> playlistSongs(String playlistId) async {
-    final key = 'p:$playlistId';
+    final region = _region();
+    final key = 'p:$region:$playlistId';
     final cached = _readCache(key, AppConstants.youtubePlaylistCacheTtl);
     if (cached != null) return cached;
     final json = await _get('playlistItems', {
@@ -106,14 +123,14 @@ class YoutubeApiService {
       for (final item in _items(json))
         if (item['contentDetails'] case {'videoId': final String id}) id,
     ];
-    final songs = await _videos(ids);
+    final songs = await _videos(ids, region);
     await _writeCache(key, songs);
     return songs;
   }
 
   /// Datos y duración de cada video, en el mismo orden. Descarta los que no
-  /// se pueden insertar en otras apps.
-  Future<List<Song>> _videos(List<String> ids) async {
+  /// se pueden insertar en otras apps o están bloqueados en [region].
+  Future<List<Song>> _videos(List<String> ids, String region) async {
     if (ids.isEmpty) return const [];
     final json = await _get('videos', {
       'part': 'snippet,contentDetails,status',
@@ -128,7 +145,7 @@ class YoutubeApiService {
       final status = item['status'];
       if (status is Map && status['embeddable'] == false) continue;
       final details = item['contentDetails'];
-      if (details is Map && !_availableIn(details['regionRestriction'], 'PE')) {
+      if (details is Map && !_availableIn(details['regionRestriction'], region)) {
         continue;
       }
       byId[id] = Song(
@@ -190,9 +207,11 @@ class YoutubeApiService {
       'rateLimitExceeded',
       'userRateLimitExceeded',
     };
-    if (_errorReasons(body).any(quotaReasons.contains)) {
+    final reasons = _errorReasons(body).toList();
+    if (reasons.any(quotaReasons.contains)) {
       throw const YoutubeException(YoutubeErrorKind.quotaExceeded);
     }
+    if (reasons.contains('invalidRegionCode')) throw const _InvalidRegion();
     if (response.statusCode == 400 || response.statusCode == 403) {
       throw const YoutubeException(YoutubeErrorKind.keyRejected);
     }
@@ -269,6 +288,11 @@ class YoutubeApiService {
     }
     await _storage.saveYoutubeCache(jsonEncode(entries));
   }
+}
+
+/// YouTube no reconoce el país pedido (no tiene todos).
+class _InvalidRegion implements Exception {
+  const _InvalidRegion();
 }
 
 /// Convierte la duración ISO 8601 de YouTube ("PT1H2M3S") en [Duration].

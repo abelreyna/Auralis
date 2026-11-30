@@ -13,6 +13,8 @@ dependencies:
     sdk: flutter
   flutter_localizations:
     sdk: flutter
+  # Textos traducidos (español, inglés y portugués) y plurales
+  intl: any
 
   # Motor de audio, metadatos ICY y audio en segundo plano
   just_audio: ^0.10.6
@@ -45,6 +47,7 @@ dev_dependencies:
 
 flutter:
   uses-material-design: true
+  generate: true
   assets:
     - assets/data/radios_peru.json
     - assets/data/musica_peru.json

@@ -2,11 +2,13 @@ import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/theme.dart';
+import '../../l10n/l10n.dart';
 import '../../models/music_mix.dart';
 import '../../providers/music_provider.dart';
 import '../../providers/radio_provider.dart';
 import '../shell/shell_controller.dart';
 import '../widgets/add_to_playlist_sheet.dart';
+import '../widgets/country_picker.dart';
 import '../widgets/glass.dart';
 import '../widgets/live_station_tile.dart';
 import '../widgets/mix_card.dart';
@@ -53,16 +55,16 @@ class _TopBar extends StatelessWidget {
         child: Row(
           children: [
             IconButton(
-              tooltip: 'Buscar',
+              tooltip: context.l10n.tabSearch,
               onPressed: () => shell.selectTab(ShellTab.search),
               icon: Icon(Icons.search_rounded, color: glass.textPrimary, size: 28),
             ),
             Expanded(
               child: Center(
                 child: SegmentedPill<ContentMode>(
-                  options: const {
-                    ContentMode.radios: 'Radios',
-                    ContentMode.music: 'Música',
+                  options: {
+                    ContentMode.radios: context.l10n.modeRadios,
+                    ContentMode.music: context.l10n.modeMusic,
                   },
                   selected: shell.mode,
                   onChanged: shell.setMode,
@@ -87,7 +89,7 @@ class ThemeToggleButton extends StatelessWidget {
     final provider = context.read<RadioProvider>();
     final isDark = Theme.of(context).brightness == Brightness.dark;
     return IconButton(
-      tooltip: isDark ? 'Modo claro' : 'Modo oscuro',
+      tooltip: isDark ? context.l10n.lightMode : context.l10n.darkMode,
       onPressed: () =>
           provider.setThemeMode(isDark ? ThemeMode.light : ThemeMode.dark),
       icon: Icon(
@@ -112,17 +114,32 @@ class _RadiosHome extends StatelessWidget {
     final mixes = context.select<MusicProvider, List<MusicMix>>((p) => p.mixes);
     final shell = context.read<ShellController>();
     final bottom = MediaQuery.paddingOf(context).bottom;
+    final l10n = context.l10n;
 
     if (!provider.hasStations) {
-      return provider.isLoading
-          ? const Center(child: CircularProgressIndicator())
-          : MessageView(
-              icon: Icons.wifi_off_rounded,
-              title: 'No se pudieron cargar las emisoras',
-              message: 'Revisa tu conexión a internet e inténtalo de nuevo.',
-              actionLabel: 'Reintentar',
-              onAction: provider.loadStations,
-            );
+      return Column(
+        children: [
+          // El país se puede cambiar aunque sus radios no carguen.
+          Align(
+            alignment: Alignment.centerRight,
+            child: Padding(
+              padding: const EdgeInsets.only(top: 12),
+              child: const CountryButton(),
+            ),
+          ),
+          Expanded(
+            child: provider.isLoading
+                ? const Center(child: CircularProgressIndicator())
+                : MessageView(
+                    icon: Icons.wifi_off_rounded,
+                    title: l10n.stationsLoadError,
+                    message: l10n.checkConnection,
+                    actionLabel: l10n.retry,
+                    onAction: provider.loadStations,
+                  ),
+          ),
+        ],
+      );
     }
 
     final results = provider.filteredStations;
@@ -131,14 +148,19 @@ class _RadiosHome extends StatelessWidget {
       child: CustomScrollView(
         slivers: [
           if (!provider.hasActiveFilters) ...[
-            const SliverToBoxAdapter(child: SectionHeader('Radios en Vivo')),
+            SliverToBoxAdapter(
+              child: SectionHeader(
+                l10n.liveRadios,
+                trailing: const CountryButton(),
+              ),
+            ),
             SliverToBoxAdapter(
               child: LiveStationsGrid(stations: provider.liveStations),
             ),
             if (mixes.isNotEmpty) ...[
               SliverToBoxAdapter(
                 child: SectionHeader(
-                  'Recomendados',
+                  l10n.recommended,
                   onSeeAll: () => shell.setMode(ContentMode.music),
                 ),
               ),
@@ -152,12 +174,12 @@ class _RadiosHome extends StatelessWidget {
           SliverToBoxAdapter(
             child: SectionHeader(
               provider.hasActiveFilters
-                  ? '${results.length} ${results.length == 1 ? 'emisora' : 'emisoras'}'
-                  : 'Todas las emisoras',
+                  ? l10n.stationCount(results.length)
+                  : l10n.allStations,
               trailing: provider.hasActiveFilters
                   ? TextButton(
                       onPressed: provider.clearFilters,
-                      child: const Text('Limpiar'),
+                      child: Text(l10n.clear),
                     )
                   : null,
             ),
@@ -168,9 +190,9 @@ class _RadiosHome extends StatelessWidget {
               hasScrollBody: false,
               child: MessageView(
                 icon: Icons.search_off_rounded,
-                title: 'Sin resultados',
-                message: 'No hay emisoras que coincidan con tu búsqueda.',
-                actionLabel: 'Limpiar filtros',
+                title: l10n.noResults,
+                message: l10n.noStationsMatch,
+                actionLabel: l10n.clearFilters,
                 onAction: provider.clearFilters,
               ),
             )
@@ -203,8 +225,7 @@ class _OfflineNotice extends StatelessWidget {
             const SizedBox(width: 12),
             Expanded(
               child: Text(
-                'Mostrando solo el catálogo principal. Desliza hacia abajo '
-                'para volver a cargar todas las emisoras.',
+                context.l10n.offlineNotice,
                 style: TextStyle(color: glass.textPrimary),
               ),
             ),
@@ -229,11 +250,12 @@ class _MusicHome extends StatelessWidget {
     final glass = context.glass;
     final bottom = MediaQuery.paddingOf(context).bottom;
     final recent = music.recentSongs.take(8).toList();
+    final l10n = context.l10n;
 
     return ListView(
       padding: EdgeInsets.only(bottom: bottom + 16),
       children: [
-        const SectionHeader('Recomendados'),
+        SectionHeader(l10n.recommended),
         if (music.mixes.isEmpty && music.mixesLoading)
           const Padding(
             padding: EdgeInsets.all(32),
@@ -242,7 +264,7 @@ class _MusicHome extends StatelessWidget {
         else
           MixCarousel(mixes: music.mixes),
         SectionHeader(
-          'Tus playlists',
+          l10n.yourPlaylists,
           onSeeAll: music.playlists.isEmpty
               ? null
               : () => shell.selectTab(ShellTab.library),
@@ -279,7 +301,7 @@ class _MusicHome extends StatelessWidget {
                           ),
                         ),
                         Text(
-                          songCountLabel(playlist.songs.length),
+                          l10n.songCount(playlist.songs.length),
                           style: TextStyle(color: glass.textSecondary, fontSize: 12),
                         ),
                       ],
@@ -290,19 +312,19 @@ class _MusicHome extends StatelessWidget {
             ),
           ),
         if (recent.isNotEmpty) ...[
-          const SectionHeader('Escuchado recientemente'),
+          SectionHeader(l10n.recentlyPlayed),
           for (var i = 0; i < recent.length; i++)
             SongTile(
               song: recent[i],
               onTap: () => music.playSongs(
                 recent,
                 start: i,
-                title: 'Escuchado recientemente',
+                title: l10n.recentlyPlayed,
               ),
             ),
         ],
         if (music.canSearch && music.recentSearches.isNotEmpty) ...[
-          const SectionHeader('Búsquedas recientes'),
+          SectionHeader(l10n.recentSearches),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 20),
             child: Wrap(
@@ -362,14 +384,14 @@ class _CreatePlaylistCard extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    'Crea tu primera playlist',
+                    context.l10n.createFirstPlaylist,
                     style: TextStyle(
                       color: glass.textPrimary,
                       fontWeight: FontWeight.w600,
                     ),
                   ),
                   Text(
-                    'Busca canciones y guárdalas con «+ Playlist».',
+                    context.l10n.createFirstPlaylistHint,
                     style: TextStyle(color: glass.textSecondary, fontSize: 12.5),
                   ),
                 ],

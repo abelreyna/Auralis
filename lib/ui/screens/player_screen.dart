@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 
 import '../../core/constants.dart';
 import '../../core/theme.dart';
+import '../../l10n/l10n.dart';
 import '../../models/station_model.dart';
 import '../../providers/radio_provider.dart';
 import '../../services/audio_handler.dart';
@@ -44,16 +45,16 @@ class PlayerScreen extends StatelessWidget {
       child: Scaffold(
         appBar: AppBar(
           leading: IconButton(
-            tooltip: 'Cerrar',
+            tooltip: context.l10n.close,
             icon: const Icon(Icons.keyboard_arrow_down_rounded, size: 32),
             onPressed: () => Navigator.of(context).pop(),
           ),
-          title: const Text('Escuchando ahora'),
+          title: Text(context.l10n.nowListening),
           centerTitle: true,
           actions: [
             Builder(
               builder: (buttonContext) => IconButton(
-                tooltip: 'Compartir emisora',
+                tooltip: context.l10n.shareStation,
                 icon: const Icon(Icons.share_outlined),
                 onPressed: () => context.read<ShareService>().shareStation(
                       station,
@@ -105,8 +106,8 @@ class PlayerScreen extends StatelessWidget {
                         children: [
                           IconButton(
                             tooltip: provider.isFavorite(station)
-                                ? 'Quitar de favoritos'
-                                : 'Agregar a favoritos',
+                                ? context.l10n.removeFavorite
+                                : context.l10n.addFavorite,
                             iconSize: 28,
                             onPressed: () => provider.toggleFavorite(station),
                             icon: Icon(
@@ -125,7 +126,7 @@ class PlayerScreen extends StatelessWidget {
                             filled: true,
                           ),
                           IconButton(
-                            tooltip: 'Detener',
+                            tooltip: context.l10n.stop,
                             iconSize: 32,
                             onPressed: provider.stop,
                             icon: Icon(Icons.stop_rounded, color: glass.textSecondary),
@@ -139,7 +140,7 @@ class PlayerScreen extends StatelessWidget {
                         runSpacing: 12,
                         children: [
                           GradientButton(
-                            label: 'Playlist',
+                            label: context.l10n.playlistButton,
                             onPressed: nowPlaying == null
                                 ? null
                                 : () => showRadioSongSheet(context, nowPlaying),
@@ -151,8 +152,7 @@ class PlayerScreen extends StatelessWidget {
                         Padding(
                           padding: const EdgeInsets.only(top: 12),
                           child: Text(
-                            '«+ Playlist» se activa cuando la emisora indica la '
-                            'canción que suena.',
+                            context.l10n.playlistNeedsSong,
                             textAlign: TextAlign.center,
                             style: TextStyle(
                               color: glass.textSecondary,
@@ -180,7 +180,11 @@ class _StationInfo extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final glass = context.glass;
-    final details = [station.frecuencia, station.region, station.genero]
+    final details = [
+      station.frecuencia,
+      station.region,
+      genreLabel(context.l10n, station.genero),
+    ]
         .where((part) => part.isNotEmpty)
         .join(' · ');
     return Column(
@@ -227,7 +231,7 @@ class _LiveMetadata extends StatelessWidget {
 
     if (status == PlaybackStatus.error) {
       return Text(
-        errorMessage ?? 'No se pudo reproducir la emisora.',
+        errorMessage ?? context.l10n.stationPlayError,
         textAlign: TextAlign.center,
         style: TextStyle(color: glass.liveText),
       );
@@ -240,11 +244,11 @@ class _LiveMetadata extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
           child: switch (status) {
             PlaybackStatus.loading => Text(
-                'Conectando…',
+                context.l10n.connecting,
                 style: TextStyle(color: glass.textSecondary, fontSize: 12),
               ),
             PlaybackStatus.paused => Text(
-                'En pausa',
+                context.l10n.paused,
                 style: TextStyle(color: glass.textSecondary, fontSize: 12),
               ),
             _ => const LiveBadge(),
@@ -309,8 +313,8 @@ class _SleepTimerButton extends StatelessWidget {
               Flexible(
                 child: Text(
                   active
-                      ? 'Se apagará en ${_format(remaining)}'
-                      : 'Temporizador de apagado',
+                      ? context.l10n.sleepTimerEndsIn(_format(remaining))
+                      : context.l10n.sleepTimer,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
@@ -338,21 +342,21 @@ class _SleepTimerButton extends StatelessWidget {
             Padding(
               padding: const EdgeInsets.fromLTRB(24, 0, 24, 8),
               child: Text(
-                'Apagar la radio en…',
+                sheetContext.l10n.sleepTimerTitle,
                 style: Theme.of(sheetContext).textTheme.titleMedium,
               ),
             ),
             for (final minutes in AppConstants.sleepTimerMinutes)
               ListTile(
                 leading: const Icon(Icons.timer_outlined),
-                title: Text('$minutes minutos'),
+                title: Text(sheetContext.l10n.minutes(minutes)),
                 onTap: () =>
                     Navigator.of(sheetContext).pop(Duration(minutes: minutes)),
               ),
             if (active)
               ListTile(
                 leading: const Icon(Icons.timer_off_outlined),
-                title: const Text('Cancelar temporizador'),
+                title: Text(sheetContext.l10n.cancelSleepTimer),
                 onTap: () => Navigator.of(sheetContext).pop(Duration.zero),
               ),
           ],

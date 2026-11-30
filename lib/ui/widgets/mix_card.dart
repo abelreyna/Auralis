@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/theme.dart';
+import '../../l10n/l10n.dart';
 import '../../models/music_mix.dart';
 import '../../providers/music_provider.dart';
 import '../screens/mix_screen.dart';
@@ -95,8 +96,8 @@ class MixCard extends StatelessWidget {
                               )
                             : IconButton(
                                 tooltip: isCurrent
-                                    ? 'Ir a lo que suena'
-                                    : 'Reproducir ${mix.title}',
+                                    ? context.l10n.goToNowPlaying
+                                    : context.l10n.playMix(mix.title),
                                 onPressed: isCurrent
                                     ? context.read<MusicProvider>().expand
                                     : () => _play(context),
@@ -117,7 +118,9 @@ class MixCard extends StatelessWidget {
             Padding(
               padding: const EdgeInsets.fromLTRB(10, 0, 10, 10),
               child: Text(
-                mix.description.isEmpty ? 'Mix de YouTube' : mix.description,
+                mix.description.isEmpty
+                    ? context.l10n.youtubeMix
+                    : mix.description,
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(color: glass.textSecondary, fontSize: 11.5),

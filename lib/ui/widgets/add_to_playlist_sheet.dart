@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/theme.dart';
+import '../../l10n/l10n.dart';
 import '../../models/song.dart';
 import '../../providers/music_provider.dart';
 import '../../services/youtube_api_service.dart';
@@ -11,6 +12,7 @@ import 'song_tile.dart';
 Future<void> showAddToPlaylistSheet(BuildContext context, Song song) async {
   final music = context.read<MusicProvider>();
   final messenger = ScaffoldMessenger.of(context);
+  final l10n = context.l10n;
 
   // Se abre en el navegador principal para que quede encima del video y de
   // la barra inferior.
@@ -33,13 +35,13 @@ Future<void> showAddToPlaylistSheet(BuildContext context, Song song) async {
     playlistName = music.playlistById(choice)?.name ?? '';
     if (!added) {
       messenger.showSnackBar(
-        SnackBar(content: Text('Ya estaba en «$playlistName»')),
+        SnackBar(content: Text(l10n.alreadyInPlaylist(playlistName))),
       );
       return;
     }
   }
   messenger.showSnackBar(
-    SnackBar(content: Text('Agregada a «$playlistName»')),
+    SnackBar(content: Text(l10n.addedToPlaylist(playlistName))),
   );
 }
 
@@ -66,7 +68,7 @@ class _PlaylistPicker extends StatelessWidget {
             Padding(
               padding: const EdgeInsets.fromLTRB(24, 0, 24, 8),
               child: Text(
-                'Agregar a playlist',
+                context.l10n.addToPlaylist,
                 style: TextStyle(
                   color: glass.textPrimary,
                   fontSize: 18,
@@ -89,7 +91,7 @@ class _PlaylistPicker extends StatelessWidget {
                 foregroundColor: Colors.white,
                 child: Icon(Icons.add_rounded),
               ),
-              title: const Text('Nueva playlist'),
+              title: Text(context.l10n.newPlaylist),
               onTap: () => Navigator.of(context).pop(_newPlaylist),
             ),
             Flexible(
@@ -100,7 +102,7 @@ class _PlaylistPicker extends StatelessWidget {
                     ListTile(
                       leading: PlaylistCover(playlist: playlist, size: 44),
                       title: Text(playlist.name),
-                      subtitle: Text(songCountLabel(playlist.songs.length)),
+                      subtitle: Text(context.l10n.songCount(playlist.songs.length)),
                       trailing: playlist.contains(song)
                           ? const Icon(Icons.check_rounded, color: AppColors.live)
                           : null,
@@ -116,23 +118,20 @@ class _PlaylistPicker extends StatelessWidget {
   }
 }
 
-/// "1 canción" / "12 canciones".
-String songCountLabel(int count) =>
-    '$count ${count == 1 ? 'canción' : 'canciones'}';
-
-/// Pide el nombre de una playlist. Devuelve `null` si se cancela.
+/// Pide el nombre de una playlist. Devuelve `null` si se cancela. Por
+/// defecto el título es «Nueva playlist» y el botón, «Crear».
 Future<String?> showPlaylistNameDialog(
   BuildContext context, {
   String initial = '',
-  String title = 'Nueva playlist',
-  String action = 'Crear',
+  String? title,
+  String? action,
 }) {
   return showDialog<String>(
     context: context,
     builder: (dialogContext) => _PlaylistNameDialog(
       initial: initial,
-      title: title,
-      action: action,
+      title: title ?? context.l10n.newPlaylist,
+      action: action ?? context.l10n.create,
     ),
   );
 }
@@ -176,13 +175,13 @@ class _PlaylistNameDialogState extends State<_PlaylistNameDialog> {
         autofocus: true,
         maxLength: 40,
         textCapitalization: TextCapitalization.sentences,
-        decoration: const InputDecoration(hintText: 'Nombre de la playlist'),
+        decoration: InputDecoration(hintText: context.l10n.playlistNameHint),
         onSubmitted: (_) => _submit(),
       ),
       actions: [
         TextButton(
           onPressed: () => Navigator.of(context).pop(),
-          child: const Text('Cancelar'),
+          child: Text(context.l10n.cancel),
         ),
         FilledButton(onPressed: _submit, child: Text(widget.action)),
       ],
@@ -231,7 +230,7 @@ class _RadioSongResultsState extends State<_RadioSongResults> {
             Padding(
               padding: const EdgeInsets.fromLTRB(24, 0, 24, 4),
               child: Text(
-                'Suena en la radio',
+                context.l10n.playingOnRadio,
                 style: TextStyle(
                   color: glass.textPrimary,
                   fontSize: 18,
@@ -242,7 +241,7 @@ class _RadioSongResultsState extends State<_RadioSongResults> {
             Padding(
               padding: const EdgeInsets.fromLTRB(24, 0, 24, 8),
               child: Text(
-                '«${widget.query}». Elige la canción para guardarla.',
+                context.l10n.chooseRadioSong(widget.query),
                 style: TextStyle(color: glass.textSecondary),
               ),
             ),
@@ -264,7 +263,7 @@ class _RadioSongResultsState extends State<_RadioSongResults> {
                       child: Text(
                         error is YoutubeException
                             ? error.message
-                            : 'No se encontró esta canción en YouTube.',
+                            : context.l10n.songNotFoundOnYoutube,
                         style: TextStyle(color: glass.textSecondary),
                       ),
                     );

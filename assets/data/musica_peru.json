@@ -3,6 +3,16 @@
     "id": "mix_cumbia_peruana",
     "titulo": "Cumbia peruana",
     "descripcion": "Grupo 5, Corazón Serrano, Armonía 10, Agua Marina, Los Mirlos y más",
+    "traducciones": {
+      "en": {
+        "titulo": "Peruvian cumbia",
+        "descripcion": "Grupo 5, Corazón Serrano, Armonía 10, Agua Marina, Los Mirlos and more"
+      },
+      "pt": {
+        "titulo": "Cumbia peruana",
+        "descripcion": "Grupo 5, Corazón Serrano, Armonía 10, Agua Marina, Los Mirlos e mais"
+      }
+    },
     "color": "#FF8A3D",
     "fuentes": [
       "PLqWp9sHp0Oxt8q9x4BHJNePpC9wZF2UR2",
@@ -20,6 +30,16 @@
     "id": "mix_salsa",
     "titulo": "Salsa para bailar",
     "descripcion": "Héctor Lavoe, Marc Anthony, Grupo Niche, salsa romántica y más",
+    "traducciones": {
+      "en": {
+        "titulo": "Salsa to dance to",
+        "descripcion": "Héctor Lavoe, Marc Anthony, Grupo Niche, romantic salsa and more"
+      },
+      "pt": {
+        "titulo": "Salsa para dançar",
+        "descripcion": "Héctor Lavoe, Marc Anthony, Grupo Niche, salsa romântica e mais"
+      }
+    },
     "color": "#FF4D6D",
     "fuentes": [
       "PL0LeaI4W7Oc_t1R-EfBZfpfuU7BhTDe3Q",
@@ -33,6 +53,16 @@
     "id": "mix_huayno",
     "titulo": "Huaynos",
     "descripcion": "Amanda Portales, William Luna, Dina Páucar, Las Reynas del Sur y más",
+    "traducciones": {
+      "en": {
+        "titulo": "Huayno",
+        "descripcion": "Amanda Portales, William Luna, Dina Páucar, Las Reynas del Sur and more"
+      },
+      "pt": {
+        "titulo": "Huaynos",
+        "descripcion": "Amanda Portales, William Luna, Dina Páucar, Las Reynas del Sur e mais"
+      }
+    },
     "color": "#B98CFF",
     "fuentes": [
       "PLwDvRd5-54GEnXL4tr9F5O7eOzsaQvjgP",
@@ -48,6 +78,16 @@
     "id": "mix_baladas",
     "titulo": "Baladas",
     "descripcion": "Baladas y boleros de siempre, latinas y peruanas",
+    "traducciones": {
+      "en": {
+        "titulo": "Ballads",
+        "descripcion": "Timeless ballads and boleros, Latin and Peruvian"
+      },
+      "pt": {
+        "titulo": "Baladas",
+        "descripcion": "Baladas e boleros de sempre, latinas e peruanas"
+      }
+    },
     "color": "#FF7AC6",
     "fuentes": [
       "PLSYbV1H4VkCeZqcffqzJQBk94fEtKBmaw",
@@ -62,6 +102,16 @@
     "id": "mix_bachata",
     "titulo": "Bachata",
     "descripcion": "Romeo Santos, Prince Royce, Aventura y la nueva bachata",
+    "traducciones": {
+      "en": {
+        "titulo": "Bachata",
+        "descripcion": "Romeo Santos, Prince Royce, Aventura and the new bachata"
+      },
+      "pt": {
+        "titulo": "Bachata",
+        "descripcion": "Romeo Santos, Prince Royce, Aventura e a nova bachata"
+      }
+    },
     "color": "#34D399",
     "fuentes": [
       "PLSYbV1H4VkCcc8zhEFc0a3sEt4S00GP6A",
@@ -74,6 +124,16 @@
     "id": "mix_rock_espanol",
     "titulo": "Rock en español",
     "descripcion": "Soda Stereo, Maná, Mar de Copas, Pedro Suárez-Vértiz y más",
+    "traducciones": {
+      "en": {
+        "titulo": "Rock in Spanish",
+        "descripcion": "Soda Stereo, Maná, Mar de Copas, Pedro Suárez-Vértiz and more"
+      },
+      "pt": {
+        "titulo": "Rock em espanhol",
+        "descripcion": "Soda Stereo, Maná, Mar de Copas, Pedro Suárez-Vértiz e mais"
+      }
+    },
     "color": "#4EA8FF",
     "fuentes": [
       "PLyUrByHiYET80j2mPuZqU9jTe5UqX52T3",
@@ -90,6 +150,16 @@
     "id": "mix_criollo",
     "titulo": "Música criolla",
     "descripcion": "Valses y festejos: Eva Ayllón, Zambo Cavero, Lucha Reyes y más",
+    "traducciones": {
+      "en": {
+        "titulo": "Peruvian criollo music",
+        "descripcion": "Waltzes and festejos: Eva Ayllón, Zambo Cavero, Lucha Reyes and more"
+      },
+      "pt": {
+        "titulo": "Música crioula peruana",
+        "descripcion": "Valsas e festejos: Eva Ayllón, Zambo Cavero, Lucha Reyes e mais"
+      }
+    },
     "color": "#FFC93C",
     "fuentes": [
       "PLKnQay98oWAY",
@@ -104,6 +174,16 @@
     "id": "mix_urbano",
     "titulo": "Urbano",
     "descripcion": "Bad Bunny, Karol G, Feid y lo más escuchado en Perú",
+    "traducciones": {
+      "en": {
+        "titulo": "Urban",
+        "descripcion": "Bad Bunny, Karol G, Feid and the most played in Peru"
+      },
+      "pt": {
+        "titulo": "Urbano",
+        "descripcion": "Bad Bunny, Karol G, Feid e o mais ouvido no Peru"
+      }
+    },
     "color": "#22D3EE",
     "fuentes": [
       "PLSYbV1H4VkCdBOzEC-NzfZOFdGK_gTo-K",
@@ -117,6 +197,16 @@
     "id": "mix_pop_espanol",
     "titulo": "Pop en español",
     "descripcion": "Shakira, Luis Miguel, Alejandro Sanz, Juanes y más",
+    "traducciones": {
+      "en": {
+        "titulo": "Pop in Spanish",
+        "descripcion": "Shakira, Luis Miguel, Alejandro Sanz, Juanes and more"
+      },
+      "pt": {
+        "titulo": "Pop em espanhol",
+        "descripcion": "Shakira, Luis Miguel, Alejandro Sanz, Juanes e mais"
+      }
+    },
     "color": "#A3E635",
     "fuentes": [
       "PLyUrByHiYET-CBEqaW546WAj-_2iR59ld",

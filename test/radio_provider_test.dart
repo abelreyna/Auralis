@@ -16,12 +16,20 @@ void main() {
 
   late StorageService storage;
   late FakeRadioPlayer player;
+  late FakeDeviceService device;
 
-  Future<RadioProvider> createProvider({bool load = true}) async {
+  Future<RadioProvider> createProvider({
+    bool load = true,
+    List<String>? requestedCountries,
+  }) async {
     final provider = RadioProvider(
-      api: RadioApiService(storage: storage, client: fakeHttpClient()),
+      api: RadioApiService(
+        storage: storage,
+        client: fakeHttpClient(requestedCountries: requestedCountries),
+      ),
       storage: storage,
       player: player,
+      device: device,
     );
     if (load) await provider.loadStations();
     return provider;
@@ -31,6 +39,7 @@ void main() {
     SharedPreferences.setMockInitialValues({});
     storage = await StorageService.create();
     player = FakeRadioPlayer();
+    device = FakeDeviceService();
   });
 
   group('filtros', () {

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Botones de la ventana flotante de la música. -->
+<resources>
+    <string name="pip_previous">Anterior</string>
+    <string name="pip_pause">Pausar</string>
+    <string name="pip_play">Reproduzir</string>
+    <string name="pip_next">Próxima</string>
+    <string name="pip_lock">Bloquear tela</string>
+</resources>

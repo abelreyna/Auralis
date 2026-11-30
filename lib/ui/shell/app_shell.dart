@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/theme.dart';
+import '../../l10n/l10n.dart';
 import '../../providers/music_provider.dart';
 import '../../services/player_window.dart';
 import '../screens/home_screen.dart';
@@ -291,11 +292,11 @@ class _BottomChrome extends StatelessWidget {
               height: 64,
               child: Row(
                 children: [
-                  for (final (tab, icon, selectedIcon, label) in const [
-                    (ShellTab.home, Icons.home_outlined, Icons.home_rounded, 'Inicio'),
-                    (ShellTab.search, Icons.search_rounded, Icons.search_rounded, 'Buscar'),
-                    (ShellTab.library, Icons.library_music_outlined, Icons.library_music_rounded, 'Mi Mix'),
-                    (ShellTab.settings, Icons.settings_outlined, Icons.settings_rounded, 'Ajustes'),
+                  for (final (tab, icon, selectedIcon, label) in [
+                    (ShellTab.home, Icons.home_outlined, Icons.home_rounded, context.l10n.tabHome),
+                    (ShellTab.search, Icons.search_rounded, Icons.search_rounded, context.l10n.tabSearch),
+                    (ShellTab.library, Icons.library_music_outlined, Icons.library_music_rounded, context.l10n.tabLibrary),
+                    (ShellTab.settings, Icons.settings_outlined, Icons.settings_rounded, context.l10n.tabSettings),
                   ])
                     Expanded(
                       child: Semantics(

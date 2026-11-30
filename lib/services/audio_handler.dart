@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 import 'package:just_audio/just_audio.dart';
 
 import '../core/constants.dart';
+import '../l10n/l10n.dart';
 import '../models/station_model.dart';
 
 /// Estado simplificado del reproductor que consume la interfaz.
@@ -56,11 +57,11 @@ class RadioAudioHandler extends BaseAudioHandler implements RadioPlayer {
   static Future<RadioAudioHandler> init() {
     return AudioService.init(
       builder: RadioAudioHandler.new,
-      config: const AudioServiceConfig(
+      config: AudioServiceConfig(
         androidNotificationChannelId: 'com.radiosperumix.app.audio',
-        androidNotificationChannelName: 'Reproducción de radio',
+        androidNotificationChannelName: appStrings.notificationChannelName,
         androidNotificationChannelDescription:
-            'Controles de la emisora que se está escuchando',
+            appStrings.notificationChannelDescription,
         // Se usan los valores por defecto de androidStopForegroundOnPause (true)
         // y androidNotificationOngoing (false): al pausar o detener, el servicio
         // sale de primer plano y la notificación se puede descartar deslizándola.
@@ -77,11 +78,11 @@ class RadioAudioHandler extends BaseAudioHandler implements RadioPlayer {
   /// plano, detener y cerrar son casi lo mismo, y así el botón se ve en todos
   /// los Android: audio_service solo muestra botones personalizados desde
   /// Android 13.
-  static const MediaControl _closeControl = MediaControl(
-    androidIcon: 'drawable/ic_notification_close',
-    label: 'Cerrar',
-    action: MediaAction.stop,
-  );
+  static MediaControl get _closeControl => MediaControl(
+        androidIcon: 'drawable/ic_notification_close',
+        label: appStrings.close,
+        action: MediaAction.stop,
+      );
 
   final AudioPlayer _player;
   final StreamController<String> _errors = StreamController.broadcast();
@@ -250,7 +251,10 @@ class RadioAudioHandler extends BaseAudioHandler implements RadioPlayer {
     final playing = _player.playing;
     playbackState.add(playbackState.value.copyWith(
       controls: [
-        if (playing) MediaControl.pause else MediaControl.play,
+        if (playing)
+          MediaControl.pause.copyWith(label: appStrings.pause)
+        else
+          MediaControl.play.copyWith(label: appStrings.play),
         _closeControl,
       ],
       systemActions: const {
@@ -275,9 +279,9 @@ class RadioAudioHandler extends BaseAudioHandler implements RadioPlayer {
   }
 
   void _onPlaybackError(Object error, [StackTrace? stackTrace]) {
-    final name = _station?.nombre ?? 'la emisora';
-    _errors.add('No se pudo conectar con $name. '
-        'Revisa tu conexión o intenta con otra emisora.');
+    _errors.add(appStrings.stationConnectError(
+      _station?.nombre ?? appStrings.theStation,
+    ));
     playbackState.add(playbackState.value.copyWith(
       processingState: AudioProcessingState.error,
       playing: false,

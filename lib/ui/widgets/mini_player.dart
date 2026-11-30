@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/theme.dart';
+import '../../l10n/l10n.dart';
 import '../../providers/music_provider.dart';
 import '../../providers/radio_provider.dart';
 import '../../services/audio_handler.dart';
@@ -47,8 +48,10 @@ class _RadioMiniPlayer extends StatelessWidget {
         ? station.nombre
         : '$nowPlaying • ${station.nombre}';
     final detail = hasError
-        ? 'No se pudo conectar · toca para reintentar'
-        : (station.subtitle.isEmpty ? station.genero : station.subtitle);
+        ? context.l10n.connectFailedTapRetry
+        : (station.subtitle.isEmpty
+            ? genreLabel(context.l10n, station.genero)
+            : station.subtitle);
     final narrow = MediaQuery.sizeOf(context).width < 400;
 
     return GlassPanel(
@@ -86,7 +89,7 @@ class _RadioMiniPlayer extends StatelessWidget {
                     TextSpan(children: [
                       if (!hasError)
                         TextSpan(
-                          text: 'LIVE  ',
+                          text: '${context.l10n.liveShort}  ',
                           style: TextStyle(
                             color: glass.liveText,
                             fontWeight: FontWeight.w700,
@@ -107,21 +110,21 @@ class _RadioMiniPlayer extends StatelessWidget {
             PlayPauseButton(status: status, onPressed: provider.togglePlayPause),
             if (narrow)
               _GradientIconButton(
-                tooltip: 'Agregar a playlist',
+                tooltip: context.l10n.addToPlaylist,
                 onPressed: nowPlaying == null
                     ? null
                     : () => showRadioSongSheet(context, nowPlaying),
               )
             else
               GradientButton(
-                label: 'Playlist',
+                label: context.l10n.playlistButton,
                 compact: true,
                 onPressed: nowPlaying == null
                     ? null
                     : () => showRadioSongSheet(context, nowPlaying),
               ),
             IconButton(
-              tooltip: 'Detener',
+              tooltip: context.l10n.stop,
               onPressed: provider.stop,
               icon: Icon(Icons.stop_rounded, color: glass.textSecondary),
             ),
@@ -142,7 +145,7 @@ class _MusicMiniPlayer extends StatelessWidget {
     final song = music.current;
     final title = song?.displayTitle ?? music.queueTitle;
     final detail = music.errorMessage ??
-        (song == null || song.artist.isEmpty ? 'YouTube' : song.artist);
+        (song == null || song.artist.isEmpty ? context.l10n.youtube : song.artist);
 
     return GlassPanel(
       strong: true,
@@ -190,13 +193,13 @@ class _MusicMiniPlayer extends StatelessWidget {
             _RepeatSongButton(music: music),
             MusicPlayPauseButton(status: music.status, onPressed: music.togglePlayPause),
             IconButton(
-              tooltip: 'Siguiente',
+              tooltip: context.l10n.next,
               visualDensity: VisualDensity.compact,
               onPressed: music.hasNext ? music.next : null,
               icon: const Icon(Icons.skip_next_rounded),
             ),
             IconButton(
-              tooltip: 'Cerrar música',
+              tooltip: context.l10n.closeMusic,
               visualDensity: VisualDensity.compact,
               onPressed: music.close,
               icon: Icon(Icons.close_rounded, color: glass.textSecondary),
@@ -220,7 +223,9 @@ class _RepeatSongButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final repeat = music.repeat;
     return IconButton(
-      tooltip: repeat == MusicRepeat.off ? 'Repetir esta canción' : 'Quitar repetir',
+      tooltip: repeat == MusicRepeat.off
+          ? context.l10n.repeatThisSong
+          : context.l10n.stopRepeating,
       visualDensity: VisualDensity.compact,
       isSelected: repeat != MusicRepeat.off,
       onPressed: music.toggleRepeatSong,
@@ -283,11 +288,11 @@ class PlayPauseButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final (IconData icon, String tooltip) = switch (status) {
-      PlaybackStatus.playing => (Icons.pause_rounded, 'Pausar'),
-      PlaybackStatus.loading => (Icons.pause_rounded, 'Pausar'),
-      PlaybackStatus.error => (Icons.refresh_rounded, 'Reintentar'),
+      PlaybackStatus.playing => (Icons.pause_rounded, context.l10n.pause),
+      PlaybackStatus.loading => (Icons.pause_rounded, context.l10n.pause),
+      PlaybackStatus.error => (Icons.refresh_rounded, context.l10n.retry),
       PlaybackStatus.paused || PlaybackStatus.idle =>
-        (Icons.play_arrow_rounded, 'Reproducir'),
+        (Icons.play_arrow_rounded, context.l10n.play),
     };
     return _PlayButton(
       icon: icon,
@@ -318,10 +323,11 @@ class MusicPlayPauseButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final (IconData icon, String tooltip) = switch (status) {
-      MusicStatus.playing || MusicStatus.loading => (Icons.pause_rounded, 'Pausar'),
-      MusicStatus.error => (Icons.refresh_rounded, 'Reintentar'),
+      MusicStatus.playing || MusicStatus.loading =>
+        (Icons.pause_rounded, context.l10n.pause),
+      MusicStatus.error => (Icons.refresh_rounded, context.l10n.retry),
       MusicStatus.paused || MusicStatus.idle =>
-        (Icons.play_arrow_rounded, 'Reproducir'),
+        (Icons.play_arrow_rounded, context.l10n.play),
     };
     return _PlayButton(
       icon: icon,

@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/theme.dart';
+import '../../l10n/l10n.dart';
 import '../../providers/music_provider.dart';
 import '../../providers/radio_provider.dart';
 import '../shell/shell_controller.dart';
@@ -35,7 +36,7 @@ class LibraryScreen extends StatelessWidget {
               children: [
                 Expanded(
                   child: Text(
-                    'Mi Mix',
+                    context.l10n.tabLibrary,
                     style: TextStyle(
                       color: glass.textPrimary,
                       fontSize: 30,
@@ -44,7 +45,7 @@ class LibraryScreen extends StatelessWidget {
                   ),
                 ),
                 GradientButton(
-                  label: 'Nueva playlist',
+                  label: context.l10n.newPlaylist,
                   compact: true,
                   onPressed: () => _createPlaylist(context),
                 ),
@@ -52,13 +53,12 @@ class LibraryScreen extends StatelessWidget {
             ),
           ),
         ),
-        const SectionHeader('Playlists'),
+        SectionHeader(context.l10n.playlists),
         if (music.playlists.isEmpty)
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 20),
             child: Text(
-              'Aún no tienes playlists. Busca canciones y toca «+» para '
-              'guardarlas.',
+              context.l10n.noPlaylistsYet,
               style: TextStyle(color: glass.textSecondary),
             ),
           )
@@ -75,33 +75,32 @@ class LibraryScreen extends StatelessWidget {
                 ),
               ),
               subtitle: Text(
-                songCountLabel(playlist.songs.length),
+                context.l10n.songCount(playlist.songs.length),
                 style: TextStyle(color: glass.textSecondary),
               ),
               trailing: Icon(Icons.chevron_right_rounded, color: glass.textSecondary),
               onTap: () => shell.push(PlaylistScreen(playlistId: playlist.id)),
             ),
-        const SectionHeader('Radios favoritas'),
+        SectionHeader(context.l10n.favoriteRadios),
         if (favorites.isEmpty)
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 20),
             child: Text(
-              'Aún no tienes favoritas. Toca el corazón de una emisora para '
-              'tenerla siempre a mano.',
+              context.l10n.noFavoritesYet,
               style: TextStyle(color: glass.textSecondary),
             ),
           )
         else
           for (final station in favorites) StationCard(station: station),
         if (recent.isNotEmpty) ...[
-          const SectionHeader('Escuchado recientemente'),
+          SectionHeader(context.l10n.recentlyPlayed),
           for (var i = 0; i < recent.length; i++)
             SongTile(
               song: recent[i],
               onTap: () => music.playSongs(
                 recent,
                 start: i,
-                title: 'Escuchado recientemente',
+                title: context.l10n.recentlyPlayed,
               ),
             ),
         ],

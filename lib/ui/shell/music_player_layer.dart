@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/theme.dart';
+import '../../l10n/l10n.dart';
 import '../../providers/music_provider.dart';
 import '../../services/player_window.dart';
 import '../widgets/add_to_playlist_sheet.dart';
@@ -271,17 +272,17 @@ class _FloatingHandle extends StatelessWidget {
             const Spacer(),
             _HandleButton(
               icon: Icons.lock_outline_rounded,
-              tooltip: 'Bloquear pantalla',
+              tooltip: context.l10n.lockScreen,
               onPressed: music.lockScreen,
             ),
             _HandleButton(
               icon: Icons.open_in_full_rounded,
-              tooltip: 'Abrir reproductor',
+              tooltip: context.l10n.openPlayer,
               onPressed: music.expand,
             ),
             _HandleButton(
               icon: Icons.close_rounded,
-              tooltip: 'Cerrar música',
+              tooltip: context.l10n.closeMusic,
               onPressed: music.close,
             ),
           ],
@@ -340,7 +341,7 @@ class _ExpandedPanel extends StatelessWidget {
               child: Row(
                 children: [
                   IconButton(
-                    tooltip: 'Minimizar',
+                    tooltip: context.l10n.minimize,
                     onPressed: music.collapse,
                     icon: const Icon(Icons.keyboard_arrow_down_rounded, size: 32),
                   ),
@@ -349,7 +350,7 @@ class _ExpandedPanel extends StatelessWidget {
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         Text(
-                          'REPRODUCIENDO',
+                          context.l10n.nowPlayingHeader,
                           style: TextStyle(
                             color: glass.textSecondary,
                             fontSize: 11,
@@ -370,12 +371,12 @@ class _ExpandedPanel extends StatelessWidget {
                     ),
                   ),
                   IconButton(
-                    tooltip: 'Bloquear pantalla',
+                    tooltip: context.l10n.lockScreen,
                     onPressed: music.lockScreen,
                     icon: const Icon(Icons.lock_outline_rounded),
                   ),
                   IconButton(
-                    tooltip: 'Cerrar música',
+                    tooltip: context.l10n.closeMusic,
                     onPressed: music.close,
                     icon: const Icon(Icons.close_rounded),
                   ),
@@ -410,7 +411,7 @@ class _ExpandedPanel extends StatelessWidget {
                       Text(
                         music.errorMessage ??
                             (song == null || song.artist.isEmpty
-                                ? 'YouTube'
+                                ? context.l10n.youtube
                                 : song.artist),
                         textAlign: TextAlign.center,
                         style: TextStyle(
@@ -428,8 +429,8 @@ class _ExpandedPanel extends StatelessWidget {
                   children: [
                     IconButton(
                       tooltip: music.shuffle
-                          ? 'Desactivar aleatorio'
-                          : 'Activar aleatorio',
+                          ? context.l10n.shuffleOff
+                          : context.l10n.shuffleOn,
                       onPressed: music.toggleShuffle,
                       icon: Icon(
                         Icons.shuffle_rounded,
@@ -437,7 +438,7 @@ class _ExpandedPanel extends StatelessWidget {
                       ),
                     ),
                     IconButton(
-                      tooltip: 'Anterior',
+                      tooltip: context.l10n.previous,
                       iconSize: 36,
                       onPressed: music.hasPrevious ? music.previous : null,
                       icon: const Icon(Icons.skip_previous_rounded),
@@ -449,16 +450,16 @@ class _ExpandedPanel extends StatelessWidget {
                       filled: true,
                     ),
                     IconButton(
-                      tooltip: 'Siguiente',
+                      tooltip: context.l10n.next,
                       iconSize: 36,
                       onPressed: music.hasNext ? music.next : null,
                       icon: const Icon(Icons.skip_next_rounded),
                     ),
                     IconButton(
                       tooltip: switch (music.repeat) {
-                        MusicRepeat.off => 'Repetir la lista',
-                        MusicRepeat.all => 'Repetir la canción',
-                        MusicRepeat.one => 'No repetir',
+                        MusicRepeat.off => context.l10n.repeatList,
+                        MusicRepeat.all => context.l10n.repeatSong,
+                        MusicRepeat.one => context.l10n.noRepeat,
                       },
                       onPressed: music.cycleRepeat,
                       icon: Icon(
@@ -475,7 +476,7 @@ class _ExpandedPanel extends StatelessWidget {
                 const SizedBox(height: 16),
                 Center(
                   child: GradientButton(
-                    label: 'Playlist',
+                    label: context.l10n.playlistButton,
                     onPressed: song == null
                         ? null
                         : () => showAddToPlaylistSheet(context, song),
@@ -486,13 +487,13 @@ class _ExpandedPanel extends StatelessWidget {
                   Padding(
                     padding: const EdgeInsets.all(24),
                     child: Text(
-                      'Mix de YouTube: las canciones pasan solas.',
+                      context.l10n.youtubeMixNote,
                       textAlign: TextAlign.center,
                       style: TextStyle(color: glass.textSecondary),
                     ),
                   )
                 else if (queue.length > 1) ...[
-                  const SectionHeader('A continuación'),
+                  SectionHeader(context.l10n.upNext),
                   for (var i = 0; i < queue.length; i++)
                     SongTile(song: queue[i], onTap: () => music.playAt(i)),
                 ],
@@ -591,7 +592,9 @@ class _LockedPanelState extends State<_LockedPanel> {
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  song == null || song.artist.isEmpty ? 'YouTube' : song.artist,
+                  song == null || song.artist.isEmpty
+                      ? context.l10n.youtube
+                      : song.artist,
                   textAlign: TextAlign.center,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
@@ -651,8 +654,8 @@ class _LockShieldState extends State<_LockShield> {
             children: [
               Semantics(
                 button: true,
-                label: 'Desbloquear pantalla',
-                hint: 'Mantén presionado',
+                label: context.l10n.unlockScreen,
+                hint: context.l10n.holdToUnlockHint,
                 child: GestureDetector(
                   onTap: _showHint,
                   onLongPress: widget.onUnlock,
@@ -677,8 +680,8 @@ class _LockShieldState extends State<_LockShield> {
               AnimatedOpacity(
                 duration: const Duration(milliseconds: 200),
                 opacity: _hint ? 1 : 0.55,
-                child: const Text(
-                  'Mantén presionado el candado para desbloquear',
+                child: Text(
+                  context.l10n.holdLockToUnlock,
                   textAlign: TextAlign.center,
                   style: TextStyle(color: Colors.white, fontSize: 13),
                 ),

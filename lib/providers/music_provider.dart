@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart';
 
 import '../core/constants.dart';
 import '../core/text_utils.dart';
+import '../l10n/l10n.dart';
 import '../models/music_mix.dart';
 import '../models/playlist.dart';
 import '../models/song.dart';
@@ -70,8 +71,8 @@ class MusicProvider extends ChangeNotifier {
     }
   }
 
-  /// Canciones de cada mix, ya juntas, mientras la app está abierta. Cada
-  /// playlist además queda guardada en el teléfono ([YoutubeApiService]).
+  /// Canciones de cada mix y país, ya juntas, mientras la app está abierta.
+  /// Cada playlist además queda guardada en el teléfono ([YoutubeApiService]).
   final Map<String, List<Song>> _mixSongs = {};
 
   /// Mix que se está preparando para sonar: su tarjeta muestra que carga.
@@ -88,7 +89,9 @@ class MusicProvider extends ChangeNotifier {
   ///
   /// Lanza [YoutubeException] si no se pudo leer ninguna playlist.
   Future<List<Song>> mixSongs(MusicMix mix) async {
-    final saved = _mixSongs[mix.id];
+    // Lo que se puede ver en YouTube cambia según el país.
+    final key = '${_youtube.region}:${mix.id}';
+    final saved = _mixSongs[key];
     if (saved != null) return _playable(saved);
     YoutubeException? failure;
     final List<List<Song>> lists;
@@ -111,7 +114,7 @@ class MusicProvider extends ChangeNotifier {
     }
     final songs = _mergeMixSongs(lists);
     // Si alguna playlist falló, se vuelve a intentar la próxima vez.
-    if (failure == null) _mixSongs[mix.id] = songs;
+    if (failure == null) _mixSongs[key] = songs;
     return _playable(songs);
   }
 
@@ -268,7 +271,7 @@ class MusicProvider extends ChangeNotifier {
   Future<Playlist> createPlaylist(String name, {Song? firstSong}) async {
     final playlist = Playlist(
       id: 'pl_${DateTime.now().microsecondsSinceEpoch}',
-      name: name.trim().isEmpty ? 'Mi playlist' : name.trim(),
+      name: name.trim().isEmpty ? appStrings.defaultPlaylistName : name.trim(),
       songs: [?firstSong],
     );
     _playlists = [..._playlists, playlist];
@@ -481,8 +484,7 @@ class MusicProvider extends ChangeNotifier {
     if (songs.isNotEmpty) {
       playMixSongs(mix, shuffleForVariety(songs));
     } else if (!_playYoutubePlaylist(mix)) {
-      _errorMessage =
-          failure?.message ?? 'No se encontraron canciones para ${mix.title}.';
+      _errorMessage = failure?.message ?? appStrings.noSongsForMix(mix.title);
       notifyListeners();
     }
   }
@@ -761,13 +763,13 @@ class MusicProvider extends ChangeNotifier {
                     _repeat != MusicRepeat.off));
     if (!canSkip) {
       _status = MusicStatus.error;
-      _errorMessage = 'Esta canción no se puede reproducir aquí.';
+      _errorMessage = appStrings.songCannotPlay;
       notifyListeners();
       return;
     }
     _advance(auto: false);
     _status = MusicStatus.loading;
-    _errorMessage = 'Canción no disponible; pasando a la siguiente…';
+    _errorMessage = appStrings.songUnavailableSkipping;
     notifyListeners();
   }
 

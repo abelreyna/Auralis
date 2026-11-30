@@ -601,6 +601,7 @@ void main() {
         api: RadioApiService(storage: storage, client: fakeHttpClient()),
         storage: storage,
         player: player,
+        device: FakeDeviceService(),
       );
       await radio.loadStations();
       music = create();

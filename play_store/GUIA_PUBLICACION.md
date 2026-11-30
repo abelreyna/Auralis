@@ -210,7 +210,7 @@ Revisa cada respuesta con calma: la declaración es tuya.
 | --- | --- |
 | **Política de privacidad** | Antes de enviar la versión a revisión, publica la política nueva (sección «Música de YouTube»): lleva `docs/privacidad.html` a la rama `main`. |
 | **Anuncios** | Marca **Sí**. El reproductor de YouTube puede mostrar anuncios de YouTube, y Play cuenta también los anuncios de terceros. La app no agrega anuncios propios. |
-| **Seguridad de los datos** | Marca **Sí recopila**, con **Actividad en la app → Historial de búsqueda en la app**:<br>• **Se comparte:** No. Va a la API de YouTube solo para responder la búsqueda.<br>• **Procesamiento efímero:** Sí. La app no la guarda en ningún servidor.<br>• **Obligatorio u opcional:** Opcional. Solo se envía si el usuario busca.<br>• **Finalidad:** Funcionalidad de la app.<br>• **Encriptado en tránsito:** Sí (HTTPS).<br>• **Eliminación de datos:** no hay cuentas que borrar.<br>Las playlists y el historial quedan solo en el teléfono, así que no se declaran. |
+| **Seguridad de los datos** | Marca **Sí recopila**, con **Actividad en la app → Historial de búsqueda en la app**:<br>• **Se comparte:** No. Va a la API de YouTube solo para responder la búsqueda.<br>• **Procesamiento efímero:** Sí. La app no la guarda en ningún servidor.<br>• **Obligatorio u opcional:** Opcional. Solo se envía si el usuario busca.<br>• **Finalidad:** Funcionalidad de la app.<br>• **Encriptado en tránsito:** Sí (HTTPS).<br>• **Eliminación de datos:** no hay cuentas que borrar.<br>Las playlists y el historial quedan solo en el teléfono, así que no se declaran.<br><br>Agrega también **Ubicación → Ubicación aproximada**, porque la app envía el código del país del teléfono (sale de la red móvil o del chip, por ejemplo «PE») a Radio Browser y a la API de YouTube para pedir las radios y la música de ese país:<br>• **Se comparte:** No. Solo se envía para responder esa consulta.<br>• **Procesamiento efímero:** Sí.<br>• **Obligatorio u opcional:** Obligatorio (sin él se usa Perú; el usuario puede elegir otro país en Ajustes).<br>• **Finalidad:** Funcionalidad de la app.<br>La app no pide permisos de ubicación ni de micrófono. La búsqueda por voz la hace el reconocimiento de voz del teléfono (de Google) y la app solo recibe el texto, así que no se declara audio. |
 | **Clasificación del contenido** | Vuelve a llenar el cuestionario. Ahora la app reproduce **videos musicales de YouTube que el usuario elige**, y pueden tener letras explícitas. Los usuarios no se comunican entre sí. |
 
 ### 4. Ficha de Play Store (versión 2)
@@ -234,7 +234,7 @@ Busca tus canciones favoritas, escúchalas con el reproductor oficial de YouTube
 **Notas de la versión `2.0.0 (3)`:**
 ```
 <es-419>
-¡Nueva versión! Diseño renovado con modo oscuro, Radios en Vivo y una pestaña de música: busca canciones, escúchalas con el reproductor de YouTube (también en ventana flotante mientras usas otras apps o con la pantalla bloqueada) y arma tus playlists en Mi Mix.
+¡Nueva versión! Diseño renovado con modo oscuro, Radios en Vivo y una pestaña de música: busca canciones, escúchalas con el reproductor de YouTube (también en ventana flotante mientras usas otras apps o con la pantalla bloqueada) y arma tus playlists en Mi Mix. Ahora en español, inglés y portugués, con radios de otros países y búsqueda por voz.
 </es-419>
 ```
 

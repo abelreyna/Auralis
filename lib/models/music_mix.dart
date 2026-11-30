@@ -1,6 +1,8 @@
 import 'dart:convert';
 import 'dart:ui';
 
+import '../l10n/l10n.dart';
+
 /// Mix recomendado de `musica_peru.json`: una categoría de música (cumbia,
 /// salsa, huaynos…).
 ///
@@ -9,14 +11,18 @@ import 'dart:ui';
 /// reproducir fuera de YouTube. Se juntan y se mezclan en un orden distinto
 /// cada vez. Si un mix no tiene playlists, se arma con una búsqueda de
 /// [query].
+///
+/// El título y la descripción están en español; `traducciones` los da en los
+/// otros idiomas de la app.
 class MusicMix {
   const MusicMix({
     required this.id,
-    required this.title,
+    required this._title,
     this.query = '',
-    this.description = '',
+    this._description = '',
     this.playlistIds = const [],
     this.color = const Color(0xFF8B5CF6),
+    this.translations = const {},
   });
 
   factory MusicMix.fromJson(Map<String, dynamic> json) {
@@ -31,6 +37,16 @@ class MusicMix {
     if (sources is List) sources.forEach(addId);
     // Formato anterior: una sola playlist.
     addId(json['playlist_id']);
+    final translations = <String, ({String title, String description})>{};
+    if (json['traducciones'] case final Map<String, dynamic> byLanguage) {
+      for (final MapEntry(:key, :value) in byLanguage.entries) {
+        if (value is! Map) continue;
+        translations[key] = (
+          title: (value['titulo'] ?? '').toString().trim(),
+          description: (value['descripcion'] ?? '').toString().trim(),
+        );
+      }
+    }
     return MusicMix(
       id: read('id'),
       title: read('titulo'),
@@ -38,12 +54,32 @@ class MusicMix {
       query: read('consulta'),
       playlistIds: List.unmodifiable(ids),
       color: _parseColor(read('color')) ?? const Color(0xFF8B5CF6),
+      translations: Map.unmodifiable(translations),
     );
   }
 
   final String id;
-  final String title;
-  final String description;
+  final String _title;
+  final String _description;
+
+  /// Título y descripción en otros idiomas («en», «pt»).
+  final Map<String, ({String title, String description})> translations;
+
+  /// Título en el idioma de la app.
+  String get title => titleIn(appStrings.localeName);
+
+  /// Descripción en el idioma de la app.
+  String get description => descriptionIn(appStrings.localeName);
+
+  String titleIn(String language) {
+    final translated = translations[language]?.title ?? '';
+    return translated.isEmpty ? _title : translated;
+  }
+
+  String descriptionIn(String language) {
+    final translated = translations[language]?.description ?? '';
+    return translated.isEmpty ? _description : translated;
+  }
 
   /// Búsqueda de respaldo cuando no hay [playlistIds].
   final String query;
@@ -54,7 +90,7 @@ class MusicMix {
 
   bool get isValid =>
       id.isNotEmpty &&
-      title.isNotEmpty &&
+      _title.isNotEmpty &&
       (playlistIds.isNotEmpty || query.isNotEmpty);
 
   static Color? _parseColor(String hex) {

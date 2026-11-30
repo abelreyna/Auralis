@@ -20,7 +20,10 @@ class StorageService {
   static const String _kFavoriteIds = 'favorite_ids';
   static const String _kFavoriteSnapshots = 'favorite_snapshots';
   static const String _kThemeMode = 'theme_mode';
+  static const String _kLanguage = 'language';
+  static const String _kRadioCountry = 'radio_country';
   static const String _kCuratedCache = 'curated_catalog_cache';
+  static const String _kCountriesCache = 'countries_cache';
   static const String _kMusicCatalogCache = 'music_catalog_cache';
   static const String _kPlaylists = 'playlists';
   static const String _kRecentSongs = 'recent_songs';
@@ -80,6 +83,23 @@ class StorageService {
       _prefs.setString(_kThemeMode, mode.name);
 
   // ---------------------------------------------------------------------------
+  // Idioma y país de las radios (`null`: automático, según el teléfono)
+  // ---------------------------------------------------------------------------
+
+  String? getLanguage() => _prefs.getString(_kLanguage);
+
+  Future<void> saveLanguage(String? code) => code == null
+      ? _prefs.remove(_kLanguage)
+      : _prefs.setString(_kLanguage, code);
+
+  /// Código ISO de dos letras, como «PE» o «US».
+  String? getRadioCountry() => _prefs.getString(_kRadioCountry);
+
+  Future<void> saveRadioCountry(String? code) => code == null
+      ? _prefs.remove(_kRadioCountry)
+      : _prefs.setString(_kRadioCountry, code);
+
+  // ---------------------------------------------------------------------------
   // Caché del catálogo curado
   // ---------------------------------------------------------------------------
 
@@ -88,6 +108,12 @@ class StorageService {
 
   Future<void> saveCuratedCache(String json) =>
       _prefs.setString(_kCuratedCache, json);
+
+  /// Lista de países de Radio Browser y cuándo se descargó.
+  String? getCountriesCache() => _prefs.getString(_kCountriesCache);
+
+  Future<void> saveCountriesCache(String json) =>
+      _prefs.setString(_kCountriesCache, json);
 
   /// Último `musica_peru.json` descargado correctamente desde GitHub.
   String? getMusicCatalogCache() => _prefs.getString(_kMusicCatalogCache);

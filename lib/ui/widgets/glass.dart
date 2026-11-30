@@ -3,6 +3,7 @@ import 'dart:ui';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/theme.dart';
+import '../../l10n/l10n.dart';
 
 /// Fondo degradado de la app (violeta arriba a la derecha, azul noche abajo).
 class AppBackground extends StatelessWidget {
@@ -119,13 +120,15 @@ class GlassPanel extends StatelessWidget {
 
 /// Insignia «● EN VIVO».
 class LiveBadge extends StatelessWidget {
-  const LiveBadge({super.key, this.label = 'EN VIVO'});
+  const LiveBadge({super.key, this.label});
 
-  final String label;
+  /// Por defecto, «EN VIVO» en el idioma de la app.
+  final String? label;
 
   @override
   Widget build(BuildContext context) {
     final glass = context.glass;
+    final label = this.label ?? context.l10n.liveBadge;
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
@@ -232,19 +235,26 @@ class SectionHeader extends StatelessWidget {
       child: Row(
         children: [
           Expanded(
-            child: Text(
-              title,
-              style: TextStyle(
-                color: glass.textPrimary,
-                fontSize: 22,
-                fontWeight: FontWeight.w700,
+            // Se achica un poco antes que partirse en dos líneas (por ejemplo,
+            // junto al botón del país).
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              alignment: Alignment.centerLeft,
+              child: Text(
+                title,
+                maxLines: 1,
+                style: TextStyle(
+                  color: glass.textPrimary,
+                  fontSize: 22,
+                  fontWeight: FontWeight.w700,
+                ),
               ),
             ),
           ),
           ?trailing,
           if (onSeeAll != null)
             IconButton(
-              tooltip: 'Ver todo',
+              tooltip: context.l10n.seeAll,
               onPressed: onSeeAll,
               icon: Icon(Icons.chevron_right_rounded, color: glass.textSecondary),
             ),

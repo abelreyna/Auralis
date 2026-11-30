@@ -21,6 +21,12 @@ abstract final class AppColors {
         'Folklore' => const Color(0xFFB98CFF),
         'Baladas' => const Color(0xFFFF7AC6),
         'Urbano' => const Color(0xFF22D3EE),
+        'Latina' => const Color(0xFFFB923C),
+        'Electrónica' => const Color(0xFF2DD4BF),
+        'Clásica' => const Color(0xFFE8C07A),
+        'Jazz' => const Color(0xFF60A5FA),
+        'Country' => const Color(0xFFD9A066),
+        'Religiosa' => const Color(0xFFA3E635),
         _ => const Color(0xFF8B9CFF),
       };
 }

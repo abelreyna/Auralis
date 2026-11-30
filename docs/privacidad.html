@@ -39,7 +39,7 @@
     <img src="icon.png" alt="">
     <div>
       <h1>Política de privacidad</h1>
-      <div class="muted">Auralis (antes Radios Perú Mix) · Vigente desde el 29 de noviembre de 2026</div>
+      <div class="muted">Auralis (antes Radios Perú Mix) · Vigente desde el 30 de noviembre de 2026</div>
     </div>
   </header>
 
@@ -61,10 +61,19 @@
   <h2>2. Datos que la app no recopila</h2>
   <p>
     La app no tiene cuentas de usuario ni inicio de sesión. No recopila, no vende y no
-    comparte tu nombre, correo, número de teléfono, contactos, ubicación, fotos,
-    identificadores de publicidad ni ningún otro dato personal. Tampoco incluye
-    herramientas propias de analítica ni de publicidad; los anuncios que puedan aparecer
-    en el reproductor de YouTube los pone YouTube (sección 5).
+    comparte tu nombre, correo, número de teléfono, contactos, ubicación exacta, fotos,
+    grabaciones de voz, identificadores de publicidad ni ningún otro dato personal.
+    Tampoco incluye herramientas propias de analítica ni de publicidad; los anuncios que
+    puedan aparecer en el reproductor de YouTube los pone YouTube (sección 5).
+  </p>
+
+  <h3>País e idioma</h3>
+  <p>
+    Para mostrarte las radios de tu país, la app lee el país de tu red móvil o de tu chip
+    y, si no hay, el de la región configurada en tu teléfono (por ejemplo, «PE» para
+    Perú). No usa el GPS ni pide permiso de ubicación. Ese código de país, y el idioma de
+    la app, se envían a Radio Browser y a YouTube solo para pedir las radios y las canciones
+    de ese país (secciones 4 y 5). Puedes elegir otro país y otro idioma en Ajustes.
   </p>
 
   <h2>3. Datos que se guardan solo en tu teléfono</h2>
@@ -75,7 +84,9 @@
     <li>Tus búsquedas recientes de música.</li>
     <li>Una copia de los resultados de búsqueda de YouTube, que se descarta a los 7 días,
       para no repetir la misma búsqueda.</li>
-    <li>El tema elegido (claro, oscuro o según el sistema).</li>
+    <li>El tema elegido (claro, oscuro o según el sistema), y el idioma y el país de las
+      radios si los cambiaste.</li>
+    <li>Una copia de la lista de países con radios, que se renueva cada semana.</li>
     <li>Una copia del catálogo de emisoras y los logos, para que la app cargue más rápido
       y funcione con mala conexión.</li>
   </ul>
@@ -90,7 +101,8 @@
     <li><strong>GitHub</strong> (raw.githubusercontent.com), para descargar el catálogo
       de emisoras y la lista de mixes recomendados.</li>
     <li><strong>Radio Browser</strong> (radio-browser.info), un directorio público y
-      gratuito de emisoras, para obtener más radios del Perú.</li>
+      gratuito de emisoras, para obtener las radios del país elegido y la lista de países.
+      Se le envía el código de ese país.</li>
     <li><strong>Los servidores de cada emisora</strong> y los sitios que alojan sus
       logos, cuando escuchas una radio o ves su logo.</li>
     <li><strong>YouTube</strong> (Google), para buscar y escuchar música. Se explica en la
@@ -113,8 +125,10 @@
   </p>
   <ul>
     <li><strong>Al buscar:</strong> la app envía a la API de datos de YouTube el texto que
-      escribiste junto con la identificación de la app (su nombre de paquete y la huella de
-      su firma). No envía tu nombre, tu cuenta ni ningún identificador tuyo.</li>
+      escribiste, el código del país de las radios y el idioma de la app (para dar
+      prioridad a las canciones de ese país e idioma), junto con la identificación de la
+      app (su nombre de paquete y la huella de su firma). No envía tu nombre, tu cuenta ni
+      ningún identificador tuyo.</li>
     <li><strong>Al escuchar:</strong> el video se reproduce dentro de la app con el
       reproductor de YouTube. YouTube puede guardar cookies o tecnologías parecidas en el
       reproductor, registrar lo que se reproduce y mostrar anuncios, según sus propias
@@ -135,6 +149,16 @@
     radio sí sigue sonando en segundo plano.
   </p>
 
+  <h3>Búsqueda por voz</h3>
+  <p>
+    Si tocas el micrófono de un buscador, la app abre el reconocimiento de voz de tu
+    teléfono (en la mayoría de teléfonos, el de Google). Esa ventana es la que usa el
+    micrófono y convierte lo que dices en texto; la app solo recibe el texto y lo busca. La
+    app no graba ni guarda audio y no pide permiso de micrófono. Google trata el audio
+    según su <a href="https://policies.google.com/privacy">Política de privacidad</a>.
+    Mientras hablas, la radio o la música se pausan y luego siguen.
+  </p>
+
   <h2>6. Permisos que usa la app</h2>
   <ul>
     <li><strong>Internet:</strong> para descargar el catálogo, reproducir las radios y
@@ -144,6 +168,10 @@
     <li><strong>Notificaciones:</strong> para mostrar los controles de Play, Pausa y
       Cerrar mientras escuchas.</li>
   </ul>
+  <p>
+    La app no pide permisos de ubicación ni de micrófono: el país sale de la red móvil o
+    del chip, y la búsqueda por voz la hace el reconocimiento de voz del teléfono.
+  </p>
 
   <h2>7. Compartir</h2>
   <p>

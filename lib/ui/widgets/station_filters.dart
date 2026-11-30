@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/theme.dart';
+import '../../l10n/l10n.dart';
 import '../../providers/radio_provider.dart';
 
 /// Chips de región y género del catálogo de radios.
@@ -19,14 +20,15 @@ class StationFilters extends StatelessWidget {
           options: provider.regions,
           selected: provider.selectedRegion,
           onSelected: provider.setRegion,
-          allLabel: 'Todo el Perú',
+          allLabel: context.l10n.allRegions,
         ),
         _ChipRow(
           icon: Icons.music_note_outlined,
           options: provider.genres,
           selected: provider.selectedGenre,
           onSelected: provider.setGenre,
-          allLabel: 'Todos los géneros',
+          allLabel: context.l10n.allGenres,
+          labelOf: (genre) => genreLabel(context.l10n, genre),
         ),
       ],
     );
@@ -41,6 +43,7 @@ class _ChipRow extends StatelessWidget {
     required this.selected,
     required this.onSelected,
     required this.allLabel,
+    this.labelOf,
   });
 
   final IconData icon;
@@ -48,6 +51,9 @@ class _ChipRow extends StatelessWidget {
   final String? selected;
   final ValueChanged<String?> onSelected;
   final String allLabel;
+
+  /// Texto visible de cada opción (los géneros se traducen).
+  final String Function(String option)? labelOf;
 
   @override
   Widget build(BuildContext context) {
@@ -63,7 +69,8 @@ class _ChipRow extends StatelessWidget {
           ),
           _chip(allLabel, selected == null, () => onSelected(selected)),
           for (final option in options)
-            _chip(option, option == selected, () => onSelected(option)),
+            _chip(labelOf?.call(option) ?? option, option == selected,
+                () => onSelected(option)),
         ],
       ),
     );

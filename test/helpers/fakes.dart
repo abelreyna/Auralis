@@ -10,6 +10,7 @@ import 'package:auralis/core/constants.dart';
 import 'package:auralis/models/station_model.dart';
 import 'package:auralis/providers/music_provider.dart';
 import 'package:auralis/services/audio_handler.dart';
+import 'package:auralis/services/device_service.dart';
 import 'package:auralis/services/music_catalog_service.dart';
 import 'package:auralis/services/music_video_controller.dart';
 import 'package:auralis/services/storage_service.dart';
@@ -133,11 +134,47 @@ const List<Map<String, Object>> sampleRadioBrowser = [
   },
 ];
 
-/// Cliente HTTP falso: sirve el catálogo curado y la respuesta de Radio
-/// Browser indicados; devuelve 503 si se pasa `null`.
+/// Radios de Estados Unidos en Radio Browser.
+const List<Map<String, Object>> sampleRadioBrowserUS = [
+  {
+    'stationuuid': 'us-1111',
+    'name': 'KEXP 90.3 FM',
+    'url': 'https://example.com/kexp',
+    'url_resolved': '',
+    'favicon': '',
+    'tags': 'alternative,indie,rock',
+    'state': 'WASHINGTON',
+    'countrycode': 'US',
+  },
+  {
+    'stationuuid': 'us-2222',
+    'name': 'WQXR Classical',
+    'url': 'https://example.com/wqxr',
+    'url_resolved': '',
+    'favicon': '',
+    'tags': 'classical,orchestra',
+    'state': 'New York',
+    'countrycode': 'US',
+  },
+];
+
+/// Respuesta de `/json/countries` (Radio Browser repite algunos países).
+const List<Map<String, Object>> sampleCountries = [
+  {'name': 'Peru', 'iso_3166_1': 'PE', 'stationcount': 420},
+  {'name': 'The United States Of America', 'iso_3166_1': 'US', 'stationcount': 6000},
+  {'name': 'United States', 'iso_3166_1': 'US', 'stationcount': 12},
+  {'name': 'Mexico', 'iso_3166_1': 'MX', 'stationcount': 900},
+  {'name': 'Tiny Island', 'iso_3166_1': 'TI', 'stationcount': 2},
+];
+
+/// Cliente HTTP falso: sirve el catálogo curado y las respuestas de Radio
+/// Browser indicadas (radios del Perú, de EE. UU. y la lista de países);
+/// devuelve 503 si se pasa `null`. Anota los países pedidos.
 http.Client fakeHttpClient({
   List<Map<String, Object>>? curated = sampleCurated,
   List<Map<String, Object>>? radioBrowser = sampleRadioBrowser,
+  List<Map<String, Object>>? countries = sampleCountries,
+  List<String>? requestedCountries,
 }) {
   return MockClient((request) async {
     final url = request.url.toString();
@@ -154,9 +191,17 @@ http.Client fakeHttpClient({
       return _json(matches);
     }
     if (request.url.path == '/json/stations/search') {
-      return radioBrowser == null
-          ? http.Response('', 503)
-          : _json(radioBrowser);
+      if (radioBrowser == null) return http.Response('', 503);
+      final country = request.url.queryParameters['countrycode'];
+      requestedCountries?.add(country ?? '');
+      return _json(switch (country) {
+        'PE' => radioBrowser,
+        'US' => sampleRadioBrowserUS,
+        _ => const <Object>[],
+      });
+    }
+    if (request.url.path == '/json/countries') {
+      return countries == null ? http.Response('', 503) : _json(countries);
     }
     return http.Response('', 404);
   });
@@ -167,6 +212,46 @@ http.Response _json(Object body, [int statusCode = 200]) => http.Response.bytes(
       statusCode,
       headers: {'content-type': 'application/json'},
     );
+
+/// Teléfono falso: país, nombres de países y dictado por voz sin Android.
+class FakeDeviceService extends DeviceService {
+  FakeDeviceService({this.countryCode = 'PE'});
+
+  /// País donde «está» el teléfono.
+  String? countryCode;
+
+  /// Lo que «dice» el usuario; `null` si cancela.
+  String? voiceText;
+
+  /// `false` simula un teléfono sin reconocimiento de voz.
+  bool voiceAvailable = true;
+
+  final List<({String language, String prompt})> listens = [];
+
+  @override
+  Future<String?> country() async => countryCode;
+
+  @override
+  Future<Map<String, String>> countryNames(String language) async =>
+      switch (language) {
+        'en' => const {'PE': 'Peru', 'US': 'United States', 'MX': 'Mexico'},
+        'pt' => const {'PE': 'Peru', 'US': 'Estados Unidos', 'MX': 'México'},
+        _ => const {'PE': 'Perú', 'US': 'Estados Unidos', 'MX': 'México'},
+      };
+
+  @override
+  bool get supportsVoiceSearch => true;
+
+  @override
+  Future<String?> listen({
+    required String language,
+    required String prompt,
+  }) async {
+    listens.add((language: language, prompt: prompt));
+    if (!voiceAvailable) throw const VoiceSearchUnavailable();
+    return voiceText;
+  }
+}
 
 // -----------------------------------------------------------------------------
 // Música

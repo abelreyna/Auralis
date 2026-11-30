@@ -6,14 +6,20 @@ const String genreVariado = 'Variado';
 /// Reglas para deducir el género a partir de las etiquetas de Radio Browser.
 /// Se evalúan en orden: la primera que coincide gana.
 const List<(String, List<String>)> _genreRules = [
-  ('Noticias', ['news', 'noticia', 'informativ', 'talk', 'politic', 'actualidad']),
-  ('Deportes', ['sport', 'deporte', 'futbol', 'soccer']),
+  ('Noticias', ['news', 'noticia', 'informativ', 'talk', 'politic', 'actualidad', 'jornal']),
+  ('Deportes', ['sport', 'deporte', 'esporte', 'futbol', 'soccer']),
+  ('Religiosa', ['christian', 'cristian', 'catholic', 'catolic', 'gospel', 'evangel', 'religio', 'worship', 'iglesia', 'igreja', 'biblic']),
   ('Cumbia', ['cumbia', 'chicha', 'tropical']),
   ('Salsa', ['salsa', 'timba']),
   ('Folklore', ['folk', 'huayno', 'andina', 'andino', 'andean', 'crioll', 'afroperuan', 'vals']),
-  ('Urbano', ['reggaeton', 'regueton', 'urban', 'hip hop', 'trap', 'dembow']),
+  ('Urbano', ['reggaeton', 'regueton', 'urban', 'hip hop', 'hip-hop', 'hiphop', 'trap', 'dembow']),
   ('Baladas', ['balada', 'romantic', 'bolero']),
+  ('Clásica', ['classical', 'clasica', 'classica', 'opera', 'symphon', 'orchestr', 'baroque']),
+  ('Jazz', ['jazz', 'blues', 'swing', 'bossa']),
+  ('Country', ['country', 'bluegrass', 'americana', 'sertanejo']),
   ('Rock & Pop', ['rock', 'pop', 'hits', 'top 40', '80s', '90s', 'oldies', 'retro', 'alternative', 'indie']),
+  ('Latina', ['latin', 'regional mexican', 'mexican', 'ranchera', 'grupera', 'norten', 'merengue', 'bachata', 'mariachi']),
+  ('Electrónica', ['electronic', 'electro', 'dance', 'house', 'techno', 'trance', 'edm']),
 ];
 
 /// Departamentos del Perú y las ciudades o provincias con las que suelen
@@ -74,6 +80,23 @@ String inferRegion(String state) {
     if (entry.value.any((pattern) => pattern.hasMatch(text))) return entry.key;
   }
   return '';
+}
+
+/// Región de una emisora de otro país: el campo `state` de Radio Browser
+/// sin espacios de más y, si viene todo en mayúsculas o minúsculas, con
+/// mayúscula inicial. Se descarta si parece una dirección o un texto largo.
+String cleanRegion(String state) {
+  final text = state.trim().replaceAll(RegExp(r'\s+'), ' ');
+  if (text.isEmpty || text.length > 30 || RegExp(r'\d').hasMatch(text)) {
+    return '';
+  }
+  if (text != text.toUpperCase() && text != text.toLowerCase()) return text;
+  return text
+      .toLowerCase()
+      .split(' ')
+      .map((word) =>
+          word.isEmpty ? word : word[0].toUpperCase() + word.substring(1))
+      .join(' ');
 }
 
 final RegExp _frequencyPattern =

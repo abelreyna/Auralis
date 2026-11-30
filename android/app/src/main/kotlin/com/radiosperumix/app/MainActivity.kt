@@ -5,6 +5,7 @@ import android.app.ActivityManager
 import android.app.PendingIntent
 import android.app.PictureInPictureParams
 import android.app.RemoteAction
+import android.content.ActivityNotFoundException
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
@@ -15,12 +16,15 @@ import android.content.res.Configuration
 import android.graphics.drawable.Icon
 import android.os.Build
 import android.os.Bundle
+import android.speech.RecognizerIntent
+import android.telephony.TelephonyManager
 import android.util.Rational
 import android.view.WindowManager
 import com.ryanheise.audioservice.AudioServiceActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
 import java.security.MessageDigest
+import java.util.Locale
 
 // audio_service necesita que la actividad principal herede de
 // AudioServiceActivity para compartir el motor de Flutter con el servicio
@@ -35,7 +39,11 @@ class MainActivity : AudioServiceActivity() {
     )
 
     private var windowChannel: MethodChannel? = null
+    private var voiceChannel: MethodChannel? = null
     private var pipState = PipState()
+
+    /** Respuesta pendiente del dictado por voz. */
+    private var pendingVoice: MethodChannel.Result? = null
 
     // Botones de la ventana flotante: Android los envía como un broadcast
     // privado de la app y aquí se pasan a Flutter.
@@ -79,6 +87,17 @@ class MainActivity : AudioServiceActivity() {
                     // Huella con la que la app se identifica ante la API de
                     // YouTube (la clave solo acepta esta app firmada).
                     "signatureSha1" -> result.success(signatureSha1(appContext))
+                    // País donde está el teléfono, para mostrar sus radios.
+                    "deviceCountry" -> result.success(deviceCountry(appContext))
+                    // Nombres de los países en el idioma de la app.
+                    "countryNames" -> {
+                        val language = Locale(call.argument<String>("language") ?: "es")
+                        result.success(
+                            Locale.getISOCountries().associateWith { code ->
+                                Locale("", code).getDisplayCountry(language)
+                            },
+                        )
+                    }
                     else -> result.notImplemented()
                 }
             }
@@ -111,12 +130,83 @@ class MainActivity : AudioServiceActivity() {
                 }
             }
         }
+
+        voiceChannel = MethodChannel(messenger, VOICE_CHANNEL).also { channel ->
+            channel.setMethodCallHandler { call, result ->
+                when (call.method) {
+                    "listen" -> listen(
+                        language = call.argument<String>("language") ?: Locale.getDefault().toLanguageTag(),
+                        prompt = call.argument<String>("prompt") ?: "",
+                        result = result,
+                    )
+                    else -> result.notImplemented()
+                }
+            }
+        }
     }
 
     override fun cleanUpFlutterEngine(flutterEngine: FlutterEngine) {
         windowChannel?.setMethodCallHandler(null)
         windowChannel = null
+        voiceChannel?.setMethodCallHandler(null)
+        voiceChannel = null
+        pendingVoice?.success(null)
+        pendingVoice = null
         super.cleanUpFlutterEngine(flutterEngine)
+    }
+
+    /**
+     * Búsqueda por voz: abre la ventana de reconocimiento de voz de Android
+     * (la de Google). Ella pide el micrófono y devuelve el texto; la app no
+     * graba audio.
+     */
+    private fun listen(language: String, prompt: String, result: MethodChannel.Result) {
+        if (pendingVoice != null) {
+            result.error("busy", "Ya se está escuchando", null)
+            return
+        }
+        val intent = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH)
+            .putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
+            .putExtra(RecognizerIntent.EXTRA_LANGUAGE, language)
+            .putExtra(RecognizerIntent.EXTRA_PROMPT, prompt)
+            .putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 1)
+        try {
+            pendingVoice = result
+            startActivityForResult(intent, REQUEST_VOICE)
+        } catch (e: ActivityNotFoundException) {
+            pendingVoice = null
+            result.error("unavailable", "Sin reconocimiento de voz", null)
+        }
+    }
+
+    @Deprecated("Flutter aún entrega aquí los resultados de las actividades")
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        if (requestCode != REQUEST_VOICE) {
+            super.onActivityResult(requestCode, resultCode, data)
+            return
+        }
+        val text = if (resultCode == RESULT_OK) {
+            data?.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS)?.firstOrNull()
+        } else {
+            null
+        }
+        pendingVoice?.success(text)
+        pendingVoice = null
+    }
+
+    /**
+     * País de la red móvil o, si no hay, del chip; si tampoco, la región del
+     * teléfono. No usa el GPS ni necesita permisos.
+     */
+    private fun deviceCountry(context: Context): String? {
+        val telephony = context.getSystemService(TelephonyManager::class.java)
+        val candidates = listOfNotNull(
+            telephony?.networkCountryIso,
+            telephony?.simCountryIso,
+            Locale.getDefault().country,
+        )
+        return candidates.map { it.trim().uppercase(Locale.ROOT) }
+            .firstOrNull { it.length == 2 }
     }
 
     // Botón Bloquear de la ventana flotante: abre la app a pantalla completa
@@ -207,15 +297,15 @@ class MainActivity : AudioServiceActivity() {
      */
     @TargetApi(Build.VERSION_CODES.O)
     private fun pipActions(state: PipState): List<RemoteAction> {
-        val previous = pipAction("previous", R.drawable.ic_pip_previous, "Anterior", state.hasPrevious)
+        val previous = pipAction("previous", R.drawable.ic_pip_previous, getString(R.string.pip_previous), state.hasPrevious)
         val actions = mutableListOf(
             previous,
             if (state.playing) {
-                pipAction("toggle", R.drawable.ic_pip_pause, "Pausar", true)
+                pipAction("toggle", R.drawable.ic_pip_pause, getString(R.string.pip_pause), true)
             } else {
-                pipAction("toggle", R.drawable.ic_pip_play, "Reproducir", true)
+                pipAction("toggle", R.drawable.ic_pip_play, getString(R.string.pip_play), true)
             },
-            pipAction("next", R.drawable.ic_pip_next, "Siguiente", state.hasNext),
+            pipAction("next", R.drawable.ic_pip_next, getString(R.string.pip_next), state.hasNext),
             lockAction(),
         )
         if (actions.size > maxNumPictureInPictureActions) actions.remove(previous)
@@ -234,7 +324,7 @@ class MainActivity : AudioServiceActivity() {
             intent,
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
         )
-        val title = "Bloquear pantalla"
+        val title = getString(R.string.pip_lock)
         return RemoteAction(Icon.createWithResource(this, R.drawable.ic_pip_lock), title, title, pending)
     }
 
@@ -256,6 +346,8 @@ class MainActivity : AudioServiceActivity() {
     private companion object {
         const val CHANNEL = "com.radiosperumix.app/app"
         const val WINDOW_CHANNEL = "com.radiosperumix.app/player_window"
+        const val VOICE_CHANNEL = "com.radiosperumix.app/voice"
+        const val REQUEST_VOICE = 4210
         const val ACTION_PIP = "com.radiosperumix.app.PIP_ACTION"
         const val ACTION_LOCK = "com.radiosperumix.app.LOCK_SCREEN"
         const val EXTRA_COMMAND = "command"

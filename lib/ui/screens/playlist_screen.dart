@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/theme.dart';
+import '../../l10n/l10n.dart';
 import '../../models/playlist.dart';
 import '../../providers/music_provider.dart';
 import '../shell/shell_controller.dart';
@@ -37,21 +38,21 @@ class PlaylistScreen extends StatelessWidget {
           title: Text(playlist.name),
           actions: [
             PopupMenuButton<_PlaylistAction>(
-              tooltip: 'Opciones de la playlist',
+              tooltip: context.l10n.playlistOptions,
               onSelected: (action) => _onAction(context, playlist, action),
-              itemBuilder: (context) => const [
+              itemBuilder: (context) => [
                 PopupMenuItem(
                   value: _PlaylistAction.rename,
                   child: ListTile(
-                    leading: Icon(Icons.edit_outlined),
-                    title: Text('Cambiar nombre'),
+                    leading: const Icon(Icons.edit_outlined),
+                    title: Text(context.l10n.rename),
                   ),
                 ),
                 PopupMenuItem(
                   value: _PlaylistAction.delete,
                   child: ListTile(
-                    leading: Icon(Icons.delete_outline_rounded),
-                    title: Text('Eliminar playlist'),
+                    leading: const Icon(Icons.delete_outline_rounded),
+                    title: Text(context.l10n.deletePlaylist),
                   ),
                 ),
               ],
@@ -73,7 +74,7 @@ class PlaylistScreen extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        songCountLabel(playlist.songs.length),
+                        context.l10n.songCount(playlist.songs.length),
                         style: TextStyle(color: glass.textSecondary),
                       ),
                       const SizedBox(height: 12),
@@ -90,10 +91,10 @@ class PlaylistScreen extends StatelessWidget {
                                 ? null
                                 : () => _play(music, playlist, shuffle: false),
                             icon: const Icon(Icons.play_arrow_rounded),
-                            label: const Text('Reproducir'),
+                            label: Text(context.l10n.play),
                           ),
                           IconButton.outlined(
-                            tooltip: 'Aleatorio',
+                            tooltip: context.l10n.shuffle,
                             onPressed: playlist.songs.isEmpty
                                 ? null
                                 : () => _play(music, playlist, shuffle: true),
@@ -113,8 +114,7 @@ class PlaylistScreen extends StatelessWidget {
                   child: Column(
                     children: [
                       Text(
-                        'Esta playlist está vacía. Busca canciones y toca «+» '
-                        'para agregarlas.',
+                        context.l10n.emptyPlaylist,
                         textAlign: TextAlign.center,
                         style: TextStyle(color: glass.textSecondary),
                       ),
@@ -126,7 +126,7 @@ class PlaylistScreen extends StatelessWidget {
                           shell.selectTab(ShellTab.search);
                         },
                         icon: const Icon(Icons.search_rounded),
-                        label: const Text('Buscar canciones'),
+                        label: Text(context.l10n.searchSongs),
                       ),
                     ],
                   ),
@@ -147,7 +147,7 @@ class PlaylistScreen extends StatelessWidget {
                 title: playlist.name,
               ),
               trailing: IconButton(
-                tooltip: 'Quitar de la playlist',
+                tooltip: context.l10n.removeFromPlaylist,
                 onPressed: () => music.removeFromPlaylist(playlist.id, index),
                 icon: Icon(Icons.remove_circle_outline_rounded,
                     color: glass.textSecondary),
@@ -175,27 +175,24 @@ class PlaylistScreen extends StatelessWidget {
         final name = await showPlaylistNameDialog(
           context,
           initial: playlist.name,
-          title: 'Cambiar nombre',
-          action: 'Guardar',
+          title: context.l10n.rename,
+          action: context.l10n.save,
         );
         if (name != null) await music.renamePlaylist(playlist.id, name);
       case _PlaylistAction.delete:
         final confirmed = await showDialog<bool>(
           context: context,
           builder: (dialogContext) => AlertDialog(
-            title: const Text('¿Eliminar playlist?'),
-            content: Text(
-              'Se eliminará «${playlist.name}» de este teléfono. Las canciones '
-              'siguen en YouTube.',
-            ),
+            title: Text(dialogContext.l10n.deletePlaylistQuestion),
+            content: Text(dialogContext.l10n.deletePlaylistMessage(playlist.name)),
             actions: [
               TextButton(
                 onPressed: () => Navigator.of(dialogContext).pop(false),
-                child: const Text('Cancelar'),
+                child: Text(dialogContext.l10n.cancel),
               ),
               FilledButton(
                 onPressed: () => Navigator.of(dialogContext).pop(true),
-                child: const Text('Eliminar'),
+                child: Text(dialogContext.l10n.delete),
               ),
             ],
           ),
