@@ -55,6 +55,12 @@ android {
             }
         }
     }
+
+    // La revisión «lint» de release se cae al analizar el plugin de Firebase
+    // (NoSuchMethodError en JavaDocParser, un error de lint, no de la app).
+    lint {
+        checkReleaseBuilds = false
+    }
 }
 
 kotlin {

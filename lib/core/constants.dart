@@ -1,9 +1,19 @@
-/// Configuración global de Radios Perú Mix.
+/// Configuración global de Auralis.
 ///
 /// Todo lo que pueda cambiar entre versiones (URLs, servidores, banderas de
 /// monetización) se centraliza aquí para no tener que buscarlo en el código.
 abstract final class AppConstants {
-  static const String appName = 'Radios Perú Mix';
+  static const String appName = 'Auralis';
+
+  /// Créditos y soporte (Ajustes → Acerca de).
+  static const String developerName = 'Juan Abel Reyna Gonzales';
+  static const String supportEmail = 'abel.reynago@gmail.com';
+
+  /// Logo de la app dentro de la app (Acerca de, bienvenida y manual).
+  static const String logoAssetPath = 'assets/images/auralis_logo.png';
+
+  /// Debe coincidir con `version` de `pubspec.yaml`.
+  static const String appVersion = '2.0.0';
 
   // ---------------------------------------------------------------------------
   // Catálogo curado (JSON en GitHub)
@@ -13,10 +23,53 @@ abstract final class AppConstants {
   /// que la app pueda descargarlo; si no responde se usa la última copia
   /// descargada y, en último caso, la versión empaquetada en [curatedAssetPath].
   static const String curatedJsonUrl =
-      'https://raw.githubusercontent.com/abelreyna/Proyecto-Radio/main/assets/data/radios_peru.json';
+      'https://raw.githubusercontent.com/abelreyna/Auralis/main/assets/data/radios_peru.json';
 
   /// Copia del catálogo incluida en la app (funciona sin conexión).
   static const String curatedAssetPath = 'assets/data/radios_peru.json';
+
+  // ---------------------------------------------------------------------------
+  // Música (YouTube)
+  // ---------------------------------------------------------------------------
+
+  /// Mixes recomendados. Igual que el catálogo de radios: GitHub, luego la
+  /// última copia descargada y por último la copia empaquetada.
+  static const String musicCatalogUrl =
+      'https://raw.githubusercontent.com/abelreyna/Auralis/main/assets/data/musica_peru.json';
+  static const String musicCatalogAssetPath = 'assets/data/musica_peru.json';
+
+  /// Clave de la API de datos de YouTube. Se pasa al compilar con
+  /// `--dart-define-from-file=youtube_api.json` (archivo que no se sube a
+  /// GitHub). Sin clave no hay búsqueda, pero los mixes sí suenan.
+  static const String youtubeApiKey = String.fromEnvironment('YOUTUBE_API_KEY');
+  static const String youtubeApiHost = 'www.googleapis.com';
+
+  /// Cada búsqueda cuesta 100 unidades del cupo diario (10 000), así que se
+  /// guardan una semana en el teléfono.
+  static const Duration youtubeSearchCacheTtl = Duration(days: 7);
+
+  /// Las playlists de los mixes cambian poco: se guardan 3 días.
+  static const Duration youtubePlaylistCacheTtl = Duration(days: 3);
+  static const int youtubeSearchResults = 20;
+  static const int youtubeCacheEntries = 100;
+
+  /// Canciones que entran en un mix: se descartan avances y cortos, y
+  /// también los mixes y conciertos de una hora, que suelen estar bloqueados.
+  static const Duration mixMinSongDuration = Duration(seconds: 90);
+  static const Duration mixMaxSongDuration = Duration(minutes: 10);
+  static const int recentSongsLimit = 30;
+
+  /// Canciones bloqueadas que se recuerdan para no volver a ponerlas.
+  static const int unplayableSongsLimit = 300;
+  static const int recentSearchesLimit = 10;
+
+  /// Radios escuchadas hace poco que se muestran en Buscar.
+  static const int recentStationsLimit = 6;
+
+  /// YouTube exige enlazar sus Términos y la Política de privacidad de Google
+  /// en las apps que usan su API.
+  static const String youtubeTermsUrl = 'https://www.youtube.com/t/terms';
+  static const String googlePrivacyUrl = 'https://policies.google.com/privacy';
 
   // ---------------------------------------------------------------------------
   // Radio Browser API
@@ -29,11 +82,24 @@ abstract final class AppConstants {
     'fi1.api.radio-browser.info',
     'de2.api.radio-browser.info',
   ];
-  static const String radioBrowserCountryCode = 'PE';
   static const int radioBrowserLimit = 500;
 
+  /// País de las radios cuando no se puede saber dónde está el teléfono.
+  static const String defaultCountryCode = 'PE';
+
+  /// País del catálogo curado (`radios_peru.json`): sus radios se suman a las
+  /// de Radio Browser solo cuando se eligen las radios de este país.
+  static const String curatedCountryCode = 'PE';
+
+  /// Países que aparecen en el selector: los que tienen al menos estas radios
+  /// en Radio Browser.
+  static const int radioBrowserMinStations = 5;
+
+  /// La lista de países cambia poco: se guarda una semana.
+  static const Duration countriesCacheTtl = Duration(days: 7);
+
   /// Radio Browser pide identificar la app en cada petición.
-  static const String userAgent = 'RadiosPeruMix/1.0';
+  static const String userAgent = 'Auralis/2.0';
   static const Duration networkTimeout = Duration(seconds: 12);
 
   // ---------------------------------------------------------------------------
@@ -41,6 +107,18 @@ abstract final class AppConstants {
   // ---------------------------------------------------------------------------
 
   static const String androidPackageId = 'com.radiosperumix.app';
+  static const String iosBundleId = 'com.radiosperumix.app';
+
+  /// Canal de `MainActivity.kt`: cerrar la app y leer la huella de su firma.
+  static const String appChannelName = 'com.radiosperumix.app/app';
+
+  /// Canal de `MainActivity.kt` para la ventana del reproductor de música:
+  /// ventana flotante (picture-in-picture) y pantalla bloqueada.
+  static const String playerWindowChannelName =
+      'com.radiosperumix.app/player_window';
+
+  /// Canal de `MainActivity.kt` para la búsqueda por voz.
+  static const String voiceChannelName = 'com.radiosperumix.app/voice';
   static const String playStoreUrl =
       'https://play.google.com/store/apps/details?id=$androidPackageId';
 
@@ -51,11 +129,15 @@ abstract final class AppConstants {
   /// Política de privacidad publicada con GitHub Pages (carpeta `docs/`).
   /// Google Play exige enlazarla en la ficha y dentro de la app.
   static const String privacyPolicyUrl =
-      'https://abelreyna.github.io/Proyecto-Radio/privacidad.html';
+      'https://abelreyna.github.io/Auralis/privacidad.html';
 
-  /// Esquema propio: `radiosperumix://station/<id>` abre la app y reproduce la
+  /// Esquema propio: `auralis://station/<id>` abre la app y reproduce la
   /// emisora indicada.
-  static const String deepLinkScheme = 'radiosperumix';
+  static const String deepLinkScheme = 'auralis';
+
+  /// Esquema de cuando la app se llamaba Radios Perú Mix: los enlaces que ya
+  /// se compartieron siguen funcionando.
+  static const String legacyDeepLinkScheme = 'radiosperumix';
   static const String deepLinkStationHost = 'station';
 
   // ---------------------------------------------------------------------------
@@ -77,16 +159,23 @@ abstract final class AppConstants {
   /// lugar de continuar con audio atrasado del búfer.
   static const Duration liveResyncAfterPause = Duration(seconds: 30);
 
-  /// Orden en que se muestran los géneros en los filtros.
+  /// Orden en que se muestran los géneros en los filtros. Se guardan en
+  /// español; `genreLabel` los traduce.
   static const List<String> genreOrder = [
     'Noticias',
     'Deportes',
     'Cumbia',
     'Salsa',
+    'Latina',
     'Rock & Pop',
-    'Folklore',
     'Baladas',
     'Urbano',
+    'Folklore',
+    'Electrónica',
+    'Clásica',
+    'Jazz',
+    'Country',
+    'Religiosa',
     'Variado',
   ];
 }

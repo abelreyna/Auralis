@@ -1,12 +1,17 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
+import '../../core/theme.dart';
+import '../../l10n/l10n.dart';
 import '../../models/station_model.dart';
+import '../../providers/music_provider.dart';
 import '../../providers/radio_provider.dart';
 import '../../services/audio_handler.dart';
+import '../shell/shell_controller.dart';
+import 'glass.dart';
 import 'station_logo.dart';
 
-/// Tarjeta individual de cada emisora en la lista.
+/// Tarjeta de vidrio de cada emisora en la lista, con el brillo de su género.
 class StationCard extends StatelessWidget {
   const StationCard({super.key, required this.station});
 
@@ -14,28 +19,25 @@ class StationCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final scheme = theme.colorScheme;
+    final glass = context.glass;
     // Solo se reconstruye la tarjeta cuando cambia algo que le afecta.
     final provider = context.read<RadioProvider>();
-    final isFavorite =
-        context.select<RadioProvider, bool>((p) => p.isFavorite(station));
+    final isFavorite = context.select<RadioProvider, bool>(
+      (p) => p.isFavorite(station),
+    );
     final status = context.select<RadioProvider, PlaybackStatus?>(
-        (p) => p.isCurrent(station) ? p.status : null);
+      (p) => p.isCurrent(station) ? p.status : null,
+    );
     final isCurrent = status != null;
 
-    return Card(
-      elevation: 0,
-      color: isCurrent
-          ? scheme.primaryContainer
-          : scheme.surfaceContainerHighest.withValues(alpha: 0.5),
-      margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-      clipBehavior: Clip.antiAlias,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-      child: InkWell(
-        onTap: () => isCurrent
-            ? provider.togglePlayPause()
-            : provider.play(station),
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 5),
+      child: GlassPanel(
+        radius: 18,
+        glow: isCurrent ? AppColors.live : AppColors.genre(station.genero),
+        glowStrength: isCurrent ? 1 : 0.4,
+        onTap: () =>
+            isCurrent ? provider.togglePlayPause() : provider.play(station),
         child: Padding(
           padding: const EdgeInsets.fromLTRB(12, 10, 4, 10),
           child: Row(
@@ -50,22 +52,23 @@ class StationCard extends StatelessWidget {
                       station.nombre,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: theme.textTheme.titleMedium?.copyWith(
+                      style: TextStyle(
+                        color: glass.textPrimary,
                         fontWeight: FontWeight.w600,
-                        color: isCurrent ? scheme.onPrimaryContainer : null,
+                        fontSize: 16,
                       ),
                     ),
                     const SizedBox(height: 2),
                     Text(
-                      [station.subtitle, station.genero]
-                          .where((part) => part.isNotEmpty)
-                          .join(' · '),
+                      [
+                        station.subtitle,
+                        genreLabel(context.l10n, station.genero),
+                      ].where((part) => part.isNotEmpty).join(' · '),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: theme.textTheme.bodySmall?.copyWith(
-                        color: isCurrent
-                            ? scheme.onPrimaryContainer
-                            : scheme.onSurfaceVariant,
+                      style: TextStyle(
+                        color: glass.textSecondary,
+                        fontSize: 12.5,
                       ),
                     ),
                   ],
@@ -73,11 +76,13 @@ class StationCard extends StatelessWidget {
               ),
               if (isCurrent) _NowPlayingIndicator(status: status),
               IconButton(
-                tooltip: isFavorite ? 'Quitar de favoritos' : 'Agregar a favoritos',
-                onPressed: () => provider.toggleFavorite(station),
+                tooltip: isFavorite
+                    ? context.l10n.removeFavorite
+                    : context.l10n.addFavorite,
+                onPressed: () => _toggleFavorite(context, provider),
                 icon: Icon(
                   isFavorite ? Icons.favorite : Icons.favorite_border,
-                  color: isFavorite ? scheme.primary : null,
+                  color: isFavorite ? AppColors.live : glass.textSecondary,
                 ),
               ),
             ],
@@ -88,6 +93,46 @@ class StationCard extends StatelessWidget {
   }
 }
 
+extension on StationCard {
+  /// Al agregar una favorita avisa dónde quedó, con un atajo a «Mis
+  /// favoritos». Con música sonando no se avisa, para no tapar el video.
+  Future<void> _toggleFavorite(
+    BuildContext context,
+    RadioProvider provider,
+  ) async {
+    final messenger = ScaffoldMessenger.of(context);
+    final message = context.l10n.addedToFavorites(station.nombre);
+    final view = context.l10n.view;
+    final musicActive = context.read<MusicProvider>().isActive;
+    final shell = _shellOf(context);
+    final added = !provider.isFavorite(station);
+    await provider.toggleFavorite(station);
+    if (!added || musicActive || shell == null) return;
+    messenger
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          content: Text(message),
+          action: SnackBarAction(
+            label: view,
+            onPressed: () => shell
+              ..setMode(ContentMode.radios)
+              ..selectTab(ShellTab.library),
+          ),
+        ),
+      );
+  }
+}
+
+/// Las tarjetas viven dentro de las pestañas; fuera de ellas no hay atajo.
+ShellController? _shellOf(BuildContext context) {
+  try {
+    return context.read<ShellController>();
+  } on ProviderNotFoundException {
+    return null;
+  }
+}
+
 class _NowPlayingIndicator extends StatelessWidget {
   const _NowPlayingIndicator({required this.status});
 
@@ -95,18 +140,18 @@ class _NowPlayingIndicator extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color = Theme.of(context).colorScheme.onPrimaryContainer;
+    const color = AppColors.live;
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 4),
       child: switch (status) {
-        PlaybackStatus.loading => SizedBox.square(
-            dimension: 20,
-            child: CircularProgressIndicator(strokeWidth: 2, color: color),
-          ),
-        PlaybackStatus.playing => Icon(Icons.graphic_eq, color: color),
-        PlaybackStatus.error => Icon(Icons.error_outline, color: color),
-        PlaybackStatus.paused || PlaybackStatus.idle =>
-          Icon(Icons.pause, color: color),
+        PlaybackStatus.loading => const SizedBox.square(
+          dimension: 20,
+          child: CircularProgressIndicator(strokeWidth: 2, color: color),
+        ),
+        PlaybackStatus.playing => const Icon(Icons.graphic_eq, color: color),
+        PlaybackStatus.error => const Icon(Icons.error_outline, color: color),
+        PlaybackStatus.paused ||
+        PlaybackStatus.idle => const Icon(Icons.pause, color: color),
       },
     );
   }

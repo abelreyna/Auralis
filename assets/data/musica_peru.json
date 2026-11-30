@@ -1,0 +1,219 @@
+[
+  {
+    "id": "mix_cumbia_peruana",
+    "titulo": "Cumbia peruana",
+    "descripcion": "Grupo 5, Corazón Serrano, Armonía 10, Agua Marina, Los Mirlos y más",
+    "traducciones": {
+      "en": {
+        "titulo": "Peruvian cumbia",
+        "descripcion": "Grupo 5, Corazón Serrano, Armonía 10, Agua Marina, Los Mirlos and more"
+      },
+      "pt": {
+        "titulo": "Cumbia peruana",
+        "descripcion": "Grupo 5, Corazón Serrano, Armonía 10, Agua Marina, Los Mirlos e mais"
+      }
+    },
+    "color": "#FF8A3D",
+    "fuentes": [
+      "PLqWp9sHp0Oxt8q9x4BHJNePpC9wZF2UR2",
+      "PLKhuMhsdxPma1aLCZ7iQN1v0NdMBwAaki",
+      "PLXgao6ZcGt9AwCVZIlvbQTwueXvp15z9T",
+      "PLZORC866W3Yt-EDnyNUVbIHV-n3Rh5OIr",
+      "PLqWp9sHp0Oxs7_flAs-v8BHplaoxbky8z",
+      "PLRyPzM1ff-uo",
+      "PLqWp9sHp0OxvAbFHhfMxQZbHx1qSmzPgF"
+    ],
+    "playlist_id": "",
+    "consulta": "cumbia peruana éxitos"
+  },
+  {
+    "id": "mix_salsa",
+    "titulo": "Salsa para bailar",
+    "descripcion": "Héctor Lavoe, Marc Anthony, Grupo Niche, salsa romántica y más",
+    "traducciones": {
+      "en": {
+        "titulo": "Salsa to dance to",
+        "descripcion": "Héctor Lavoe, Marc Anthony, Grupo Niche, romantic salsa and more"
+      },
+      "pt": {
+        "titulo": "Salsa para dançar",
+        "descripcion": "Héctor Lavoe, Marc Anthony, Grupo Niche, salsa romântica e mais"
+      }
+    },
+    "color": "#FF4D6D",
+    "fuentes": [
+      "PL0LeaI4W7Oc_t1R-EfBZfpfuU7BhTDe3Q",
+      "PLSYbV1H4VkCceQTTJgNa4PpcFmILv1_Ju",
+      "PLG2fXJPS_LcyBYV-7kp5vIrC3f-11NoLs"
+    ],
+    "playlist_id": "",
+    "consulta": "salsa clásica éxitos"
+  },
+  {
+    "id": "mix_huayno",
+    "titulo": "Huaynos",
+    "descripcion": "Amanda Portales, William Luna, Dina Páucar, Las Reynas del Sur y más",
+    "traducciones": {
+      "en": {
+        "titulo": "Huayno",
+        "descripcion": "Amanda Portales, William Luna, Dina Páucar, Las Reynas del Sur and more"
+      },
+      "pt": {
+        "titulo": "Huaynos",
+        "descripcion": "Amanda Portales, William Luna, Dina Páucar, Las Reynas del Sur e mais"
+      }
+    },
+    "color": "#B98CFF",
+    "fuentes": [
+      "PLwDvRd5-54GEnXL4tr9F5O7eOzsaQvjgP",
+      "PLSBGbb0oCxq6K_TlGe38jXyoEkl6r2Wxf",
+      "PLnpIi8NIgizPy0KcJhyY6beo136KaK5Iq",
+      "PLINxcTV7d4I8JmrbPjzR_vEbY8bnGrAs-",
+      "PLFLe5B2WfKe_w_GqGDZiHZfBTYlqzMqTz"
+    ],
+    "playlist_id": "",
+    "consulta": "huaynos peruanos éxitos"
+  },
+  {
+    "id": "mix_baladas",
+    "titulo": "Baladas",
+    "descripcion": "Baladas y boleros de siempre, latinas y peruanas",
+    "traducciones": {
+      "en": {
+        "titulo": "Ballads",
+        "descripcion": "Timeless ballads and boleros, Latin and Peruvian"
+      },
+      "pt": {
+        "titulo": "Baladas",
+        "descripcion": "Baladas e boleros de sempre, latinas e peruanas"
+      }
+    },
+    "color": "#FF7AC6",
+    "fuentes": [
+      "PLSYbV1H4VkCeZqcffqzJQBk94fEtKBmaw",
+      "PLhchSqQrmqZwfGyxFVEd-r9t2dOe-KLIX",
+      "PLqWp9sHp0OxsPCEoiXWg8ZPqjWsj8ctmZ",
+      "PLSYbV1H4VkCfkEbDfyuYdeWdNHgxVsgcB"
+    ],
+    "playlist_id": "",
+    "consulta": "baladas en español éxitos"
+  },
+  {
+    "id": "mix_bachata",
+    "titulo": "Bachata",
+    "descripcion": "Romeo Santos, Prince Royce, Aventura y la nueva bachata",
+    "traducciones": {
+      "en": {
+        "titulo": "Bachata",
+        "descripcion": "Romeo Santos, Prince Royce, Aventura and the new bachata"
+      },
+      "pt": {
+        "titulo": "Bachata",
+        "descripcion": "Romeo Santos, Prince Royce, Aventura e a nova bachata"
+      }
+    },
+    "color": "#34D399",
+    "fuentes": [
+      "PLSYbV1H4VkCcc8zhEFc0a3sEt4S00GP6A",
+      "PLSYbV1H4VkCezMiqjAbccJfKy1LPTh3Mf"
+    ],
+    "playlist_id": "",
+    "consulta": "bachata éxitos"
+  },
+  {
+    "id": "mix_rock_espanol",
+    "titulo": "Rock en español",
+    "descripcion": "Soda Stereo, Maná, Mar de Copas, Pedro Suárez-Vértiz y más",
+    "traducciones": {
+      "en": {
+        "titulo": "Rock in Spanish",
+        "descripcion": "Soda Stereo, Maná, Mar de Copas, Pedro Suárez-Vértiz and more"
+      },
+      "pt": {
+        "titulo": "Rock em espanhol",
+        "descripcion": "Soda Stereo, Maná, Mar de Copas, Pedro Suárez-Vértiz e mais"
+      }
+    },
+    "color": "#4EA8FF",
+    "fuentes": [
+      "PLyUrByHiYET80j2mPuZqU9jTe5UqX52T3",
+      "PLyUrByHiYET_1XYHBMjxeOfStATub6QBP",
+      "PLSYbV1H4VkCft2dKEjeRy0WK4BOX38Pmh",
+      "PLroNAM8Y6WAHNUzW1aPxtxOIr2vMsmKis",
+      "PLroNAM8Y6WAEX62cdQpHlM2xOUFouoUZc",
+      "PLjyFxsljkBB2xHV8rvyBgesG59LAJ19zF"
+    ],
+    "playlist_id": "",
+    "consulta": "rock en español clásicos"
+  },
+  {
+    "id": "mix_criollo",
+    "titulo": "Música criolla",
+    "descripcion": "Valses y festejos: Eva Ayllón, Zambo Cavero, Lucha Reyes y más",
+    "traducciones": {
+      "en": {
+        "titulo": "Peruvian criollo music",
+        "descripcion": "Waltzes and festejos: Eva Ayllón, Zambo Cavero, Lucha Reyes and more"
+      },
+      "pt": {
+        "titulo": "Música crioula peruana",
+        "descripcion": "Valsas e festejos: Eva Ayllón, Zambo Cavero, Lucha Reyes e mais"
+      }
+    },
+    "color": "#FFC93C",
+    "fuentes": [
+      "PLKnQay98oWAY",
+      "PLEp9LaVlSRXk",
+      "PLlx9rVmFe5E44L917mPwe1BJWVF52rUQ5",
+      "PLrgZ9JpI8SSAjynqzRdKyHFHhUgpXel2O"
+    ],
+    "playlist_id": "",
+    "consulta": "música criolla peruana valses"
+  },
+  {
+    "id": "mix_urbano",
+    "titulo": "Urbano",
+    "descripcion": "Bad Bunny, Karol G, Feid y lo más escuchado en Perú",
+    "traducciones": {
+      "en": {
+        "titulo": "Urban",
+        "descripcion": "Bad Bunny, Karol G, Feid and the most played in Peru"
+      },
+      "pt": {
+        "titulo": "Urbano",
+        "descripcion": "Bad Bunny, Karol G, Feid e o mais ouvido no Peru"
+      }
+    },
+    "color": "#22D3EE",
+    "fuentes": [
+      "PLSYbV1H4VkCdBOzEC-NzfZOFdGK_gTo-K",
+      "PLb92z3tLkcxwzAUJARNEDSzl0a1K7vLiw",
+      "PLPeLVaMxpAMA"
+    ],
+    "playlist_id": "",
+    "consulta": "reggaeton éxitos"
+  },
+  {
+    "id": "mix_pop_espanol",
+    "titulo": "Pop en español",
+    "descripcion": "Shakira, Luis Miguel, Alejandro Sanz, Juanes y más",
+    "traducciones": {
+      "en": {
+        "titulo": "Pop in Spanish",
+        "descripcion": "Shakira, Luis Miguel, Alejandro Sanz, Juanes and more"
+      },
+      "pt": {
+        "titulo": "Pop em espanhol",
+        "descripcion": "Shakira, Luis Miguel, Alejandro Sanz, Juanes e mais"
+      }
+    },
+    "color": "#A3E635",
+    "fuentes": [
+      "PLyUrByHiYET-CBEqaW546WAj-_2iR59ld",
+      "PLb92z3tLkcxzWg91qoX7Ok-putCdc2ugC",
+      "PLbruzslvLScnxFORltinO9uSR7quSzL5U"
+    ],
+    "playlist_id": "",
+    "consulta": "pop en español clásicos"
+  }
+]

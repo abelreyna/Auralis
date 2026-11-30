@@ -47,11 +47,16 @@ class Station {
     String read(String key) => (json[key] ?? '').toString().trim();
     final name = read('name');
     final resolved = read('url_resolved');
+    final country = read('countrycode').toUpperCase();
     return Station(
       id: 'rb_${read('stationuuid')}',
       nombre: name,
       frecuencia: extractFrequency(name),
-      region: inferRegion(read('state')),
+      // Las regiones del Perú se reconocen por departamento; las de otros
+      // países se muestran como vienen.
+      region: country.isEmpty || country == 'PE'
+          ? inferRegion(read('state'))
+          : cleanRegion(read('state')),
       genero: inferGenre(read('tags'), name),
       urlStream: resolved.isNotEmpty ? resolved : read('url'),
       urlLogo: read('favicon'),
@@ -70,8 +75,9 @@ class Station {
   final StationSource source;
 
   /// Texto normalizado sobre el que se aplica el buscador.
-  late final String searchKey =
-      normalizeText('$nombre $frecuencia $region $genero');
+  late final String searchKey = normalizeText(
+    '$nombre $frecuencia $region $genero',
+  );
 
   /// Línea secundaria que se muestra bajo el nombre ("89.7 FM · Lima").
   String get subtitle =>
@@ -84,15 +90,15 @@ class Station {
       (urlStream.startsWith('http://') || urlStream.startsWith('https://'));
 
   Map<String, dynamic> toJson() => {
-        'id': id,
-        'nombre': nombre,
-        'frecuencia': frecuencia,
-        'region': region,
-        'genero': genero,
-        'url_stream': urlStream,
-        'url_logo': urlLogo,
-        'es_destacada': esDestacada,
-      };
+    'id': id,
+    'nombre': nombre,
+    'frecuencia': frecuencia,
+    'region': region,
+    'genero': genero,
+    'url_stream': urlStream,
+    'url_logo': urlLogo,
+    'es_destacada': esDestacada,
+  };
 
   @override
   bool operator ==(Object other) => other is Station && other.id == id;

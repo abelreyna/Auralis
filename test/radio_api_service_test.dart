@@ -1,9 +1,9 @@
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:radios_peru_mix/core/constants.dart';
-import 'package:radios_peru_mix/models/station_model.dart';
-import 'package:radios_peru_mix/services/radio_api_service.dart';
-import 'package:radios_peru_mix/services/storage_service.dart';
+import 'package:auralis/core/constants.dart';
+import 'package:auralis/models/station_model.dart';
+import 'package:auralis/services/radio_api_service.dart';
+import 'package:auralis/services/storage_service.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'helpers/fakes.dart';
@@ -27,8 +27,11 @@ void main() {
       expect(stations.map((s) => s.id).toSet().length, stations.length);
       for (final station in stations) {
         expect(station.isValid, isTrue, reason: station.id);
-        expect(AppConstants.genreOrder, contains(station.genero),
-            reason: '${station.id}: género "${station.genero}"');
+        expect(
+          AppConstants.genreOrder,
+          contains(station.genero),
+          reason: '${station.id}: género "${station.genero}"',
+        );
       }
       expect(stations.where((s) => s.esDestacada), isNotEmpty);
     });
@@ -56,8 +59,10 @@ void main() {
     });
 
     test('guarda el JSON descargado y lo usa si GitHub no responde', () async {
-      await RadioApiService(storage: storage, client: fakeHttpClient())
-          .loadCatalog();
+      await RadioApiService(
+        storage: storage,
+        client: fakeHttpClient(),
+      ).loadCatalog();
 
       final offline = RadioApiService(
         storage: storage,
@@ -67,8 +72,11 @@ void main() {
 
       expect(catalog.curatedFromNetwork, isFalse);
       expect(catalog.radioBrowserAvailable, isFalse);
-      expect(catalog.stations.map((s) => s.id),
-          ['pe_rpp_lima', 'pe_moda_lima', 'pe_yaravi_arequipa']);
+      expect(catalog.stations.map((s) => s.id), [
+        'pe_rpp_lima',
+        'pe_moda_lima',
+        'pe_yaravi_arequipa',
+      ]);
     });
 
     test('sin red ni caché usa el JSON empaquetado', () async {
@@ -93,7 +101,10 @@ void main() {
 
   group('claves de duplicados', () {
     test('nameKey ignora palabras genéricas, números y tildes', () {
-      expect(RadioApiService.nameKey('Radio Corazón (94.3 FM Lima)'), 'corazon');
+      expect(
+        RadioApiService.nameKey('Radio Corazón (94.3 FM Lima)'),
+        'corazon',
+      );
       expect(RadioApiService.nameKey('Radio Exitosa 95.5 f.m'), 'exitosa');
       expect(RadioApiService.nameKey('La Karibeña'), 'karibena');
     });
@@ -107,11 +118,26 @@ void main() {
 
     test('mantiene emisoras homónimas de regiones distintas', () {
       final curated = [
-        Station(id: 'a', nombre: 'Radio Nova', region: 'Áncash', urlStream: 'https://a.pe/1'),
+        Station(
+          id: 'a',
+          nombre: 'Radio Nova',
+          region: 'Áncash',
+          urlStream: 'https://a.pe/1',
+        ),
       ];
       final automated = [
-        Station(id: 'b', nombre: 'Radio Nova', region: 'Lima', urlStream: 'https://b.pe/2'),
-        Station(id: 'c', nombre: 'Nova', region: 'Áncash', urlStream: 'https://c.pe/3'),
+        Station(
+          id: 'b',
+          nombre: 'Radio Nova',
+          region: 'Lima',
+          urlStream: 'https://b.pe/2',
+        ),
+        Station(
+          id: 'c',
+          nombre: 'Nova',
+          region: 'Áncash',
+          urlStream: 'https://c.pe/3',
+        ),
       ];
       final merged = RadioApiService.mergeStations(curated, automated);
       expect(merged.map((s) => s.id), ['a', 'b']);

@@ -1,4 +1,6 @@
-# Crea la clave de subida (upload key) para firmar Radios Peru Mix en Google Play
+# Crea la clave de subida (upload key) para firmar la app en Google Play.
+# Ya se creo cuando la app se llamaba Radios Peru Mix (hoy Auralis): no la
+# vuelvas a crear, Play solo acepta la clave registrada.
 # y guarda la contrasena en android\key.properties (archivo que NO se sube a GitHub).
 #
 # Uso: powershell -NoProfile -ExecutionPolicy Bypass -File tool\crear_clave_subida.ps1

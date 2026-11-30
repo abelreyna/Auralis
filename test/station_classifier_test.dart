@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:radios_peru_mix/core/station_classifier.dart';
-import 'package:radios_peru_mix/core/text_utils.dart';
+import 'package:auralis/core/station_classifier.dart';
+import 'package:auralis/core/text_utils.dart';
 
 void main() {
   group('normalizeText', () {

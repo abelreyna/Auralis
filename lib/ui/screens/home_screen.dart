@@ -1,429 +1,211 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
-import 'package:url_launcher/url_launcher.dart';
 
 import '../../core/constants.dart';
-import '../../models/station_model.dart';
+import '../../core/theme.dart';
+import '../../l10n/l10n.dart';
+import '../../providers/account_provider.dart';
+import '../../providers/music_provider.dart';
 import '../../providers/radio_provider.dart';
-import '../../services/share_service.dart';
-import '../widgets/ad_space.dart';
-import '../widgets/mini_player.dart';
-import '../widgets/share_origin.dart';
+import '../shell/app_tour.dart';
+import '../shell/shell_controller.dart';
+import '../widgets/account_widgets.dart';
+import '../widgets/add_to_playlist_sheet.dart';
+import '../widgets/country_picker.dart';
+import '../widgets/glass.dart';
+import '../widgets/live_station_tile.dart';
+import '../widgets/mix_card.dart';
+import '../widgets/segmented_pill.dart';
+import '../widgets/song_tile.dart';
 import '../widgets/station_card.dart';
-import '../widgets/station_logo.dart';
+import 'playlist_screen.dart';
 
-/// Pantalla principal con buscador, filtros por región y género, emisoras
-/// destacadas y pestaña de Favoritos.
+/// Inicio, para escuchar: «Radios en Vivo» y todas las emisoras del país, o
+/// los mixes, tus playlists y lo último que escuchaste, según el selector
+/// «Radios | Música». Buscar, filtrar y lo reciente están en Buscar.
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
-    return DefaultTabController(
-      length: 2,
-      child: Scaffold(
-        appBar: AppBar(
-          title: const Row(
-            children: [
-              Icon(Icons.radio_rounded),
-              SizedBox(width: 8),
-              Flexible(child: Text(AppConstants.appName)),
-            ],
-          ),
-          actions: const [_ThemeMenuButton(), _MoreMenuButton()],
-          bottom: const TabBar(
-            tabs: [
-              Tab(icon: Icon(Icons.cell_tower_rounded), text: 'Emisoras'),
-              Tab(icon: Icon(Icons.favorite_rounded), text: 'Favoritos'),
-            ],
-          ),
+    final mode = context.select<ShellController, ContentMode>((s) => s.mode);
+    return Column(
+      children: [
+        const _TopBar(),
+        Expanded(
+          child: switch (mode) {
+            ContentMode.radios => const _RadiosHome(),
+            ContentMode.music => const _MusicHome(),
+          },
         ),
-        body: const TabBarView(
-          children: [_StationsTab(), _FavoritesTab()],
+      ],
+    );
+  }
+}
+
+/// Logo, selector «Radios | Música» y la foto de la cuenta (o, si la app no
+/// tiene cuentas, el botón de tema, que también está en Ajustes). Para buscar
+/// está la pestaña Buscar de abajo.
+class _TopBar extends StatelessWidget {
+  const _TopBar();
+
+  @override
+  Widget build(BuildContext context) {
+    final shell = context.watch<ShellController>();
+    return SafeArea(
+      bottom: false,
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(8, 8, 8, 0),
+        child: Row(
+          children: [
+            const _Logo(),
+            Expanded(
+              child: Center(
+                child: SegmentedPill<ContentMode>(
+                  key: TourTargets.mode,
+                  options: {
+                    ContentMode.radios: context.l10n.modeRadios,
+                    ContentMode.music: context.l10n.modeMusic,
+                  },
+                  selected: shell.mode,
+                  onChanged: shell.setMode,
+                ),
+              ),
+            ),
+            if (context.select<AccountProvider, bool>((a) => a.isAvailable))
+              AccountButton(key: TourTargets.account)
+            else
+              const ThemeToggleButton(),
+          ],
         ),
-        bottomNavigationBar: const _BottomBar(),
+      ),
+    );
+  }
+}
+
+/// El logo de Auralis, del ancho de un botón para que el selector quede al
+/// centro.
+class _Logo extends StatelessWidget {
+  const _Logo();
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.all(6),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(10),
+        child: Image.asset(
+          AppConstants.logoAssetPath,
+          width: 36,
+          height: 36,
+          semanticLabel: AppConstants.appName,
+        ),
+      ),
+    );
+  }
+}
+
+/// Cambia entre Modo Claro y Modo Oscuro (en Ajustes también está «Según el
+/// sistema»).
+class ThemeToggleButton extends StatelessWidget {
+  const ThemeToggleButton({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final provider = context.read<RadioProvider>();
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    return IconButton(
+      tooltip: isDark ? context.l10n.lightMode : context.l10n.darkMode,
+      onPressed: () =>
+          provider.setThemeMode(isDark ? ThemeMode.light : ThemeMode.dark),
+      icon: Icon(
+        isDark ? Icons.light_mode_outlined : Icons.dark_mode_outlined,
+        color: context.glass.textPrimary,
+        size: 26,
       ),
     );
   }
 }
 
 // -----------------------------------------------------------------------------
-// Barra superior
+// Radios
 // -----------------------------------------------------------------------------
 
-class _ThemeMenuButton extends StatelessWidget {
-  const _ThemeMenuButton();
+class _RadiosHome extends StatelessWidget {
+  const _RadiosHome();
 
   @override
   Widget build(BuildContext context) {
     final provider = context.watch<RadioProvider>();
-    final icon = switch (provider.themeMode) {
-      ThemeMode.light => Icons.light_mode_outlined,
-      ThemeMode.dark => Icons.dark_mode_outlined,
-      ThemeMode.system => Icons.brightness_auto_outlined,
-    };
-    return PopupMenuButton<ThemeMode>(
-      tooltip: 'Tema',
-      icon: Icon(icon),
-      initialValue: provider.themeMode,
-      onSelected: provider.setThemeMode,
-      itemBuilder: (context) => const [
-        PopupMenuItem(
-          value: ThemeMode.system,
-          child: ListTile(
-            leading: Icon(Icons.brightness_auto_outlined),
-            title: Text('Según el sistema'),
-          ),
-        ),
-        PopupMenuItem(
-          value: ThemeMode.light,
-          child: ListTile(
-            leading: Icon(Icons.light_mode_outlined),
-            title: Text('Modo claro'),
-          ),
-        ),
-        PopupMenuItem(
-          value: ThemeMode.dark,
-          child: ListTile(
-            leading: Icon(Icons.dark_mode_outlined),
-            title: Text('Modo oscuro'),
-          ),
-        ),
-      ],
-    );
-  }
-}
-
-enum _MoreAction { share, privacy, about }
-
-/// Menú con compartir la app, la política de privacidad (Google Play exige
-/// enlazarla dentro de la app) y la información de la app con sus licencias.
-/// Van agrupadas para que el título no se corte en pantallas angostas o con
-/// letra grande.
-class _MoreMenuButton extends StatelessWidget {
-  const _MoreMenuButton();
-
-  @override
-  Widget build(BuildContext context) {
-    return PopupMenuButton<_MoreAction>(
-      tooltip: 'Más opciones',
-      onSelected: (action) {
-        switch (action) {
-          case _MoreAction.share:
-            context
-                .read<ShareService>()
-                .shareApp(origin: shareOriginOf(context));
-          case _MoreAction.privacy:
-            _openPrivacyPolicy(context);
-          case _MoreAction.about:
-            showAboutDialog(
-              context: context,
-              applicationName: AppConstants.appName,
-              applicationIcon: const Icon(Icons.radio_rounded, size: 40),
-              applicationLegalese:
-                  'Directorio independiente de radios del Perú. Los nombres, '
-                  'logos y transmisiones pertenecen a cada emisora.',
-            );
-        }
-      },
-      itemBuilder: (context) => const [
-        PopupMenuItem(
-          value: _MoreAction.share,
-          child: ListTile(
-            leading: Icon(Icons.share_outlined),
-            title: Text('Compartir la app'),
-          ),
-        ),
-        PopupMenuItem(
-          value: _MoreAction.privacy,
-          child: ListTile(
-            leading: Icon(Icons.privacy_tip_outlined),
-            title: Text('Política de privacidad'),
-          ),
-        ),
-        PopupMenuItem(
-          value: _MoreAction.about,
-          child: ListTile(
-            leading: Icon(Icons.info_outline),
-            title: Text('Acerca de'),
-          ),
-        ),
-      ],
-    );
-  }
-
-  Future<void> _openPrivacyPolicy(BuildContext context) async {
-    final messenger = ScaffoldMessenger.of(context);
-    final opened = await launchUrl(
-      Uri.parse(AppConstants.privacyPolicyUrl),
-      mode: LaunchMode.externalApplication,
-    );
-    if (!opened) {
-      messenger.showSnackBar(const SnackBar(
-        content: Text('No se pudo abrir ${AppConstants.privacyPolicyUrl}'),
-      ));
-    }
-  }
-}
-
-// -----------------------------------------------------------------------------
-// Pestaña "Emisoras"
-// -----------------------------------------------------------------------------
-
-class _StationsTab extends StatelessWidget {
-  const _StationsTab();
-
-  @override
-  Widget build(BuildContext context) {
-    final provider = context.watch<RadioProvider>();
+    final bottom = MediaQuery.paddingOf(context).bottom;
+    final l10n = context.l10n;
 
     if (!provider.hasStations) {
-      return provider.isLoading
-          ? const Center(child: CircularProgressIndicator())
-          : _MessageView(
-              icon: Icons.wifi_off_rounded,
-              title: 'No se pudieron cargar las emisoras',
-              message: 'Revisa tu conexión a internet e inténtalo de nuevo.',
-              actionLabel: 'Reintentar',
-              onAction: provider.loadStations,
-            );
+      return Column(
+        children: [
+          // El país se puede cambiar aunque sus radios no carguen.
+          Align(
+            alignment: Alignment.centerRight,
+            child: Padding(
+              padding: const EdgeInsets.only(top: 12),
+              child: const CountryButton(),
+            ),
+          ),
+          Expanded(
+            child: provider.isLoading
+                ? const Center(child: CircularProgressIndicator())
+                : MessageView(
+                    icon: Icons.wifi_off_rounded,
+                    title: l10n.stationsLoadError,
+                    message: l10n.checkConnection,
+                    actionLabel: l10n.retry,
+                    onAction: provider.loadStations,
+                  ),
+          ),
+        ],
+      );
     }
 
-    final results = provider.filteredStations;
-    final showFeatured =
-        !provider.hasActiveFilters && provider.featuredStations.isNotEmpty;
-
+    // Inicio muestra siempre todo el catálogo: los filtros de Buscar no lo
+    // cambian.
+    final stations = provider.stations;
     return RefreshIndicator(
       onRefresh: provider.loadStations,
       child: CustomScrollView(
-        keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
         slivers: [
-          const SliverToBoxAdapter(child: _SearchField()),
-          const SliverToBoxAdapter(child: _Filters()),
+          SliverToBoxAdapter(
+            child: SectionHeader(
+              l10n.liveRadios,
+              trailing: CountryButton(key: TourTargets.country),
+            ),
+          ),
+          SliverToBoxAdapter(
+            child: LiveStationsGrid(
+              key: TourTargets.liveRadios,
+              stations: provider.liveStations,
+            ),
+          ),
           if (!provider.radioBrowserAvailable)
             const SliverToBoxAdapter(child: _OfflineNotice()),
-          if (showFeatured) ...[
-            const SliverToBoxAdapter(child: _SectionTitle('Destacadas')),
-            SliverToBoxAdapter(
-              child: _FeaturedCarousel(stations: provider.featuredStations),
-            ),
-          ],
           SliverToBoxAdapter(
-            child: _SectionTitle(
-              provider.hasActiveFilters
-                  ? '${results.length} ${results.length == 1 ? 'emisora' : 'emisoras'}'
-                  : 'Todas las emisoras',
-            ),
-          ),
-          if (results.isEmpty)
-            SliverFillRemaining(
-              hasScrollBody: false,
-              child: _MessageView(
-                icon: Icons.search_off_rounded,
-                title: 'Sin resultados',
-                message: 'No hay emisoras que coincidan con tu búsqueda.',
-                actionLabel: 'Limpiar filtros',
-                onAction: provider.clearFilters,
-              ),
-            )
-          else
-            SliverList.builder(
-              itemCount: results.length,
-              itemBuilder: (context, index) =>
-                  StationCard(station: results[index]),
-            ),
-          const SliverPadding(padding: EdgeInsets.only(bottom: 16)),
-        ],
-      ),
-    );
-  }
-}
-
-class _SearchField extends StatefulWidget {
-  const _SearchField();
-
-  @override
-  State<_SearchField> createState() => _SearchFieldState();
-}
-
-class _SearchFieldState extends State<_SearchField> {
-  late final TextEditingController _controller;
-
-  @override
-  void initState() {
-    super.initState();
-    _controller = TextEditingController(text: context.read<RadioProvider>().query);
-  }
-
-  @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final provider = context.read<RadioProvider>();
-    // Si se limpian los filtros desde otro botón, se vacía también el campo
-    // (después del frame, para no modificar el campo durante el build).
-    final query = context.select<RadioProvider, String>((p) => p.query);
-    if (query.isEmpty && _controller.text.trim().isNotEmpty) {
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted && context.read<RadioProvider>().query.isEmpty) {
-          _controller.clear();
-        }
-      });
-    }
-
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
-      child: SearchBar(
-        controller: _controller,
-        hintText: 'Buscar por nombre o frecuencia',
-        leading: const Icon(Icons.search_rounded),
-        elevation: const WidgetStatePropertyAll(0),
-        padding: const WidgetStatePropertyAll(
-          EdgeInsets.symmetric(horizontal: 16),
-        ),
-        onChanged: provider.setQuery,
-        trailing: [
-          if (query.isNotEmpty)
-            IconButton(
-              tooltip: 'Borrar búsqueda',
-              icon: const Icon(Icons.close_rounded),
-              onPressed: () {
-                _controller.clear();
-                provider.setQuery('');
-              },
-            ),
-        ],
-      ),
-    );
-  }
-}
-
-class _Filters extends StatelessWidget {
-  const _Filters();
-
-  @override
-  Widget build(BuildContext context) {
-    final provider = context.watch<RadioProvider>();
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        _ChipRow(
-          icon: Icons.place_outlined,
-          options: provider.regions,
-          selected: provider.selectedRegion,
-          onSelected: provider.setRegion,
-          allLabel: 'Todo el Perú',
-        ),
-        _ChipRow(
-          icon: Icons.music_note_outlined,
-          options: provider.genres,
-          selected: provider.selectedGenre,
-          onSelected: provider.setGenre,
-          allLabel: 'Todos los géneros',
-        ),
-      ],
-    );
-  }
-}
-
-/// Fila desplazable de chips de un solo valor con opción "Todos".
-class _ChipRow extends StatelessWidget {
-  const _ChipRow({
-    required this.icon,
-    required this.options,
-    required this.selected,
-    required this.onSelected,
-    required this.allLabel,
-  });
-
-  final IconData icon;
-  final List<String> options;
-  final String? selected;
-  final ValueChanged<String?> onSelected;
-  final String allLabel;
-
-  @override
-  Widget build(BuildContext context) {
-    return SizedBox(
-      height: 48,
-      child: ListView(
-        scrollDirection: Axis.horizontal,
-        padding: const EdgeInsets.symmetric(horizontal: 12),
-        children: [
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 4),
-            child: Icon(icon, size: 20, color: Theme.of(context).colorScheme.onSurfaceVariant),
-          ),
-          _chip(allLabel, selected == null, () => onSelected(selected)),
-          for (final option in options)
-            _chip(option, option == selected, () => onSelected(option)),
-        ],
-      ),
-    );
-  }
-
-  Widget _chip(String label, bool isSelected, VoidCallback onTap) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 6),
-      child: ChoiceChip(
-        label: Text(label),
-        selected: isSelected,
-        showCheckmark: false,
-        onSelected: (_) => onTap(),
-      ),
-    );
-  }
-}
-
-class _FeaturedCarousel extends StatelessWidget {
-  const _FeaturedCarousel({required this.stations});
-
-  final List<Station> stations;
-
-  @override
-  Widget build(BuildContext context) {
-    final provider = context.read<RadioProvider>();
-    final theme = Theme.of(context);
-    return SizedBox(
-      height: 136,
-      child: ListView.separated(
-        scrollDirection: Axis.horizontal,
-        padding: const EdgeInsets.symmetric(horizontal: 16),
-        itemCount: stations.length,
-        separatorBuilder: (_, _) => const SizedBox(width: 12),
-        itemBuilder: (context, index) {
-          final station = stations[index];
-          return SizedBox(
-            width: 92,
-            child: InkWell(
-              borderRadius: BorderRadius.circular(16),
-              onTap: () => provider.play(station),
-              child: Column(
-                children: [
-                  StationLogo(station: station, size: 88, borderRadius: 20),
-                  const SizedBox(height: 6),
-                  Text(
-                    station.nombre,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    textAlign: TextAlign.center,
-                    style: theme.textTheme.labelLarge,
-                  ),
-                  Text(
-                    station.frecuencia,
-                    maxLines: 1,
-                    style: theme.textTheme.labelSmall
-                        ?.copyWith(color: theme.colorScheme.onSurfaceVariant),
-                  ),
-                ],
+            child: SectionHeader(
+              l10n.allStations,
+              trailing: Text(
+                l10n.stationCount(stations.length),
+                style: TextStyle(
+                  color: context.glass.textSecondary,
+                  fontSize: 13,
+                ),
               ),
             ),
-          );
-        },
+          ),
+          SliverList.builder(
+            itemCount: stations.length,
+            itemBuilder: (context, index) =>
+                StationCard(station: stations[index]),
+          ),
+          SliverPadding(padding: EdgeInsets.only(bottom: bottom + 16)),
+        ],
       ),
     );
   }
@@ -434,142 +216,172 @@ class _OfflineNotice extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
+    final glass = context.glass;
     return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
-      child: Material(
-        color: scheme.secondaryContainer,
-        borderRadius: BorderRadius.circular(12),
-        child: Padding(
-          padding: const EdgeInsets.all(12),
-          child: Row(
-            children: [
-              Icon(Icons.info_outline_rounded, color: scheme.onSecondaryContainer),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Text(
-                  'Mostrando solo el catálogo principal. Desliza hacia abajo '
-                  'para volver a cargar todas las emisoras.',
-                  style: TextStyle(color: scheme.onSecondaryContainer),
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-// -----------------------------------------------------------------------------
-// Pestaña "Favoritos"
-// -----------------------------------------------------------------------------
-
-class _FavoritesTab extends StatelessWidget {
-  const _FavoritesTab();
-
-  @override
-  Widget build(BuildContext context) {
-    final favorites = context.watch<RadioProvider>().favoriteStations;
-    if (favorites.isEmpty) {
-      return const _MessageView(
-        icon: Icons.favorite_border_rounded,
-        title: 'Aún no tienes favoritas',
-        message: 'Toca el corazón de una emisora para tenerla siempre a mano.',
-      );
-    }
-    return ListView.builder(
-      padding: const EdgeInsets.symmetric(vertical: 12),
-      itemCount: favorites.length,
-      itemBuilder: (context, index) => StationCard(station: favorites[index]),
-    );
-  }
-}
-
-// -----------------------------------------------------------------------------
-// Comunes
-// -----------------------------------------------------------------------------
-
-/// Mini reproductor y espacio publicitario anclados abajo.
-class _BottomBar extends StatelessWidget {
-  const _BottomBar();
-
-  @override
-  Widget build(BuildContext context) {
-    final hasStation =
-        context.select<RadioProvider, bool>((p) => p.currentStation != null);
-    if (!hasStation && !AppConstants.enableAds) return const SizedBox.shrink();
-    return Material(
-      color: Theme.of(context).colorScheme.surfaceContainerHigh,
-      child: const SafeArea(
-        top: false,
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [MiniPlayer(), AdSpace()],
-        ),
-      ),
-    );
-  }
-}
-
-class _SectionTitle extends StatelessWidget {
-  const _SectionTitle(this.text);
-
-  final String text;
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(20, 16, 20, 8),
-      child: Text(
-        text,
-        style: Theme.of(context)
-            .textTheme
-            .titleMedium
-            ?.copyWith(fontWeight: FontWeight.w700),
-      ),
-    );
-  }
-}
-
-class _MessageView extends StatelessWidget {
-  const _MessageView({
-    required this.icon,
-    required this.title,
-    required this.message,
-    this.actionLabel,
-    this.onAction,
-  });
-
-  final IconData icon;
-  final String title;
-  final String message;
-  final String? actionLabel;
-  final VoidCallback? onAction;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.all(32),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
+      padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+      child: GlassPanel(
+        padding: const EdgeInsets.all(12),
+        child: Row(
           children: [
-            Icon(icon, size: 56, color: theme.colorScheme.onSurfaceVariant),
-            const SizedBox(height: 16),
-            Text(title, style: theme.textTheme.titleMedium, textAlign: TextAlign.center),
-            const SizedBox(height: 8),
-            Text(
-              message,
-              textAlign: TextAlign.center,
-              style: theme.textTheme.bodyMedium
-                  ?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+            Icon(Icons.info_outline_rounded, color: glass.textSecondary),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Text(
+                context.l10n.offlineNotice,
+                style: TextStyle(color: glass.textPrimary),
+              ),
             ),
-            if (actionLabel != null && onAction != null) ...[
-              const SizedBox(height: 16),
-              FilledButton.tonal(onPressed: onAction, child: Text(actionLabel!)),
-            ],
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+// -----------------------------------------------------------------------------
+// Música
+// -----------------------------------------------------------------------------
+
+class _MusicHome extends StatelessWidget {
+  const _MusicHome();
+
+  @override
+  Widget build(BuildContext context) {
+    final music = context.watch<MusicProvider>();
+    final shell = context.read<ShellController>();
+    final glass = context.glass;
+    final bottom = MediaQuery.paddingOf(context).bottom;
+    final recent = music.recentSongs.take(8).toList();
+    final l10n = context.l10n;
+
+    return ListView(
+      padding: EdgeInsets.only(bottom: bottom + 16),
+      children: [
+        SectionHeader(l10n.recommended),
+        if (music.mixes.isEmpty && music.mixesLoading)
+          const Padding(
+            padding: EdgeInsets.all(32),
+            child: Center(child: CircularProgressIndicator()),
+          )
+        else
+          MixCarousel(mixes: music.mixes),
+        SectionHeader(
+          l10n.yourPlaylists,
+          onSeeAll: music.playlists.isEmpty
+              ? null
+              : () => shell.selectTab(ShellTab.library),
+        ),
+        if (music.playlists.isEmpty)
+          const _CreatePlaylistCard()
+        else
+          SizedBox(
+            height: 176,
+            child: ListView.separated(
+              scrollDirection: Axis.horizontal,
+              padding: const EdgeInsets.symmetric(horizontal: 20),
+              itemCount: music.playlists.length,
+              separatorBuilder: (_, _) => const SizedBox(width: 14),
+              itemBuilder: (context, index) {
+                final playlist = music.playlists[index];
+                return SizedBox(
+                  width: 128,
+                  child: InkWell(
+                    borderRadius: BorderRadius.circular(12),
+                    onTap: () =>
+                        shell.push(PlaylistScreen(playlistId: playlist.id)),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        PlaylistCover(playlist: playlist, size: 128),
+                        const SizedBox(height: 6),
+                        Text(
+                          playlist.name,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            color: glass.textPrimary,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                        Text(
+                          l10n.songCount(playlist.songs.length),
+                          style: TextStyle(
+                            color: glass.textSecondary,
+                            fontSize: 12,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                );
+              },
+            ),
+          ),
+        if (recent.isNotEmpty) ...[
+          SectionHeader(l10n.recentlyPlayed),
+          for (var i = 0; i < recent.length; i++)
+            SongTile(
+              song: recent[i],
+              onTap: () =>
+                  music.playSongs(recent, start: i, title: l10n.recentlyPlayed),
+            ),
+        ],
+      ],
+    );
+  }
+}
+
+class _CreatePlaylistCard extends StatelessWidget {
+  const _CreatePlaylistCard();
+
+  @override
+  Widget build(BuildContext context) {
+    final glass = context.glass;
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 20),
+      child: GlassPanel(
+        glow: AppColors.playlistGradient.first,
+        glowStrength: 0.4,
+        padding: const EdgeInsets.all(16),
+        onTap: () async {
+          final music = context.read<MusicProvider>();
+          final name = await showPlaylistNameDialog(context);
+          if (name != null) await music.createPlaylist(name);
+        },
+        child: Row(
+          children: [
+            const DecoratedBox(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(colors: AppColors.playlistGradient),
+                shape: BoxShape.circle,
+              ),
+              child: Padding(
+                padding: EdgeInsets.all(10),
+                child: Icon(Icons.add_rounded, color: Colors.white),
+              ),
+            ),
+            const SizedBox(width: 14),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    context.l10n.createFirstPlaylist,
+                    style: TextStyle(
+                      color: glass.textPrimary,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                  Text(
+                    context.l10n.createFirstPlaylistHint,
+                    style: TextStyle(
+                      color: glass.textSecondary,
+                      fontSize: 12.5,
+                    ),
+                  ),
+                ],
+              ),
+            ),
           ],
         ),
       ),

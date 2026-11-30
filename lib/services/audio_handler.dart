@@ -2,9 +2,11 @@ import 'dart:async';
 
 import 'package:audio_service/audio_service.dart';
 import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
 import 'package:just_audio/just_audio.dart';
 
 import '../core/constants.dart';
+import '../l10n/l10n.dart';
 import '../models/station_model.dart';
 
 /// Estado simplificado del reproductor que consume la interfaz.
@@ -28,7 +30,9 @@ abstract interface class RadioPlayer {
   Future<void> playStation(Station station);
   Future<void> pause();
   Future<void> resume();
-  Future<void> stop();
+
+  /// Detiene la radio sin cerrar la app (botón Detener de la app).
+  Future<void> stopPlayback();
   void setSleepTimer(Duration duration);
   void cancelSleepTimer();
 }
@@ -37,7 +41,7 @@ abstract interface class RadioPlayer {
 ///
 /// `audio_service` mantiene la reproducción activa con la pantalla apagada y
 /// publica la notificación nativa (Android) y los controles de la pantalla de
-/// bloqueo (iOS) con Play/Pausa/Detener.
+/// bloqueo (iOS) con Play/Pausa y Cerrar.
 class RadioAudioHandler extends BaseAudioHandler implements RadioPlayer {
   RadioAudioHandler({AudioPlayer? player}) : _player = player ?? AudioPlayer() {
     _player.playbackEventStream.listen(
@@ -53,11 +57,11 @@ class RadioAudioHandler extends BaseAudioHandler implements RadioPlayer {
   static Future<RadioAudioHandler> init() {
     return AudioService.init(
       builder: RadioAudioHandler.new,
-      config: const AudioServiceConfig(
+      config: AudioServiceConfig(
         androidNotificationChannelId: 'com.radiosperumix.app.audio',
-        androidNotificationChannelName: 'Reproducción de radio',
+        androidNotificationChannelName: appStrings.notificationChannelName,
         androidNotificationChannelDescription:
-            'Controles de la emisora que se está escuchando',
+            appStrings.notificationChannelDescription,
         // Se usan los valores por defecto de androidStopForegroundOnPause (true)
         // y androidNotificationOngoing (false): al pausar o detener, el servicio
         // sale de primer plano y la notificación se puede descartar deslizándola.
@@ -65,6 +69,21 @@ class RadioAudioHandler extends BaseAudioHandler implements RadioPlayer {
       ),
     );
   }
+
+  /// Canal de `MainActivity.kt` que saca la app de la pantalla de Recientes.
+  static const MethodChannel _appChannel = MethodChannel(
+    AppConstants.appChannelName,
+  );
+
+  /// Ocupa el lugar de Detener en la notificación. Con la app en segundo
+  /// plano, detener y cerrar son casi lo mismo, y así el botón se ve en todos
+  /// los Android: audio_service solo muestra botones personalizados desde
+  /// Android 13.
+  static MediaControl get _closeControl => MediaControl(
+    androidIcon: 'drawable/ic_notification_close',
+    label: appStrings.close,
+    action: MediaAction.stop,
+  );
 
   final AudioPlayer _player;
   final StreamController<String> _errors = StreamController.broadcast();
@@ -101,7 +120,9 @@ class RadioAudioHandler extends BaseAudioHandler implements RadioPlayer {
     final item = MediaItem(
       id: station.id,
       title: station.nombre,
-      artist: station.subtitle.isEmpty ? AppConstants.appName : station.subtitle,
+      artist: station.subtitle.isEmpty
+          ? AppConstants.appName
+          : station.subtitle,
       album: AppConstants.appName,
       genre: station.genero,
       artUri: station.urlLogo.isEmpty ? null : Uri.tryParse(station.urlLogo),
@@ -129,7 +150,8 @@ class RadioAudioHandler extends BaseAudioHandler implements RadioPlayer {
     final station = _station;
     if (station == null) return;
     final pausedAt = _pausedAt;
-    final needsResync = _player.processingState == ProcessingState.idle ||
+    final needsResync =
+        _player.processingState == ProcessingState.idle ||
         (pausedAt != null &&
             DateTime.now().difference(pausedAt) >
                 AppConstants.liveResyncAfterPause);
@@ -151,21 +173,41 @@ class RadioAudioHandler extends BaseAudioHandler implements RadioPlayer {
   }
 
   @override
-  Future<void> stop() async {
+  Future<void> stopPlayback() async {
     cancelSleepTimer();
     _pausedAt = null;
     await _player.stop();
     _nowPlaying.add(null);
     // Con el estado en "idle" el sistema retira la notificación.
-    playbackState.add(playbackState.value.copyWith(
-      processingState: AudioProcessingState.idle,
-      playing: false,
-    ));
+    playbackState.add(
+      playbackState.value.copyWith(
+        processingState: AudioProcessingState.idle,
+        playing: false,
+      ),
+    );
+  }
+
+  /// Botón Cerrar de la notificación y de la pantalla de bloqueo (también llega
+  /// con la tecla Detener de auriculares o Bluetooth): detiene la radio y
+  /// cierra la app.
+  @override
+  Future<void> stop() async {
+    await stopPlayback();
+    try {
+      await _appChannel.invokeMethod<void>('close');
+    } on MissingPluginException {
+      // iOS no permite que una app se cierre sola: solo se detiene la radio.
+    }
   }
 
   /// El usuario cerró la app desde recientes (Android): se detiene el audio.
   @override
-  Future<void> onTaskRemoved() => stop();
+  Future<void> onTaskRemoved() => stopPlayback();
+
+  /// Al descartar la notificación con la radio en pausa solo se detiene el
+  /// audio; la app sigue en Recientes.
+  @override
+  Future<void> onNotificationDeleted() => stopPlayback();
 
   // ---------------------------------------------------------------------------
   // Temporizador de apagado
@@ -179,7 +221,7 @@ class RadioAudioHandler extends BaseAudioHandler implements RadioPlayer {
     _sleepTicker = Timer.periodic(const Duration(seconds: 1), (_) {
       final left = endsAt.difference(DateTime.now());
       if (left <= Duration.zero) {
-        stop();
+        stopPlayback();
       } else {
         _sleepRemaining.value = left;
       }
@@ -213,40 +255,47 @@ class RadioAudioHandler extends BaseAudioHandler implements RadioPlayer {
   /// Publica el estado para la notificación y la pantalla de bloqueo.
   void _broadcastState() {
     final playing = _player.playing;
-    playbackState.add(playbackState.value.copyWith(
-      controls: [
-        if (playing) MediaControl.pause else MediaControl.play,
-        MediaControl.stop,
-      ],
-      systemActions: const {
-        MediaAction.play,
-        MediaAction.pause,
-        MediaAction.playPause,
-        MediaAction.stop,
-      },
-      androidCompactActionIndices: const [0, 1],
-      processingState: switch (_player.processingState) {
-        ProcessingState.idle => AudioProcessingState.idle,
-        ProcessingState.loading => AudioProcessingState.loading,
-        ProcessingState.buffering => AudioProcessingState.buffering,
-        ProcessingState.ready => AudioProcessingState.ready,
-        ProcessingState.completed => AudioProcessingState.completed,
-      },
-      playing: playing,
-      updatePosition: _player.position,
-      bufferedPosition: _player.bufferedPosition,
-      speed: _player.speed,
-    ));
+    playbackState.add(
+      playbackState.value.copyWith(
+        controls: [
+          if (playing)
+            MediaControl.pause.copyWith(label: appStrings.pause)
+          else
+            MediaControl.play.copyWith(label: appStrings.play),
+          _closeControl,
+        ],
+        systemActions: const {
+          MediaAction.play,
+          MediaAction.pause,
+          MediaAction.playPause,
+          MediaAction.stop,
+        },
+        androidCompactActionIndices: const [0, 1],
+        processingState: switch (_player.processingState) {
+          ProcessingState.idle => AudioProcessingState.idle,
+          ProcessingState.loading => AudioProcessingState.loading,
+          ProcessingState.buffering => AudioProcessingState.buffering,
+          ProcessingState.ready => AudioProcessingState.ready,
+          ProcessingState.completed => AudioProcessingState.completed,
+        },
+        playing: playing,
+        updatePosition: _player.position,
+        bufferedPosition: _player.bufferedPosition,
+        speed: _player.speed,
+      ),
+    );
   }
 
   void _onPlaybackError(Object error, [StackTrace? stackTrace]) {
-    final name = _station?.nombre ?? 'la emisora';
-    _errors.add('No se pudo conectar con $name. '
-        'Revisa tu conexión o intenta con otra emisora.');
-    playbackState.add(playbackState.value.copyWith(
-      processingState: AudioProcessingState.error,
-      playing: false,
-    ));
+    _errors.add(
+      appStrings.stationConnectError(_station?.nombre ?? appStrings.theStation),
+    );
+    playbackState.add(
+      playbackState.value.copyWith(
+        processingState: AudioProcessingState.error,
+        playing: false,
+      ),
+    );
   }
 
   void _onIcyMetadata(IcyMetadata? metadata) {
@@ -255,9 +304,11 @@ class RadioAudioHandler extends BaseAudioHandler implements RadioPlayer {
     final current = mediaItem.value;
     if (current != null) {
       // Muestra la canción en la notificación en lugar de la frecuencia.
-      mediaItem.add(current.copyWith(
-        artist: title ?? _station?.subtitle ?? AppConstants.appName,
-      ));
+      mediaItem.add(
+        current.copyWith(
+          artist: title ?? _station?.subtitle ?? AppConstants.appName,
+        ),
+      );
     }
   }
 
