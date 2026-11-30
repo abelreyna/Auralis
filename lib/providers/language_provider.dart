@@ -12,10 +12,10 @@ class LanguageProvider extends ChangeNotifier with WidgetsBindingObserver {
   LanguageProvider({
     required StorageService storage,
     List<Locale> Function()? systemLocales,
-  })  : _storage = storage,
-        _systemLocales =
-            systemLocales ?? (() => PlatformDispatcher.instance.locales),
-        _choice = _supportedOrNull(storage.getLanguage()) {
+  }) : _storage = storage,
+       _systemLocales =
+           systemLocales ?? (() => PlatformDispatcher.instance.locales),
+       _choice = _supportedOrNull(storage.getLanguage()) {
     _apply();
     WidgetsBinding.instance.addObserver(this);
   }

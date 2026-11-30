@@ -12,15 +12,15 @@ import 'music_video_controller.dart';
 /// paquete de Android, lo que evita el error 153.
 class YoutubeVideoController implements MusicVideoController {
   YoutubeVideoController()
-      : _controller = YoutubePlayerController(
-          params: const YoutubePlayerParams(
-            interfaceLanguage: 'es',
-            captionLanguage: 'es',
-            enableCaption: false,
-            // Al terminar, sugiere videos del mismo canal.
-            strictRelatedVideos: true,
-          ),
-        ) {
+    : _controller = YoutubePlayerController(
+        params: const YoutubePlayerParams(
+          interfaceLanguage: 'es',
+          captionLanguage: 'es',
+          enableCaption: false,
+          // Al terminar, sugiere videos del mismo canal.
+          strictRelatedVideos: true,
+        ),
+      ) {
     _subscription = _controller.stream.listen(_onValue);
   }
 
@@ -54,7 +54,11 @@ class YoutubeVideoController implements MusicVideoController {
   VideoInfo? get currentVideo {
     final meta = _controller.metadata;
     if (meta.videoId.isEmpty) return null;
-    return VideoInfo(videoId: meta.videoId, title: meta.title, author: meta.author);
+    return VideoInfo(
+      videoId: meta.videoId,
+      title: meta.title,
+      author: meta.author,
+    );
   }
 
   void _onValue(YoutubePlayerValue value) {
@@ -89,8 +93,7 @@ class YoutubeVideoController implements MusicVideoController {
     _errorReported = true;
     _states.add(switch (error) {
       YoutubeError.videoNotFound ||
-      YoutubeError.notEmbeddable =>
-        VideoState.unavailable,
+      YoutubeError.notEmbeddable => VideoState.unavailable,
       _ => VideoState.error,
     });
   }
@@ -203,10 +206,10 @@ class YoutubeVideoController implements MusicVideoController {
   /// mínimo de 200 × 200 aun en la ventana flotante.
   @override
   Widget buildView() => YoutubePlayer(
-        controller: _controller,
-        aspectRatio: 1,
-        autoPlayWhenVisible: false,
-      );
+    controller: _controller,
+    aspectRatio: 1,
+    autoPlayWhenVisible: false,
+  );
 
   @override
   void dispose() {

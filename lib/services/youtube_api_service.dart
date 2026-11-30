@@ -19,11 +19,11 @@ class YoutubeException implements Exception {
   final YoutubeErrorKind kind;
 
   String get message => switch (kind) {
-        YoutubeErrorKind.notConfigured => appStrings.youtubeNotConfigured,
-        YoutubeErrorKind.quotaExceeded => appStrings.youtubeQuotaExceeded,
-        YoutubeErrorKind.keyRejected => appStrings.youtubeKeyRejected,
-        YoutubeErrorKind.network => appStrings.youtubeNetwork,
-      };
+    YoutubeErrorKind.notConfigured => appStrings.youtubeNotConfigured,
+    YoutubeErrorKind.quotaExceeded => appStrings.youtubeQuotaExceeded,
+    YoutubeErrorKind.keyRejected => appStrings.youtubeKeyRejected,
+    YoutubeErrorKind.network => appStrings.youtubeNetwork,
+  };
 
   @override
   String toString() => 'YoutubeException($kind)';
@@ -51,11 +51,11 @@ class YoutubeApiService {
     DateTime Function()? clock,
     String Function()? region,
     String Function()? language,
-  })  : _client = client ?? http.Client(),
-        _identityHeaders = identityHeaders ?? appIdentityHeaders,
-        _clock = clock ?? DateTime.now,
-        _region = region ?? (() => AppConstants.defaultCountryCode),
-        _language = language ?? (() => 'es');
+  }) : _client = client ?? http.Client(),
+       _identityHeaders = identityHeaders ?? appIdentityHeaders,
+       _clock = clock ?? DateTime.now,
+       _region = region ?? (() => AppConstants.defaultCountryCode),
+       _language = language ?? (() => 'es');
 
   final StorageService _storage;
   final http.Client _client;
@@ -145,7 +145,8 @@ class YoutubeApiService {
       final status = item['status'];
       if (status is Map && status['embeddable'] == false) continue;
       final details = item['contentDetails'];
-      if (details is Map && !_availableIn(details['regionRestriction'], region)) {
+      if (details is Map &&
+          !_availableIn(details['regionRestriction'], region)) {
         continue;
       }
       byId[id] = Song(
@@ -178,17 +179,21 @@ class YoutubeApiService {
     if (!isConfigured) {
       throw const YoutubeException(YoutubeErrorKind.notConfigured);
     }
-    final uri = Uri.https(
-      AppConstants.youtubeApiHost,
-      '/youtube/v3/$path',
-      {...params, 'key': _apiKey},
-    );
+    final uri = Uri.https(AppConstants.youtubeApiHost, '/youtube/v3/$path', {
+      ...params,
+      'key': _apiKey,
+    });
     final http.Response response;
     try {
-      response = await _client.get(uri, headers: {
-        'Accept': 'application/json',
-        ...await _identityHeaders(),
-      }).timeout(AppConstants.networkTimeout);
+      response = await _client
+          .get(
+            uri,
+            headers: {
+              'Accept': 'application/json',
+              ...await _identityHeaders(),
+            },
+          )
+          .timeout(AppConstants.networkTimeout);
     } catch (_) {
       throw const YoutubeException(YoutubeErrorKind.network);
     }
@@ -265,7 +270,9 @@ class YoutubeApiService {
     final savedAt = entry['t'];
     final songs = entry['canciones'];
     if (savedAt is! int || songs is! List) return null;
-    final age = _clock().difference(DateTime.fromMillisecondsSinceEpoch(savedAt));
+    final age = _clock().difference(
+      DateTime.fromMillisecondsSinceEpoch(savedAt),
+    );
     if (age > ttl) return null;
     return songs
         .whereType<Map<String, dynamic>>()

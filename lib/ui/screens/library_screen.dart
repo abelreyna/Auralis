@@ -90,7 +90,9 @@ class FavoritesView extends StatelessWidget {
     final favorites = context.watch<RadioProvider>().favoriteStations;
     final l10n = context.l10n;
     return ListView(
-      padding: EdgeInsets.only(bottom: MediaQuery.paddingOf(context).bottom + 16),
+      padding: EdgeInsets.only(
+        bottom: MediaQuery.paddingOf(context).bottom + 16,
+      ),
       children: [
         _PageTitle(l10n.myFavorites),
         if (favorites.isEmpty)
@@ -99,7 +101,8 @@ class FavoritesView extends StatelessWidget {
             title: l10n.noFavoritesTitle,
             message: l10n.noFavoritesYet,
             actionLabel: l10n.exploreRadios,
-            onAction: () => context.read<ShellController>().selectTab(ShellTab.home),
+            onAction: () =>
+                context.read<ShellController>().selectTab(ShellTab.home),
           )
         else ...[
           Padding(
@@ -128,7 +131,9 @@ class _MiMixView extends StatelessWidget {
     final recent = music.recentSongs.take(10).toList();
 
     return ListView(
-      padding: EdgeInsets.only(bottom: MediaQuery.paddingOf(context).bottom + 16),
+      padding: EdgeInsets.only(
+        bottom: MediaQuery.paddingOf(context).bottom + 16,
+      ),
       children: [
         _PageTitle(
           context.l10n.tabLibrary,
@@ -150,7 +155,10 @@ class _MiMixView extends StatelessWidget {
         else
           for (final playlist in music.playlists)
             ListTile(
-              contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 4),
+              contentPadding: const EdgeInsets.symmetric(
+                horizontal: 20,
+                vertical: 4,
+              ),
               leading: PlaylistCover(playlist: playlist, size: 56),
               title: Text(
                 playlist.name,
@@ -163,7 +171,10 @@ class _MiMixView extends StatelessWidget {
                 context.l10n.songCount(playlist.songs.length),
                 style: TextStyle(color: glass.textSecondary),
               ),
-              trailing: Icon(Icons.chevron_right_rounded, color: glass.textSecondary),
+              trailing: Icon(
+                Icons.chevron_right_rounded,
+                color: glass.textSecondary,
+              ),
               onTap: () => shell.push(PlaylistScreen(playlistId: playlist.id)),
             ),
         if (recent.isNotEmpty) ...[

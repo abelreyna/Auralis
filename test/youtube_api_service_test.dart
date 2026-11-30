@@ -17,19 +17,27 @@ void main() {
   });
 
   group('search', () {
-    test('lee las canciones en orden y descarta las que no se insertan',
-        () async {
-      final songs = await fakeYoutubeService(storage, youtube).search('grupo 5');
+    test(
+      'lee las canciones en orden y descarta las que no se insertan',
+      () async {
+        final songs = await fakeYoutubeService(
+          storage,
+          youtube,
+        ).search('grupo 5');
 
-      expect(songs.map((s) => s.videoId), ['vid_motor', 'vid_paloma']);
-      final motor = songs.first;
-      expect(motor.displayTitle, 'Grupo 5 - Motor y Motivo');
-      expect(motor.artist, 'Grupo 5');
-      expect(motor.durationLabel, '4:05');
-      expect(motor.thumbnail, 'https://i.ytimg.com/vi/vid_motor/hqdefault.jpg');
-      // « - Topic» no es parte del nombre del artista.
-      expect(songs.last.artist, 'Agua Marina');
-    });
+        expect(songs.map((s) => s.videoId), ['vid_motor', 'vid_paloma']);
+        final motor = songs.first;
+        expect(motor.displayTitle, 'Grupo 5 - Motor y Motivo');
+        expect(motor.artist, 'Grupo 5');
+        expect(motor.durationLabel, '4:05');
+        expect(
+          motor.thumbnail,
+          'https://i.ytimg.com/vi/vid_motor/hqdefault.jpg',
+        );
+        // « - Topic» no es parte del nombre del artista.
+        expect(songs.last.artist, 'Agua Marina');
+      },
+    );
 
     test('pide solo música insertable de Perú y se identifica', () async {
       await fakeYoutubeService(storage, youtube).search('motor y motivo');
@@ -38,9 +46,15 @@ void main() {
       expect(search.url.host, 'www.googleapis.com');
       expect(search.url.queryParameters, containsPair('q', 'motor y motivo'));
       expect(search.url.queryParameters, containsPair('videoCategoryId', '10'));
-      expect(search.url.queryParameters, containsPair('videoEmbeddable', 'true'));
+      expect(
+        search.url.queryParameters,
+        containsPair('videoEmbeddable', 'true'),
+      );
       expect(search.url.queryParameters, containsPair('regionCode', 'PE'));
-      expect(search.url.queryParameters, containsPair('key', 'clave-de-prueba'));
+      expect(
+        search.url.queryParameters,
+        containsPair('key', 'clave-de-prueba'),
+      );
       expect(search.headers, containsPair('X-Android-Package', 'com.prueba'));
       // Una búsqueda (100 unidades) y los datos de los videos (1 unidad).
       expect(youtube.count('search'), 1);
@@ -65,20 +79,35 @@ void main() {
     });
 
     test('descarta los videos que no se pueden ver en Perú', () async {
-      youtube = FakeYoutube(videos: [
-        ...sampleVideos,
-        youtubeVideo('vid_fuera', 'Solo en otros países', 'Canal',
-            allowedIn: ['US', 'MX']),
-        youtubeVideo('vid_sin_pe', 'Bloqueado en Perú', 'Canal',
-            blockedIn: ['PE']),
-        youtubeVideo('vid_con_pe', 'Permitido en Perú', 'Canal',
-            allowedIn: ['CL', 'PE']),
-      ]);
-      final songs = await fakeYoutubeService(storage, youtube).search('cumbia');
-      expect(
-        songs.map((s) => s.videoId),
-        ['vid_motor', 'vid_paloma', 'vid_con_pe'],
+      youtube = FakeYoutube(
+        videos: [
+          ...sampleVideos,
+          youtubeVideo(
+            'vid_fuera',
+            'Solo en otros países',
+            'Canal',
+            allowedIn: ['US', 'MX'],
+          ),
+          youtubeVideo(
+            'vid_sin_pe',
+            'Bloqueado en Perú',
+            'Canal',
+            blockedIn: ['PE'],
+          ),
+          youtubeVideo(
+            'vid_con_pe',
+            'Permitido en Perú',
+            'Canal',
+            allowedIn: ['CL', 'PE'],
+          ),
+        ],
       );
+      final songs = await fakeYoutubeService(storage, youtube).search('cumbia');
+      expect(songs.map((s) => s.videoId), [
+        'vid_motor',
+        'vid_paloma',
+        'vid_con_pe',
+      ]);
     });
 
     test('sin resultados no pide los datos de los videos', () async {
@@ -103,26 +132,37 @@ void main() {
     test('sin clave no hace peticiones', () async {
       final service = fakeYoutubeService(storage, youtube, apiKey: '');
       expect(service.isConfigured, isFalse);
-      expect(await kindOf(() => service.search('cumbia')),
-          YoutubeErrorKind.notConfigured);
+      expect(
+        await kindOf(() => service.search('cumbia')),
+        YoutubeErrorKind.notConfigured,
+      );
       expect(youtube.requests, isEmpty);
     });
 
-    test('distingue cupo agotado, clave rechazada y falta de conexión',
-        () async {
-      final service = fakeYoutubeService(storage, youtube);
+    test(
+      'distingue cupo agotado, clave rechazada y falta de conexión',
+      () async {
+        final service = fakeYoutubeService(storage, youtube);
 
-      youtube.failure = FakeYoutube.quotaExceeded();
-      expect(await kindOf(() => service.search('a')),
-          YoutubeErrorKind.quotaExceeded);
+        youtube.failure = FakeYoutube.quotaExceeded();
+        expect(
+          await kindOf(() => service.search('a')),
+          YoutubeErrorKind.quotaExceeded,
+        );
 
-      youtube.failure = http.Response('{"error":{"code":403}}', 403);
-      expect(await kindOf(() => service.search('b')),
-          YoutubeErrorKind.keyRejected);
+        youtube.failure = http.Response('{"error":{"code":403}}', 403);
+        expect(
+          await kindOf(() => service.search('b')),
+          YoutubeErrorKind.keyRejected,
+        );
 
-      youtube.failure = http.Response('', 500);
-      expect(await kindOf(() => service.search('c')), YoutubeErrorKind.network);
-    });
+        youtube.failure = http.Response('', 500);
+        expect(
+          await kindOf(() => service.search('c')),
+          YoutubeErrorKind.network,
+        );
+      },
+    );
   });
 
   test('playlistSongs lee la playlist con 2 unidades y la guarda', () async {
@@ -138,9 +178,14 @@ void main() {
   });
 
   test('parseIsoDuration', () {
-    expect(parseIsoDuration('PT3M16S'), const Duration(minutes: 3, seconds: 16));
-    expect(parseIsoDuration('PT1H2M5S'),
-        const Duration(hours: 1, minutes: 2, seconds: 5));
+    expect(
+      parseIsoDuration('PT3M16S'),
+      const Duration(minutes: 3, seconds: 16),
+    );
+    expect(
+      parseIsoDuration('PT1H2M5S'),
+      const Duration(hours: 1, minutes: 2, seconds: 5),
+    );
     expect(parseIsoDuration('PT45S'), const Duration(seconds: 45));
     expect(parseIsoDuration('P1DT2H'), const Duration(days: 1, hours: 2));
     expect(parseIsoDuration('P0D'), Duration.zero);

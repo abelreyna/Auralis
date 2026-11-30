@@ -6,12 +6,15 @@ import 'package:provider/provider.dart';
 import 'core/constants.dart';
 import 'core/theme.dart';
 import 'l10n/l10n.dart';
+import 'providers/account_provider.dart';
 import 'providers/language_provider.dart';
 import 'providers/music_provider.dart';
+import 'providers/onboarding_provider.dart';
 import 'providers/radio_provider.dart';
 import 'services/audio_handler.dart';
 import 'services/deep_link_service.dart';
 import 'services/device_service.dart';
+import 'services/firebase_account_service.dart';
 import 'services/music_catalog_service.dart';
 import 'services/radio_api_service.dart';
 import 'services/share_service.dart';
@@ -49,6 +52,14 @@ Future<void> main() async {
   );
   linkPlayers(radio: radio, music: music);
 
+  // Cuenta de Google (opcional): guarda las playlists y favoritas en la nube.
+  // Sin la configuración de Firebase la app funciona igual, sin cuenta.
+  final account = AccountProvider(
+    service: await FirebaseAccountService.create(),
+    radio: radio,
+    music: music,
+  )..start();
+
   // Se escucha desde el arranque para no perder el enlace con el que se abrió
   // la app (por ejemplo, una emisora compartida por WhatsApp).
   DeepLinkService().listen(radio.handleDeepLink);
@@ -60,13 +71,17 @@ Future<void> main() async {
     () => unawaited(radio.loadCountryNames(language.languageCode)),
   );
 
-  runApp(AuralisApp(
-    provider: radio,
-    music: music,
-    language: language,
-    shareService: ShareService(),
-    device: device,
-  ));
+  runApp(
+    AuralisApp(
+      provider: radio,
+      music: music,
+      language: language,
+      account: account,
+      onboarding: OnboardingProvider(storage: storage),
+      shareService: ShareService(),
+      device: device,
+    ),
+  );
 }
 
 /// La radio y la música nunca suenan a la vez: al empezar una se detiene la
@@ -84,6 +99,8 @@ class AuralisApp extends StatelessWidget {
     required this.provider,
     required this.music,
     required this.language,
+    required this.account,
+    required this.onboarding,
     required this.shareService,
     this.device = const DeviceService(),
   });
@@ -91,6 +108,8 @@ class AuralisApp extends StatelessWidget {
   final RadioProvider provider;
   final MusicProvider music;
   final LanguageProvider language;
+  final AccountProvider account;
+  final OnboardingProvider onboarding;
   final ShareService shareService;
   final DeviceService device;
 
@@ -101,6 +120,8 @@ class AuralisApp extends StatelessWidget {
         ChangeNotifierProvider<RadioProvider>.value(value: provider),
         ChangeNotifierProvider<MusicProvider>.value(value: music),
         ChangeNotifierProvider<LanguageProvider>.value(value: language),
+        ChangeNotifierProvider<AccountProvider>.value(value: account),
+        ChangeNotifierProvider<OnboardingProvider>.value(value: onboarding),
         Provider<ShareService>.value(value: shareService),
         Provider<DeviceService>.value(value: device),
       ],

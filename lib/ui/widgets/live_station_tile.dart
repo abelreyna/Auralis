@@ -54,14 +54,17 @@ class LiveStationTile extends StatelessWidget {
     final glass = context.glass;
     final provider = context.read<RadioProvider>();
     final status = context.select<RadioProvider, PlaybackStatus?>(
-        (p) => p.isCurrent(station) ? p.status : null);
+      (p) => p.isCurrent(station) ? p.status : null,
+    );
     final nowPlaying = context.select<RadioProvider, String?>(
-        (p) => p.isCurrent(station) ? p.nowPlaying : null);
+      (p) => p.isCurrent(station) ? p.nowPlaying : null,
+    );
     final isCurrent = status != null;
 
     // Todas brillan con el color de su género; la que suena, en rojo.
     final glow = isCurrent ? AppColors.live : AppColors.genre(station.genero);
-    final subtitle = nowPlaying ??
+    final subtitle =
+        nowPlaying ??
         (station.subtitle.isEmpty
             ? genreLabel(context.l10n, station.genero)
             : station.subtitle);
@@ -84,7 +87,11 @@ class LiveStationTile extends StatelessWidget {
               const Align(alignment: Alignment.centerRight, child: LiveBadge()),
               Expanded(
                 child: Center(
-                  child: StationLogo(station: station, size: 54, borderRadius: 14),
+                  child: StationLogo(
+                    station: station,
+                    size: 54,
+                    borderRadius: 14,
+                  ),
                 ),
               ),
               Text(

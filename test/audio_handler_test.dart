@@ -7,7 +7,10 @@ void main() {
         RadioAudioHandler.cleanIcyTitle(raw, 'Radio Oxígeno');
 
     test('conserva títulos reales de canciones o programas', () {
-      expect(clean('Soda Stereo - De Música Ligera'), 'Soda Stereo - De Música Ligera');
+      expect(
+        clean('Soda Stereo - De Música Ligera'),
+        'Soda Stereo - De Música Ligera',
+      );
       expect(clean('  Ampliación de Noticias  '), 'Ampliación de Noticias');
     });
 

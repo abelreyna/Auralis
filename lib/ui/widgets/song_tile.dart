@@ -28,10 +28,12 @@ class SongTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final glass = context.glass;
     final isCurrent = context.select<MusicProvider, bool>(
-        (p) => p.current?.videoId == song.videoId);
-    final details = [song.artist, ?song.durationLabel]
-        .where((part) => part.isNotEmpty)
-        .join(' · ');
+      (p) => p.current?.videoId == song.videoId,
+    );
+    final details = [
+      song.artist,
+      ?song.durationLabel,
+    ].where((part) => part.isNotEmpty).join(' · ');
 
     return InkWell(
       onTap: onTap,
@@ -60,7 +62,10 @@ class SongTile extends StatelessWidget {
                       details,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: TextStyle(color: glass.textSecondary, fontSize: 12.5),
+                      style: TextStyle(
+                        color: glass.textSecondary,
+                        fontSize: 12.5,
+                      ),
                     ),
                 ],
               ),
@@ -74,7 +79,10 @@ class SongTile extends StatelessWidget {
               IconButton(
                 tooltip: context.l10n.addToPlaylist,
                 onPressed: () => showAddToPlaylistSheet(context, song),
-                icon: Icon(Icons.playlist_add_rounded, color: glass.textSecondary),
+                icon: Icon(
+                  Icons.playlist_add_rounded,
+                  color: glass.textSecondary,
+                ),
               ),
             ?trailing,
           ],
@@ -139,9 +147,7 @@ class PlaylistCover extends StatelessWidget {
       content = SongThumbnail(song: songs.first, size: size);
     } else {
       final half = size / 2;
-      content = Wrap(
-        children: [for (final song in songs) _square(song, half)],
-      );
+      content = Wrap(children: [for (final song in songs) _square(song, half)]);
     }
     return ClipRRect(
       borderRadius: BorderRadius.circular(12),
@@ -150,11 +156,11 @@ class PlaylistCover extends StatelessWidget {
   }
 
   Widget _square(Song song, double side) => SizedBox.square(
-        dimension: side,
-        child: CachedNetworkImage(
-          imageUrl: song.thumbnail,
-          fit: BoxFit.cover,
-          errorWidget: (_, _, _) => const ColoredBox(color: Colors.black26),
-        ),
-      );
+    dimension: side,
+    child: CachedNetworkImage(
+      imageUrl: song.thumbnail,
+      fit: BoxFit.cover,
+      errorWidget: (_, _, _) => const ColoredBox(color: Colors.black26),
+    ),
+  );
 }

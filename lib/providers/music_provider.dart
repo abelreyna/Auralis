@@ -27,13 +27,13 @@ class MusicProvider extends ChangeNotifier {
     required StorageService storage,
     required MusicVideoController video,
     Random? random,
-  })  : _storage = storage,
-        _video = video,
-        _random = random ?? Random(),
-        _playlists = storage.getPlaylists(),
-        _recentSongs = storage.getRecentSongs(),
-        _recentSearches = storage.getRecentSearches(),
-        _unplayable = storage.getUnplayableSongs().toSet() {
+  }) : _storage = storage,
+       _video = video,
+       _random = random ?? Random(),
+       _playlists = storage.getPlaylists(),
+       _recentSongs = storage.getRecentSongs(),
+       _recentSearches = storage.getRecentSearches(),
+       _unplayable = storage.getUnplayableSongs().toSet() {
     _videoSubscription = video.stateStream.listen(_onVideoState);
   }
 
@@ -159,15 +159,18 @@ class MusicProvider extends ChangeNotifier {
         // Solo queda el mismo artista.
         artist = previous!;
       } else {
-        final largest = choices.reduce((a, b) =>
-            byArtist[a]!.length >= byArtist[b]!.length ? a : b);
+        final largest = choices.reduce(
+          (a, b) => byArtist[a]!.length >= byArtist[b]!.length ? a : b,
+        );
         if (byArtist[largest]!.length * 2 >= remaining) {
           // Si no va ahora, sus canciones terminarían juntas al final.
           artist = largest;
         } else {
           // Al azar, según cuántas canciones le quedan a cada artista.
-          var pick = _random.nextInt(remaining -
-              (previous == null ? 0 : byArtist[previous]?.length ?? 0));
+          var pick = _random.nextInt(
+            remaining -
+                (previous == null ? 0 : byArtist[previous]?.length ?? 0),
+          );
           artist = choices.firstWhere((choice) {
             pick -= byArtist[choice]!.length;
             return pick < 0;
@@ -246,7 +249,9 @@ class MusicProvider extends ChangeNotifier {
       ..insert(0, query);
     if (_recentSearches.length > AppConstants.recentSearchesLimit) {
       _recentSearches.removeRange(
-          AppConstants.recentSearchesLimit, _recentSearches.length);
+        AppConstants.recentSearchesLimit,
+        _recentSearches.length,
+      );
     }
     unawaited(_storage.saveRecentSearches(_recentSearches));
   }
@@ -302,11 +307,10 @@ class MusicProvider extends ChangeNotifier {
   }
 
   Future<void> removeFromPlaylist(String id, int index) => _updatePlaylist(
-        id,
-        (playlist) => playlist.copyWith(
-          songs: [...playlist.songs]..removeAt(index),
-        ),
-      );
+    id,
+    (playlist) =>
+        playlist.copyWith(songs: [...playlist.songs]..removeAt(index)),
+  );
 
   /// Mueve una canción de [oldIndex] a [newIndex], que es su posición final
   /// (como `ReorderableListView.onReorderItem`).
@@ -331,6 +335,18 @@ class MusicProvider extends ChangeNotifier {
 
   Future<void> _savePlaylists() async {
     notifyListeners();
+    onLibraryChanged?.call();
+    await _storage.savePlaylists(_playlists);
+  }
+
+  /// Avisa que el usuario cambió sus playlists (para subirlas a su cuenta).
+  VoidCallback? onLibraryChanged;
+
+  /// Pone las playlists que llegan de la cuenta (otro teléfono), sin volver a
+  /// avisar con [onLibraryChanged].
+  Future<void> replacePlaylists(List<Playlist> playlists) async {
+    _playlists = [...playlists];
+    notifyListeners();
     await _storage.savePlaylists(_playlists);
   }
 
@@ -340,9 +356,9 @@ class MusicProvider extends ChangeNotifier {
   final Set<String> _unplayable;
 
   List<Song> _playable(List<Song> songs) => [
-        for (final song in songs)
-          if (!_unplayable.contains(song.videoId)) song,
-      ];
+    for (final song in songs)
+      if (!_unplayable.contains(song.videoId)) song,
+  ];
 
   void _rememberUnplayable(String videoId) {
     _unplayable
@@ -409,6 +425,7 @@ class MusicProvider extends ChangeNotifier {
   /// reproductor maneja la lista.
   List<Song> get queue => [for (final i in _order) _queue[i]];
   int get queuePosition => _position;
+
   /// Mix de YouTube que maneja el propio reproductor (sin cola).
   MusicMix? get currentMix => _mix;
 
@@ -569,14 +586,14 @@ class MusicProvider extends ChangeNotifier {
   /// lista → repetir la canción.
   void cycleRepeat() {
     _setRepeat(
-        MusicRepeat.values[(_repeat.index + 1) % MusicRepeat.values.length]);
+      MusicRepeat.values[(_repeat.index + 1) % MusicRepeat.values.length],
+    );
   }
 
   /// Botón Repetir del mini reproductor: repite la canción que suena o, si ya
   /// se estaba repitiendo algo, quita la repetición.
   void toggleRepeatSong() {
-    _setRepeat(
-        _repeat == MusicRepeat.off ? MusicRepeat.one : MusicRepeat.off);
+    _setRepeat(_repeat == MusicRepeat.off ? MusicRepeat.one : MusicRepeat.off);
   }
 
   void _setRepeat(MusicRepeat repeat) {
@@ -756,11 +773,11 @@ class MusicProvider extends ChangeNotifier {
   /// para que la lista no se detenga. Si no hay otro, queda el aviso.
   void _skipUnplayable() {
     _failedInARow++;
-    final canSkip = _failedInARow < _maxSkipsInARow &&
+    final canSkip =
+        _failedInARow < _maxSkipsInARow &&
         (_mix != null ||
             _failedInARow < _order.length &&
-                (_position < _order.length - 1 ||
-                    _repeat != MusicRepeat.off));
+                (_position < _order.length - 1 || _repeat != MusicRepeat.off));
     if (!canSkip) {
       _status = MusicStatus.error;
       _errorMessage = appStrings.songCannotPlay;

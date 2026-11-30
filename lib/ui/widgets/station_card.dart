@@ -22,10 +22,12 @@ class StationCard extends StatelessWidget {
     final glass = context.glass;
     // Solo se reconstruye la tarjeta cuando cambia algo que le afecta.
     final provider = context.read<RadioProvider>();
-    final isFavorite =
-        context.select<RadioProvider, bool>((p) => p.isFavorite(station));
+    final isFavorite = context.select<RadioProvider, bool>(
+      (p) => p.isFavorite(station),
+    );
     final status = context.select<RadioProvider, PlaybackStatus?>(
-        (p) => p.isCurrent(station) ? p.status : null);
+      (p) => p.isCurrent(station) ? p.status : null,
+    );
     final isCurrent = status != null;
 
     return Padding(
@@ -58,12 +60,16 @@ class StationCard extends StatelessWidget {
                     ),
                     const SizedBox(height: 2),
                     Text(
-                      [station.subtitle, genreLabel(context.l10n, station.genero)]
-                          .where((part) => part.isNotEmpty)
-                          .join(' · '),
+                      [
+                        station.subtitle,
+                        genreLabel(context.l10n, station.genero),
+                      ].where((part) => part.isNotEmpty).join(' · '),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: TextStyle(color: glass.textSecondary, fontSize: 12.5),
+                      style: TextStyle(
+                        color: glass.textSecondary,
+                        fontSize: 12.5,
+                      ),
                     ),
                   ],
                 ),
@@ -139,13 +145,13 @@ class _NowPlayingIndicator extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 4),
       child: switch (status) {
         PlaybackStatus.loading => const SizedBox.square(
-            dimension: 20,
-            child: CircularProgressIndicator(strokeWidth: 2, color: color),
-          ),
+          dimension: 20,
+          child: CircularProgressIndicator(strokeWidth: 2, color: color),
+        ),
         PlaybackStatus.playing => const Icon(Icons.graphic_eq, color: color),
         PlaybackStatus.error => const Icon(Icons.error_outline, color: color),
-        PlaybackStatus.paused || PlaybackStatus.idle =>
-          const Icon(Icons.pause, color: color),
+        PlaybackStatus.paused ||
+        PlaybackStatus.idle => const Icon(Icons.pause, color: color),
       },
     );
   }

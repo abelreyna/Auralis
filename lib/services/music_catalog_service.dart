@@ -13,8 +13,8 @@ class MusicCatalogService {
     required this._storage,
     http.Client? client,
     AssetBundle? bundle,
-  })  : _client = client ?? http.Client(),
-        _bundle = bundle ?? rootBundle;
+  }) : _client = client ?? http.Client(),
+       _bundle = bundle ?? rootBundle;
 
   final StorageService _storage;
   final http.Client _client;

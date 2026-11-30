@@ -24,8 +24,10 @@ void main() {
 
   group('idioma', () {
     LanguageProvider create(List<Locale> locales) {
-      final language =
-          LanguageProvider(storage: storage, systemLocales: () => locales);
+      final language = LanguageProvider(
+        storage: storage,
+        systemLocales: () => locales,
+      );
       addTearDown(language.dispose);
       return language;
     }
@@ -102,15 +104,17 @@ void main() {
 
     setUp(() => device = FakeDeviceService());
 
-    test('en el Perú muestra las radios curadas y las de Radio Browser',
-        () async {
-      final radio = create();
-      await radio.loadStations();
-      expect(radio.countryCode, 'PE');
-      expect(requested, ['PE']);
-      expect(radio.stations.map((s) => s.id), contains('pe_rpp_lima'));
-      expect(radio.stations.map((s) => s.id), contains('rb_aaaa-1111'));
-    });
+    test(
+      'en el Perú muestra las radios curadas y las de Radio Browser',
+      () async {
+        final radio = create();
+        await radio.loadStations();
+        expect(radio.countryCode, 'PE');
+        expect(requested, ['PE']);
+        expect(radio.stations.map((s) => s.id), contains('pe_rpp_lima'));
+        expect(radio.stations.map((s) => s.id), contains('rb_aaaa-1111'));
+      },
+    );
 
     test('en Estados Unidos muestra las radios de allá', () async {
       device.countryCode = 'US';
@@ -119,8 +123,10 @@ void main() {
 
       expect(radio.countryCode, 'US');
       expect(requested, ['US']);
-      expect(radio.stations.map((s) => s.nombre),
-          ['KEXP 90.3 FM', 'WQXR Classical']);
+      expect(radio.stations.map((s) => s.nombre), [
+        'KEXP 90.3 FM',
+        'WQXR Classical',
+      ]);
       // Las regiones de otros países se muestran como vienen, ordenadas.
       expect(radio.regions, ['New York', 'Washington']);
       expect(radio.genres, ['Rock & Pop', 'Clásica']);
@@ -165,8 +171,11 @@ void main() {
       final radio = create();
       await radio.loadCountries();
       // Se suman los repetidos y se quitan los que casi no tienen radios.
-      expect(radio.countries.map((c) => (c.code, c.stationCount)),
-          [('US', 6012), ('MX', 900), ('PE', 420)]);
+      expect(radio.countries.map((c) => (c.code, c.stationCount)), [
+        ('US', 6012),
+        ('MX', 900),
+        ('PE', 420),
+      ]);
       expect(radio.countryName('US'), 'The United States Of America');
 
       await radio.loadCountryNames('es');

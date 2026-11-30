@@ -22,7 +22,10 @@ Future<(T, bool)> loadJsonWithFallback<T>({
 }) async {
   try {
     final response = await client
-        .get(Uri.parse(url), headers: const {'User-Agent': AppConstants.userAgent})
+        .get(
+          Uri.parse(url),
+          headers: const {'User-Agent': AppConstants.userAgent},
+        )
         .timeout(AppConstants.networkTimeout);
     if (response.statusCode == 200) {
       final body = utf8.decode(response.bodyBytes);

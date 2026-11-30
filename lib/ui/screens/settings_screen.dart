@@ -5,15 +5,19 @@ import 'package:url_launcher/url_launcher.dart';
 import '../../core/constants.dart';
 import '../../core/theme.dart';
 import '../../l10n/l10n.dart';
+import '../../providers/account_provider.dart';
 import '../../providers/language_provider.dart';
 import '../../providers/radio_provider.dart';
 import '../../services/device_service.dart';
 import '../../services/share_service.dart';
+import '../shell/shell_controller.dart';
+import '../widgets/account_widgets.dart';
 import '../widgets/country_picker.dart';
 import '../widgets/glass.dart';
 import '../widgets/share_origin.dart';
+import 'manual_screen.dart';
 
-/// Ajustes: tema, idioma, país de las radios, compartir, política de
+/// Ajustes: cuenta, tema, idioma, país de las radios, compartir, política de
 /// privacidad, términos de YouTube y Acerca de.
 class SettingsScreen extends StatelessWidget {
   const SettingsScreen({super.key});
@@ -31,7 +35,9 @@ class SettingsScreen extends StatelessWidget {
         '${countryFlag(countryCode)} ${provider.countryName(countryCode)}';
 
     return ListView(
-      padding: EdgeInsets.only(bottom: MediaQuery.paddingOf(context).bottom + 16),
+      padding: EdgeInsets.only(
+        bottom: MediaQuery.paddingOf(context).bottom + 16,
+      ),
       children: [
         SafeArea(
           bottom: false,
@@ -47,6 +53,7 @@ class SettingsScreen extends StatelessWidget {
             ),
           ),
         ),
+        const _AccountSection(),
         SectionHeader(l10n.appearance),
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 20),
@@ -102,10 +109,16 @@ class SettingsScreen extends StatelessWidget {
               builder: (tileContext) => _SettingsTile(
                 icon: Icons.share_outlined,
                 title: l10n.shareApp,
-                onTap: () => context
-                    .read<ShareService>()
-                    .shareApp(origin: shareOriginOf(tileContext)),
+                onTap: () => context.read<ShareService>().shareApp(
+                  origin: shareOriginOf(tileContext),
+                ),
               ),
+            ),
+            _SettingsTile(
+              icon: Icons.menu_book_outlined,
+              title: l10n.userManual,
+              onTap: () =>
+                  context.read<ShellController>().push(const ManualScreen()),
             ),
             _SettingsTile(
               icon: Icons.privacy_tip_outlined,
@@ -217,8 +230,9 @@ class SettingsScreen extends StatelessWidget {
                 const SizedBox(height: 12),
                 Text(
                   AppConstants.appName,
-                  style: theme.textTheme.headlineSmall
-                      ?.copyWith(fontWeight: FontWeight.w800),
+                  style: theme.textTheme.headlineSmall?.copyWith(
+                    fontWeight: FontWeight.w800,
+                  ),
                 ),
                 Text(
                   l10n.versionLabel(AppConstants.appVersion),
@@ -236,8 +250,9 @@ class SettingsScreen extends StatelessWidget {
                 Text(
                   AppConstants.developerName,
                   textAlign: TextAlign.center,
-                  style: theme.textTheme.titleMedium
-                      ?.copyWith(fontWeight: FontWeight.w700),
+                  style: theme.textTheme.titleMedium?.copyWith(
+                    fontWeight: FontWeight.w700,
+                  ),
                 ),
                 Text(l10n.developerTitle, style: TextStyle(color: secondary)),
                 const SizedBox(height: 16),
@@ -250,7 +265,8 @@ class SettingsScreen extends StatelessWidget {
                     Uri(
                       scheme: 'mailto',
                       path: AppConstants.supportEmail,
-                      query: 'subject=${Uri.encodeComponent(AppConstants.appName)}',
+                      query:
+                          'subject=${Uri.encodeComponent(AppConstants.appName)}',
                     ).toString(),
                   ),
                 ),
@@ -298,6 +314,54 @@ class SettingsScreen extends StatelessWidget {
   }
 }
 
+/// Cuenta de Google: el perfil si hay sesión, o la invitación a iniciarla.
+class _AccountSection extends StatelessWidget {
+  const _AccountSection();
+
+  @override
+  Widget build(BuildContext context) {
+    final account = context.watch<AccountProvider>();
+    if (!account.isAvailable) return const SizedBox.shrink();
+    final glass = context.glass;
+    final l10n = context.l10n;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        SectionHeader(l10n.account),
+        if (account.isSignedIn)
+          _SettingsGroup(
+            children: [
+              ListTile(
+                leading: const AccountAvatar(radius: 22),
+                title: Text(
+                  account.displayName,
+                  style: TextStyle(
+                    color: glass.textPrimary,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+                subtitle: Text(
+                  account.user!.email,
+                  style: TextStyle(color: glass.textSecondary),
+                ),
+                trailing: Icon(
+                  Icons.chevron_right_rounded,
+                  color: glass.textSecondary,
+                ),
+                onTap: () => openAccount(context),
+              ),
+            ],
+          )
+        else
+          const Padding(
+            padding: EdgeInsets.symmetric(horizontal: 16),
+            child: SignInCard(),
+          ),
+      ],
+    );
+  }
+}
+
 class _SettingsGroup extends StatelessWidget {
   const _SettingsGroup({required this.children});
 
@@ -307,9 +371,7 @@ class _SettingsGroup extends StatelessWidget {
   Widget build(BuildContext context) {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16),
-      child: GlassPanel(
-        child: Column(children: children),
-      ),
+      child: GlassPanel(child: Column(children: children)),
     );
   }
 }

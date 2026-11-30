@@ -21,10 +21,10 @@ class DeepLinkService {
 
   /// Enlace que abre la app reproduciendo [station].
   static Uri stationUri(Station station) => Uri(
-        scheme: AppConstants.deepLinkScheme,
-        host: AppConstants.deepLinkStationHost,
-        path: '/${station.id}',
-      );
+    scheme: AppConstants.deepLinkScheme,
+    host: AppConstants.deepLinkStationHost,
+    path: '/${station.id}',
+  );
 
   /// Extrae el ID de emisora de un enlace entrante, o `null` si el enlace no
   /// apunta a una emisora.

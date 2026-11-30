@@ -19,9 +19,9 @@ import '../widgets/station_logo.dart';
 class PlayerScreen extends StatelessWidget {
   const PlayerScreen({super.key});
 
-  static Future<void> open(BuildContext context) => Navigator.of(context).push(
-        MaterialPageRoute<void>(builder: (_) => const PlayerScreen()),
-      );
+  static Future<void> open(BuildContext context) =>
+      Navigator.of(context)
+          .push(MaterialPageRoute<void>(builder: (_) => const PlayerScreen()));
 
   @override
   Widget build(BuildContext context) {
@@ -57,9 +57,9 @@ class PlayerScreen extends StatelessWidget {
                 tooltip: context.l10n.shareStation,
                 icon: const Icon(Icons.share_outlined),
                 onPressed: () => context.read<ShareService>().shareStation(
-                      station,
-                      origin: shareOriginOf(buttonContext),
-                    ),
+                  station,
+                  origin: shareOriginOf(buttonContext),
+                ),
               ),
             ),
           ],
@@ -71,10 +71,14 @@ class PlayerScreen extends StatelessWidget {
                   .clamp(160.0, 300.0)
                   .toDouble();
               return SingleChildScrollView(
-                padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 16),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 32,
+                  vertical: 16,
+                ),
                 child: ConstrainedBox(
-                  constraints:
-                      BoxConstraints(minHeight: constraints.maxHeight - 32),
+                  constraints: BoxConstraints(
+                    minHeight: constraints.maxHeight - 32,
+                  ),
                   child: Column(
                     mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                     children: [
@@ -129,7 +133,10 @@ class PlayerScreen extends StatelessWidget {
                             tooltip: context.l10n.stop,
                             iconSize: 32,
                             onPressed: provider.stop,
-                            icon: Icon(Icons.stop_rounded, color: glass.textSecondary),
+                            icon: Icon(
+                              Icons.stop_rounded,
+                              color: glass.textSecondary,
+                            ),
                           ),
                         ],
                       ),
@@ -184,9 +191,7 @@ class _StationInfo extends StatelessWidget {
       station.frecuencia,
       station.region,
       genreLabel(context.l10n, station.genero),
-    ]
-        .where((part) => part.isNotEmpty)
-        .join(' · ');
+    ].where((part) => part.isNotEmpty).join(' · ');
     return Column(
       children: [
         Text(
@@ -244,13 +249,13 @@ class _LiveMetadata extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
           child: switch (status) {
             PlaybackStatus.loading => Text(
-                context.l10n.connecting,
-                style: TextStyle(color: glass.textSecondary, fontSize: 12),
-              ),
+              context.l10n.connecting,
+              style: TextStyle(color: glass.textSecondary, fontSize: 12),
+            ),
             PlaybackStatus.paused => Text(
-                context.l10n.paused,
-                style: TextStyle(color: glass.textSecondary, fontSize: 12),
-              ),
+              context.l10n.paused,
+              style: TextStyle(color: glass.textSecondary, fontSize: 12),
+            ),
             _ => const LiveBadge(),
           },
         ),
@@ -259,7 +264,11 @@ class _LiveMetadata extends StatelessWidget {
           Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const Icon(Icons.music_note_rounded, size: 18, color: AppColors.live),
+              const Icon(
+                Icons.music_note_rounded,
+                size: 18,
+                color: AppColors.live,
+              ),
               const SizedBox(width: 6),
               Flexible(
                 child: Text(

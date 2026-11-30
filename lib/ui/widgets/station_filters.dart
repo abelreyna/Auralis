@@ -69,8 +69,11 @@ class _ChipRow extends StatelessWidget {
           ),
           _chip(allLabel, selected == null, () => onSelected(selected)),
           for (final option in options)
-            _chip(labelOf?.call(option) ?? option, option == selected,
-                () => onSelected(option)),
+            _chip(
+              labelOf?.call(option) ?? option,
+              option == selected,
+              () => onSelected(option),
+            ),
         ],
       ),
     );

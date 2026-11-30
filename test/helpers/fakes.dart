@@ -7,8 +7,10 @@ import 'package:flutter/widgets.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:auralis/core/constants.dart';
+import 'package:auralis/models/account.dart';
 import 'package:auralis/models/station_model.dart';
 import 'package:auralis/providers/music_provider.dart';
+import 'package:auralis/services/account_service.dart';
 import 'package:auralis/services/audio_handler.dart';
 import 'package:auralis/services/device_service.dart';
 import 'package:auralis/services/music_catalog_service.dart';
@@ -161,7 +163,11 @@ const List<Map<String, Object>> sampleRadioBrowserUS = [
 /// Respuesta de `/json/countries` (Radio Browser repite algunos países).
 const List<Map<String, Object>> sampleCountries = [
   {'name': 'Peru', 'iso_3166_1': 'PE', 'stationcount': 420},
-  {'name': 'The United States Of America', 'iso_3166_1': 'US', 'stationcount': 6000},
+  {
+    'name': 'The United States Of America',
+    'iso_3166_1': 'US',
+    'stationcount': 6000,
+  },
   {'name': 'United States', 'iso_3166_1': 'US', 'stationcount': 12},
   {'name': 'Mexico', 'iso_3166_1': 'MX', 'stationcount': 900},
   {'name': 'Tiny Island', 'iso_3166_1': 'TI', 'stationcount': 2},
@@ -179,9 +185,7 @@ http.Client fakeHttpClient({
   return MockClient((request) async {
     final url = request.url.toString();
     if (url == AppConstants.curatedJsonUrl) {
-      return curated == null
-          ? http.Response('', 503)
-          : _json(curated);
+      return curated == null ? http.Response('', 503) : _json(curated);
     }
     if (request.url.path.startsWith('/json/stations/byuuid/')) {
       final uuid = request.url.pathSegments.last;
@@ -208,10 +212,10 @@ http.Client fakeHttpClient({
 }
 
 http.Response _json(Object body, [int statusCode = 200]) => http.Response.bytes(
-      utf8.encode(jsonEncode(body)),
-      statusCode,
-      headers: {'content-type': 'application/json'},
-    );
+  utf8.encode(jsonEncode(body)),
+  statusCode,
+  headers: {'content-type': 'application/json'},
+);
 
 /// Teléfono falso: país, nombres de países y dictado por voz sin Android.
 class FakeDeviceService extends DeviceService {
@@ -310,7 +314,8 @@ class FakeMusicVideoController implements MusicVideoController {
   void setLoop(bool loop) => this.loop = loop;
 
   @override
-  Widget buildView() => const ColoredBox(key: videoViewKey, color: Color(0xFF000000));
+  Widget buildView() =>
+      const ColoredBox(key: videoViewKey, color: Color(0xFF000000));
 
   /// Para encontrar el video falso en las pruebas de widgets.
   static const Key videoViewKey = ValueKey('video-falso');
@@ -328,43 +333,52 @@ Map<String, Object> youtubeVideo(
   bool embeddable = true,
   List<String>? allowedIn,
   List<String>? blockedIn,
-}) =>
-    {
-      'id': id,
-      'snippet': {
-        'title': title,
-        'channelTitle': channel,
-        'thumbnails': {
-          'high': {'url': 'https://i.ytimg.com/vi/$id/hqdefault.jpg'},
-        },
-      },
-      'contentDetails': {
-        'duration': duration,
-        if (allowedIn != null || blockedIn != null)
-          'regionRestriction': {
-            'allowed': ?allowedIn,
-            'blocked': ?blockedIn,
-          },
-      },
-      'status': {'embeddable': embeddable},
-    };
+}) => {
+  'id': id,
+  'snippet': {
+    'title': title,
+    'channelTitle': channel,
+    'thumbnails': {
+      'high': {'url': 'https://i.ytimg.com/vi/$id/hqdefault.jpg'},
+    },
+  },
+  'contentDetails': {
+    'duration': duration,
+    if (allowedIn != null || blockedIn != null)
+      'regionRestriction': {'allowed': ?allowedIn, 'blocked': ?blockedIn},
+  },
+  'status': {'embeddable': embeddable},
+};
 
 final List<Map<String, Object>> sampleVideos = [
-  youtubeVideo('vid_motor', 'Grupo 5 - Motor y Motivo (Video Oficial)', 'Grupo 5',
-      duration: 'PT4M5S'),
-  youtubeVideo('vid_paloma', 'Agua Marina - Paloma Ajena', 'Agua Marina - Topic',
-      duration: 'PT3M58S'),
-  youtubeVideo('vid_bloqueado', 'Video que no se puede insertar', 'Otro canal',
-      embeddable: false),
+  youtubeVideo(
+    'vid_motor',
+    'Grupo 5 - Motor y Motivo (Video Oficial)',
+    'Grupo 5',
+    duration: 'PT4M5S',
+  ),
+  youtubeVideo(
+    'vid_paloma',
+    'Agua Marina - Paloma Ajena',
+    'Agua Marina - Topic',
+    duration: 'PT3M58S',
+  ),
+  youtubeVideo(
+    'vid_bloqueado',
+    'Video que no se puede insertar',
+    'Otro canal',
+    embeddable: false,
+  ),
 ];
 
 /// API de YouTube falsa: cada búsqueda devuelve [searchIds] y registra las
 /// peticiones para contar el cupo gastado.
 class FakeYoutube {
   FakeYoutube({List<Map<String, Object>>? videos})
-      : videos = {
-          for (final video in videos ?? sampleVideos) video['id']! as String: video,
-        };
+    : videos = {
+        for (final video in videos ?? sampleVideos)
+          video['id']! as String: video,
+      };
 
   final Map<String, Map<String, Object>> videos;
   final List<http.Request> requests = [];
@@ -385,56 +399,56 @@ class FakeYoutube {
       requests.where((r) => r.url.path == '/youtube/v3/$endpoint').length;
 
   http.Client get client => MockClient((request) async {
-        requests.add(request);
-        final failure = this.failure;
-        if (failure != null) return failure;
-        switch (request.url.path) {
-          case '/youtube/v3/search':
-            return _json({
-              'items': [
-                for (final id in searchIds ?? videos.keys)
-                  {
-                    'id': {'kind': 'youtube#video', 'videoId': id},
-                  },
+    requests.add(request);
+    final failure = this.failure;
+    if (failure != null) return failure;
+    switch (request.url.path) {
+      case '/youtube/v3/search':
+        return _json({
+          'items': [
+            for (final id in searchIds ?? videos.keys)
+              {
+                'id': {'kind': 'youtube#video', 'videoId': id},
+              },
+          ],
+        });
+      case '/youtube/v3/playlistItems':
+        final playlistId = request.url.queryParameters['playlistId']!;
+        if (missingPlaylists.contains(playlistId)) {
+          return _json({
+            'error': {
+              'code': 404,
+              'errors': [
+                {'reason': 'playlistNotFound'},
               ],
-            });
-          case '/youtube/v3/playlistItems':
-            final playlistId = request.url.queryParameters['playlistId']!;
-            if (missingPlaylists.contains(playlistId)) {
-              return _json({
-                'error': {
-                  'code': 404,
-                  'errors': [
-                    {'reason': 'playlistNotFound'},
-                  ],
-                },
-              }, 404);
-            }
-            return _json({
-              'items': [
-                for (final id in playlistVideos[playlistId] ?? videos.keys)
-                  {
-                    'contentDetails': {'videoId': id},
-                  },
-              ],
-            });
-          case '/youtube/v3/videos':
-            final ids = request.url.queryParameters['id']!.split(',');
-            return _json({
-              'items': [for (final id in ids) ?videos[id]],
-            });
+            },
+          }, 404);
         }
-        return http.Response('', 404);
-      });
+        return _json({
+          'items': [
+            for (final id in playlistVideos[playlistId] ?? videos.keys)
+              {
+                'contentDetails': {'videoId': id},
+              },
+          ],
+        });
+      case '/youtube/v3/videos':
+        final ids = request.url.queryParameters['id']!.split(',');
+        return _json({
+          'items': [for (final id in ids) ?videos[id]],
+        });
+    }
+    return http.Response('', 404);
+  });
 
   static http.Response quotaExceeded() => _json({
-        'error': {
-          'code': 403,
-          'errors': [
-            {'reason': 'quotaExceeded', 'domain': 'youtube.quota'},
-          ],
-        },
-      }, 403);
+    'error': {
+      'code': 403,
+      'errors': [
+        {'reason': 'quotaExceeded', 'domain': 'youtube.quota'},
+      ],
+    },
+  }, 403);
 }
 
 /// Mixes de ejemplo: uno con dos playlists de YouTube y otro que usa
@@ -474,14 +488,13 @@ YoutubeApiService fakeYoutubeService(
   FakeYoutube youtube, {
   String apiKey = 'clave-de-prueba',
   DateTime Function()? clock,
-}) =>
-    YoutubeApiService(
-      storage: storage,
-      client: youtube.client,
-      apiKey: apiKey,
-      identityHeaders: () async => const {'X-Android-Package': 'com.prueba'},
-      clock: clock,
-    );
+}) => YoutubeApiService(
+  storage: storage,
+  client: youtube.client,
+  apiKey: apiKey,
+  identityHeaders: () async => const {'X-Android-Package': 'com.prueba'},
+  clock: clock,
+);
 
 MusicProvider createMusicProvider({
   required StorageService storage,
@@ -489,11 +502,112 @@ MusicProvider createMusicProvider({
   required FakeMusicVideoController video,
   String apiKey = 'clave-de-prueba',
   Random? random,
-}) =>
-    MusicProvider(
-      youtube: fakeYoutubeService(storage, youtube, apiKey: apiKey),
-      catalog: MusicCatalogService(storage: storage, client: fakeMixesClient()),
-      storage: storage,
-      video: video,
-      random: random,
+}) => MusicProvider(
+  youtube: fakeYoutubeService(storage, youtube, apiKey: apiKey),
+  catalog: MusicCatalogService(storage: storage, client: fakeMixesClient()),
+  storage: storage,
+  video: video,
+  random: random,
+);
+
+/// Cuenta de Google y nube falsas: guardan todo en memoria.
+class FakeAccountService implements AccountService {
+  final StreamController<AccountUser?> _users =
+      StreamController<AccountUser?>.broadcast();
+  final Map<String, StreamController<CloudLibrary?>> _libraryWatchers = {};
+
+  AccountUser? _current;
+
+  /// La cuenta que se elige en el selector de Google; `null`: se cierra sin
+  /// elegir.
+  AccountUser? nextUser = AccountUser(
+    uid: 'uid-ana',
+    email: 'ana@example.com',
+    displayName: 'Ana María Quispe Rojas',
+    photoUrl: 'https://example.com/ana.jpg',
+    createdAt: DateTime(2026, 11, 3),
+  );
+
+  /// Error que se lanza al iniciar sesión en lugar de iniciarla.
+  AccountException? signInError;
+
+  final Map<String, UserProfile> profiles = {};
+
+  /// Biblioteca guardada de cada cuenta, tal como se sube a Firestore.
+  final Map<String, String> libraries = {};
+  int libraryUploads = 0;
+  bool signedOut = false;
+
+  /// Simula un cambio hecho desde otro teléfono.
+  void changeFromOtherPhone(String uid, CloudLibrary library) {
+    libraries[uid] = library.encode();
+    _libraryWatchers[uid]?.add(library);
+  }
+
+  @override
+  Stream<AccountUser?> get userChanges => _users.stream;
+
+  @override
+  AccountUser? get currentUser => _current;
+
+  @override
+  Future<AccountUser?> signInWithGoogle() async {
+    final error = signInError;
+    if (error != null) throw error;
+    final user = nextUser;
+    if (user == null) return null;
+    _current = user;
+    _users.add(user);
+    return user;
+  }
+
+  @override
+  Future<void> signOut() async {
+    signedOut = true;
+    _current = null;
+    _users.add(null);
+  }
+
+  @override
+  Future<void> deleteAccount() async {
+    final user = _current;
+    if (user == null) return;
+    profiles.remove(user.uid);
+    libraries.remove(user.uid);
+    _current = null;
+    _users.add(null);
+  }
+
+  @override
+  Future<UserProfile?> loadProfile(String uid) async => profiles[uid];
+
+  @override
+  Future<void> saveProfile(AccountUser user, UserProfile profile) async {
+    profiles[user.uid] = profile;
+  }
+
+  @override
+  Future<CloudLibrary?> loadLibrary(String uid) async =>
+      CloudLibrary.decode(libraries[uid]);
+
+  @override
+  Future<void> saveLibrary(String uid, CloudLibrary library) async {
+    libraryUploads++;
+    libraries[uid] = library.encode();
+    // Como Firestore, la escucha también recibe los cambios propios.
+    _libraryWatchers[uid]?.add(library);
+  }
+
+  @override
+  Stream<CloudLibrary?> watchLibrary(String uid) {
+    final watcher = _libraryWatchers.putIfAbsent(
+      uid,
+      StreamController<CloudLibrary?>.broadcast,
     );
+    return Stream.multi((controller) {
+      controller.add(CloudLibrary.decode(libraries[uid]));
+      final subscription = watcher.stream.listen(controller.add);
+      controller.onCancel = subscription.cancel;
+    });
+  }
+}

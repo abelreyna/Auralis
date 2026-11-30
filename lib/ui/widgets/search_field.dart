@@ -43,8 +43,9 @@ class SearchField extends StatelessWidget {
         controller: controller,
         onChanged: onChanged,
         onSubmitted: onSubmitted,
-        textInputAction:
-            onSubmitted == null ? TextInputAction.done : TextInputAction.search,
+        textInputAction: onSubmitted == null
+            ? TextInputAction.done
+            : TextInputAction.search,
         style: TextStyle(color: glass.textPrimary),
         decoration: InputDecoration(
           border: InputBorder.none,

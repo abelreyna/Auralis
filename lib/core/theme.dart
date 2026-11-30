@@ -13,22 +13,22 @@ abstract final class AppColors {
 
   /// Color neón de cada género para el brillo de las tarjetas.
   static Color genre(String genre) => switch (genre) {
-        'Noticias' => const Color(0xFFFFC93C),
-        'Deportes' => const Color(0xFF34D399),
-        'Cumbia' => const Color(0xFFFF8A3D),
-        'Salsa' => const Color(0xFFFF4D6D),
-        'Rock & Pop' => const Color(0xFF4EA8FF),
-        'Folklore' => const Color(0xFFB98CFF),
-        'Baladas' => const Color(0xFFFF7AC6),
-        'Urbano' => const Color(0xFF22D3EE),
-        'Latina' => const Color(0xFFFB923C),
-        'Electrónica' => const Color(0xFF2DD4BF),
-        'Clásica' => const Color(0xFFE8C07A),
-        'Jazz' => const Color(0xFF60A5FA),
-        'Country' => const Color(0xFFD9A066),
-        'Religiosa' => const Color(0xFFA3E635),
-        _ => const Color(0xFF8B9CFF),
-      };
+    'Noticias' => const Color(0xFFFFC93C),
+    'Deportes' => const Color(0xFF34D399),
+    'Cumbia' => const Color(0xFFFF8A3D),
+    'Salsa' => const Color(0xFFFF4D6D),
+    'Rock & Pop' => const Color(0xFF4EA8FF),
+    'Folklore' => const Color(0xFFB98CFF),
+    'Baladas' => const Color(0xFFFF7AC6),
+    'Urbano' => const Color(0xFF22D3EE),
+    'Latina' => const Color(0xFFFB923C),
+    'Electrónica' => const Color(0xFF2DD4BF),
+    'Clásica' => const Color(0xFFE8C07A),
+    'Jazz' => const Color(0xFF60A5FA),
+    'Country' => const Color(0xFFD9A066),
+    'Religiosa' => const Color(0xFFA3E635),
+    _ => const Color(0xFF8B9CFF),
+  };
 }
 
 /// Colores del estilo de vidrio que cambian entre Modo Claro y Modo Oscuro.
@@ -140,21 +140,24 @@ abstract final class AppTheme {
 
   static ThemeData _base(Brightness brightness, GlassColors glass) {
     final isDark = brightness == Brightness.dark;
-    final scheme = ColorScheme.fromSeed(
-      seedColor: AppColors.live,
-      brightness: brightness,
-    ).copyWith(
-      primary: AppColors.live,
-      onPrimary: Colors.white,
-      surface: isDark ? const Color(0xFF0A0E1A) : const Color(0xFFF6F3FF),
-      onSurface: glass.textPrimary,
-      onSurfaceVariant: glass.textSecondary,
-      surfaceContainerHigh:
-          isDark ? const Color(0xFF161B2E) : const Color(0xFFFFFFFF),
-      surfaceContainerHighest:
-          isDark ? const Color(0xFF1E2438) : const Color(0xFFF1EDFF),
-      outlineVariant: glass.glassBorder,
-    );
+    final scheme =
+        ColorScheme.fromSeed(
+          seedColor: AppColors.live,
+          brightness: brightness,
+        ).copyWith(
+          primary: AppColors.live,
+          onPrimary: Colors.white,
+          surface: isDark ? const Color(0xFF0A0E1A) : const Color(0xFFF6F3FF),
+          onSurface: glass.textPrimary,
+          onSurfaceVariant: glass.textSecondary,
+          surfaceContainerHigh: isDark
+              ? const Color(0xFF161B2E)
+              : const Color(0xFFFFFFFF),
+          surfaceContainerHighest: isDark
+              ? const Color(0xFF1E2438)
+              : const Color(0xFFF1EDFF),
+          outlineVariant: glass.glassBorder,
+        );
     final sheetColor = isDark ? const Color(0xFF121626) : Colors.white;
     return ThemeData(
       colorScheme: scheme,
@@ -182,7 +185,9 @@ abstract final class AppTheme {
         secondaryLabelStyle: const TextStyle(color: Colors.white),
         shape: const StadiumBorder(),
       ),
-      snackBarTheme: const SnackBarThemeData(behavior: SnackBarBehavior.floating),
+      snackBarTheme: const SnackBarThemeData(
+        behavior: SnackBarBehavior.floating,
+      ),
       visualDensity: VisualDensity.standard,
     );
   }

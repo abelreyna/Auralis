@@ -149,8 +149,10 @@ class PlaylistScreen extends StatelessWidget {
               trailing: IconButton(
                 tooltip: context.l10n.removeFromPlaylist,
                 onPressed: () => music.removeFromPlaylist(playlist.id, index),
-                icon: Icon(Icons.remove_circle_outline_rounded,
-                    color: glass.textSecondary),
+                icon: Icon(
+                  Icons.remove_circle_outline_rounded,
+                  color: glass.textSecondary,
+                ),
               ),
             );
           },
@@ -184,7 +186,9 @@ class PlaylistScreen extends StatelessWidget {
           context: context,
           builder: (dialogContext) => AlertDialog(
             title: Text(dialogContext.l10n.deletePlaylistQuestion),
-            content: Text(dialogContext.l10n.deletePlaylistMessage(playlist.name)),
+            content: Text(
+              dialogContext.l10n.deletePlaylistMessage(playlist.name),
+            ),
             actions: [
               TextButton(
                 onPressed: () => Navigator.of(dialogContext).pop(false),

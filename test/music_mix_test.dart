@@ -4,26 +4,32 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:auralis/models/music_mix.dart';
 
 void main() {
-  test('el catálogo empaquetado: cada mix tiene varias playlists oficiales',
-      () {
-    final mixes = parseMixesJson(
-        File('assets/data/musica_peru.json').readAsStringSync());
-    expect(mixes.length, greaterThanOrEqualTo(9));
-    expect(mixes.map((m) => m.id).toSet(), hasLength(mixes.length));
-    for (final mix in mixes) {
-      expect(mix.playlistIds.length, greaterThanOrEqualTo(2), reason: mix.id);
-      // La búsqueda queda de respaldo para versiones anteriores de la app.
-      expect(mix.query, isNotEmpty, reason: mix.id);
-      expect(mix.description, isNotEmpty, reason: mix.id);
-      for (final id in mix.playlistIds) {
-        expect(id, matches(RegExp(r'^PL[\w-]{11,32}$')),
-            reason: '${mix.id}: $id');
+  test(
+    'el catálogo empaquetado: cada mix tiene varias playlists oficiales',
+    () {
+      final mixes = parseMixesJson(
+        File('assets/data/musica_peru.json').readAsStringSync(),
+      );
+      expect(mixes.length, greaterThanOrEqualTo(9));
+      expect(mixes.map((m) => m.id).toSet(), hasLength(mixes.length));
+      for (final mix in mixes) {
+        expect(mix.playlistIds.length, greaterThanOrEqualTo(2), reason: mix.id);
+        // La búsqueda queda de respaldo para versiones anteriores de la app.
+        expect(mix.query, isNotEmpty, reason: mix.id);
+        expect(mix.description, isNotEmpty, reason: mix.id);
+        for (final id in mix.playlistIds) {
+          expect(
+            id,
+            matches(RegExp(r'^PL[\w-]{11,32}$')),
+            reason: '${mix.id}: $id',
+          );
+        }
       }
-    }
-    // Ninguna playlist está en dos mixes.
-    final all = [for (final mix in mixes) ...mix.playlistIds];
-    expect(all.toSet(), hasLength(all.length));
-  });
+      // Ninguna playlist está en dos mixes.
+      final all = [for (final mix in mixes) ...mix.playlistIds];
+      expect(all.toSet(), hasLength(all.length));
+    },
+  );
 
   test('fromJson junta «fuentes» y «playlist_id» sin repetir', () {
     final mix = MusicMix.fromJson({

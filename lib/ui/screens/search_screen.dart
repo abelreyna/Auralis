@@ -31,10 +31,12 @@ class SearchScreen extends StatefulWidget {
 }
 
 class _SearchScreenState extends State<SearchScreen> {
-  late final TextEditingController _radioController =
-      TextEditingController(text: context.read<RadioProvider>().query);
-  late final TextEditingController _musicController =
-      TextEditingController(text: context.read<MusicProvider>().query);
+  late final TextEditingController _radioController = TextEditingController(
+    text: context.read<RadioProvider>().query,
+  );
+  late final TextEditingController _musicController = TextEditingController(
+    text: context.read<MusicProvider>().query,
+  );
 
   @override
   void dispose() {
@@ -87,7 +89,8 @@ class _SearchScreenState extends State<SearchScreen> {
                         controller: _radioController,
                         hint: l10n.stationSearchHint,
                         onChanged: context.read<RadioProvider>().setQuery,
-                        onClear: () => context.read<RadioProvider>().setQuery(''),
+                        onClear: () =>
+                            context.read<RadioProvider>().setQuery(''),
                         voicePrompt: l10n.voicePromptRadio,
                       ),
               ],
@@ -110,7 +113,8 @@ class _SearchScreenState extends State<SearchScreen> {
 }
 
 /// Espacio inferior: la barra de pestañas o el teclado, lo que sea mayor.
-double _bottomSpace(BuildContext context) => math.max(
+double _bottomSpace(BuildContext context) =>
+    math.max(
       MediaQuery.paddingOf(context).bottom,
       MediaQuery.viewInsetsOf(context).bottom,
     ) +
@@ -197,7 +201,8 @@ class _RadioResults extends StatelessWidget {
         else
           SliverList.builder(
             itemCount: results.length,
-            itemBuilder: (context, index) => StationCard(station: results[index]),
+            itemBuilder: (context, index) =>
+                StationCard(station: results[index]),
           ),
         SliverPadding(padding: EdgeInsets.only(bottom: _bottomSpace(context))),
       ],
@@ -278,7 +283,10 @@ class _MusicResults extends StatelessWidget {
               runSpacing: 8,
               children: [
                 for (final query in chips)
-                  ActionChip(label: Text(query), onPressed: () => music.search(query)),
+                  ActionChip(
+                    label: Text(query),
+                    onPressed: () => music.search(query),
+                  ),
               ],
             ),
           ),

@@ -20,8 +20,8 @@ import '../core/constants.dart';
 /// La parte nativa está en `MainActivity.kt`.
 class PlayerWindow extends ChangeNotifier {
   PlayerWindow({MethodChannel? channel})
-      : _channel = channel ??
-            const MethodChannel(AppConstants.playerWindowChannelName) {
+    : _channel =
+          channel ?? const MethodChannel(AppConstants.playerWindowChannelName) {
     _channel.setMethodCallHandler(_handle);
   }
 

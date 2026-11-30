@@ -47,6 +47,7 @@ abstract final class AppConstants {
   /// Cada búsqueda cuesta 100 unidades del cupo diario (10 000), así que se
   /// guardan una semana en el teléfono.
   static const Duration youtubeSearchCacheTtl = Duration(days: 7);
+
   /// Las playlists de los mixes cambian poco: se guardan 3 días.
   static const Duration youtubePlaylistCacheTtl = Duration(days: 3);
   static const int youtubeSearchResults = 20;
@@ -110,7 +111,8 @@ abstract final class AppConstants {
 
   /// Canal de `MainActivity.kt` para la ventana del reproductor de música:
   /// ventana flotante (picture-in-picture) y pantalla bloqueada.
-  static const String playerWindowChannelName = 'com.radiosperumix.app/player_window';
+  static const String playerWindowChannelName =
+      'com.radiosperumix.app/player_window';
 
   /// Canal de `MainActivity.kt` para la búsqueda por voz.
   static const String voiceChannelName = 'com.radiosperumix.app/voice';

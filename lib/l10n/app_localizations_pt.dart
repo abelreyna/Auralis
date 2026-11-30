@@ -653,4 +653,350 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get licenses => 'Licenças';
+
+  @override
+  String get account => 'Conta';
+
+  @override
+  String get myAccount => 'Minha conta';
+
+  @override
+  String get signInWithGoogle => 'Continuar com o Google';
+
+  @override
+  String get accountBenefitsTitle => 'Sua música em todos os seus celulares';
+
+  @override
+  String get accountBenefits =>
+      'Entre com o Google e suas playlists e rádios favoritas ficam salvas na sua conta. Entre em outro celular e elas estarão prontas.';
+
+  @override
+  String get syncSynced => 'Sincronizado';
+
+  @override
+  String get syncSyncing => 'Sincronizando…';
+
+  @override
+  String get syncError =>
+      'Não sincronizado. Vai tentar de novo na próxima alteração.';
+
+  @override
+  String get profile => 'Perfil';
+
+  @override
+  String get firstName => 'Nome';
+
+  @override
+  String get lastName => 'Sobrenome';
+
+  @override
+  String get email => 'E-mail';
+
+  @override
+  String memberSince(String date) {
+    return 'Membro desde $date';
+  }
+
+  @override
+  String get changePhoto => 'Alterar foto';
+
+  @override
+  String get chooseFromGallery => 'Escolher da galeria';
+
+  @override
+  String get useGooglePhoto => 'Usar a foto do Google';
+
+  @override
+  String get profileSaved => 'Perfil salvo';
+
+  @override
+  String get savedInAccount => 'Salvo na sua conta';
+
+  @override
+  String playlistCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count playlists',
+      one: '1 playlist',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String favoriteCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count rádios favoritas',
+      one: '1 rádio favorita',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get signOut => 'Sair';
+
+  @override
+  String get signOutTitle => 'Sair da conta?';
+
+  @override
+  String get signOutMessage =>
+      'Suas playlists e favoritas continuam salvas na sua conta. Também removemos deste celular?';
+
+  @override
+  String get signOutKeep => 'Manter aqui';
+
+  @override
+  String get signOutClear => 'Remover';
+
+  @override
+  String get deleteAccount => 'Excluir conta';
+
+  @override
+  String get deleteAccountTitle => 'Excluir sua conta?';
+
+  @override
+  String get deleteAccountMessage =>
+      'Seu perfil e as playlists e favoritas salvas na nuvem serão excluídos para sempre. O que está neste celular continua. Não dá para desfazer.';
+
+  @override
+  String get accountDeleted => 'Sua conta foi excluída';
+
+  @override
+  String signedInAs(String name) {
+    return 'Olá, $name! Suas playlists e favoritas já ficam salvas na sua conta.';
+  }
+
+  @override
+  String get signInNetworkError => 'Sem conexão com a internet. Tente de novo.';
+
+  @override
+  String get signInConfigError =>
+      'O Google não reconhece esta versão do app. Instale pelo Google Play.';
+
+  @override
+  String get accountActionFailed =>
+      'Não foi possível concluir. Verifique sua conexão e tente de novo.';
+
+  @override
+  String get accountDataNote =>
+      'Guardamos seu nome, e-mail, foto, playlists e rádios favoritas só para sincronizá-los entre seus celulares. Você pode excluir sua conta quando quiser.';
+
+  @override
+  String get accountPhoto => 'Foto do perfil';
+
+  @override
+  String tourProgress(int current, int total) {
+    return '$current de $total';
+  }
+
+  @override
+  String get tourNext => 'Próximo';
+
+  @override
+  String get tourSkip => 'Pular';
+
+  @override
+  String get tourFinish => 'Pronto';
+
+  @override
+  String get tourWelcomeTitle => 'Vamos te mostrar o app';
+
+  @override
+  String get tourWelcomeBody =>
+      'Um passeio rápido por cada botão. Toque em \"Próximo\" para avançar ou em \"Pular\" se já conhece.';
+
+  @override
+  String get tourModeTitle => 'Rádios ou música';
+
+  @override
+  String get tourModeBody =>
+      'Este botão alterna entre as rádios ao vivo e sua música do YouTube. Início, Buscar e a terceira aba mudam junto.';
+
+  @override
+  String get tourSearchTitle => 'Buscar';
+
+  @override
+  String get tourSearchBody => 'Esta lupa abre a busca de rádios ou músicas.';
+
+  @override
+  String get tourAccountTitle => 'Sua conta';
+
+  @override
+  String get tourAccountBody =>
+      'Sua foto: aqui você muda sua foto e seu nome, e vê que suas playlists e favoritas estão salvas na sua conta do Google.';
+
+  @override
+  String get tourAccountSignedOutBody =>
+      'Aqui você entra com o Google para salvar suas playlists e favoritas na sua conta e tê-las em qualquer celular.';
+
+  @override
+  String get tourCountryTitle => 'País das rádios';
+
+  @override
+  String get tourCountryBody =>
+      'Este botão escolhe de que país são as rádios: o seu ou qualquer outro do mundo.';
+
+  @override
+  String get tourLiveTitle => 'Rádios ao vivo';
+
+  @override
+  String get tourLiveBody =>
+      'Toque em uma rádio para ouvir. Ela continua tocando com a tela apagada e você controla pela notificação.';
+
+  @override
+  String get tourGenresTitle => 'Gêneros';
+
+  @override
+  String get tourGenresBody =>
+      'Toque em um gênero para ver só essas rádios: notícias, cumbia, salsa e mais. Toque de novo para tirar.';
+
+  @override
+  String get tourVoiceTitle => 'Buscar e por voz';
+
+  @override
+  String get tourVoiceBody =>
+      'Nesta aba você digita o nome de uma rádio ou música, ou toca no microfone e fala em voz alta.';
+
+  @override
+  String get tourLibraryTitle => 'Favoritos e Meu Mix';
+
+  @override
+  String get tourLibraryBody =>
+      'Em Rádios esta aba guarda suas rádios favoritas (toque no coração de uma rádio). Em Música é Meu Mix: suas playlists e o que você ouviu.';
+
+  @override
+  String get tourSettingsTitle => 'Ajustes';
+
+  @override
+  String get tourSettingsBody =>
+      'Tema claro ou escuro, idioma, país, sua conta e este manual, caso queira ver de novo.';
+
+  @override
+  String get tourDoneTitle => 'Tudo pronto!';
+
+  @override
+  String get tourDoneBody =>
+      'Com sua conta do Google, suas playlists e rádios favoritas ficam salvas na nuvem: entre em outro celular e elas estarão prontas. Este passeio está em Ajustes → Manual do usuário.';
+
+  @override
+  String get tourDoneBodyNoAccount =>
+      'Você já conhece o principal. Este passeio está em Ajustes → Manual do usuário.';
+
+  @override
+  String welcomeTitle(String appName) {
+    return 'Boas-vindas ao $appName';
+  }
+
+  @override
+  String get welcomeSubtitle =>
+      'Rádios ao vivo e sua música do YouTube, em um só lugar.';
+
+  @override
+  String get welcomeRadiosTitle => 'Rádios ao vivo';
+
+  @override
+  String get welcomeRadiosBody =>
+      'Do Peru e do mundo, tocando mesmo com a tela apagada.';
+
+  @override
+  String get welcomeMusicTitle => 'Sua música';
+
+  @override
+  String get welcomeMusicBody =>
+      'Mixes com músicas oficiais e playlists próprias com o que você buscar no YouTube.';
+
+  @override
+  String get welcomeCloudTitle => 'Em todos os seus celulares';
+
+  @override
+  String get welcomeCloudBody =>
+      'Entre com o Google: suas playlists e favoritas ficam salvas na sua conta e te esperam em qualquer celular.';
+
+  @override
+  String get notNow => 'Agora não';
+
+  @override
+  String get getStarted => 'Começar';
+
+  @override
+  String get userManual => 'Manual do usuário';
+
+  @override
+  String get replayTour => 'Ver o passeio de novo';
+
+  @override
+  String get manualIntro =>
+      'Tudo o que você pode fazer no Auralis. Se preferir, o passeio guiado mostra cada botão na tela.';
+
+  @override
+  String get manualRadiosTitle => 'Rádios ao vivo';
+
+  @override
+  String get manualRadiosBody =>
+      'No Início, com \"Rádios\" escolhido, toque em qualquer rádio para ouvir. Ela continua tocando se você sair do app ou apagar a tela, e você pausa ou para pela notificação. Puxe a lista para baixo para atualizá-la.';
+
+  @override
+  String get manualCountryTitle => 'Países, gêneros e regiões';
+
+  @override
+  String get manualCountryBody =>
+      'O botão com a bandeira escolhe de que país são as rádios. Gêneros e regiões filtram a lista; toque de novo para tirar.';
+
+  @override
+  String get manualMusicTitle => 'Música do YouTube';
+
+  @override
+  String get manualMusicBody =>
+      'Escolha \"Música\" no topo. Toque em um mix para ouvir músicas oficiais sem parar, ou busque a que quiser. Como o YouTube exige, o vídeo sempre aparece e pausa se você sair do app; ao sair ele pode continuar numa janelinha flutuante.';
+
+  @override
+  String get manualSearchTitle => 'Busca e busca por voz';
+
+  @override
+  String get manualSearchBody =>
+      'Em Buscar digite o nome de uma rádio ou música, ou toque no microfone e fale em voz alta. Em Rádios você também vê os gêneros recomendados.';
+
+  @override
+  String get manualFavoritesTitle => 'Meus favoritos';
+
+  @override
+  String get manualFavoritesBody =>
+      'Toque no coração de uma rádio para salvá-la. Você as encontra na aba Favoritos quando está em Rádios.';
+
+  @override
+  String get manualPlaylistsTitle => 'Playlists e Meu Mix';
+
+  @override
+  String get manualPlaylistsBody =>
+      'Com \"+ Playlist\" você salva uma música nas suas playlists, até a que toca na rádio. Em Meu Mix você toca, em ordem ou aleatório, e pode reordenar, renomear ou excluir.';
+
+  @override
+  String get manualPlayerTitle => 'Player e temporizador';
+
+  @override
+  String get manualPlayerBody =>
+      'Toque no player embaixo para abri-lo. Dali você compartilha a rádio, marca como favorita ou põe o temporizador para desligar sozinha.';
+
+  @override
+  String get manualLockTitle => 'Cadeado';
+
+  @override
+  String get manualLockBody =>
+      'Enquanto a música toca, o cadeado bloqueia a tela para nada ser tocado sem querer. Mantenha pressionado o cadeado para desbloquear. Respeita o brilho do seu celular.';
+
+  @override
+  String get manualAccountTitle => 'Conta do Google';
+
+  @override
+  String get manualAccountBody =>
+      'Entre com o Google para salvar suas playlists e rádios favoritas na sua conta. Em outro celular, entre com a mesma conta e elas estarão prontas. Em Minha conta você muda sua foto e nome, sai ou exclui a conta.';
+
+  @override
+  String get manualSettingsTitle => 'Ajustes';
+
+  @override
+  String get manualSettingsBody =>
+      'Tema claro ou escuro, idioma, país das rádios, compartilhar o app, política de privacidade e Sobre, com o contato de suporte.';
 }

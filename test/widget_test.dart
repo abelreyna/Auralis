@@ -3,14 +3,19 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:auralis/core/constants.dart';
 import 'package:auralis/main.dart';
+import 'package:auralis/providers/account_provider.dart';
 import 'package:auralis/providers/language_provider.dart';
 import 'package:auralis/providers/music_provider.dart';
+import 'package:auralis/providers/onboarding_provider.dart';
 import 'package:auralis/providers/radio_provider.dart';
 import 'package:auralis/services/music_video_controller.dart';
+import 'package:auralis/services/account_service.dart';
 import 'package:auralis/services/radio_api_service.dart';
 import 'package:auralis/services/share_service.dart';
 import 'package:auralis/services/storage_service.dart';
+import 'package:auralis/ui/screens/manual_screen.dart';
 import 'package:auralis/ui/screens/mix_screen.dart';
+import 'package:auralis/ui/widgets/account_widgets.dart';
 import 'package:auralis/ui/widgets/genre_card.dart';
 import 'package:auralis/ui/widgets/glass.dart';
 import 'package:auralis/ui/widgets/live_station_tile.dart';
@@ -31,6 +36,7 @@ void main() {
   late LanguageProvider language;
   late FakeDeviceService device;
   late StorageService storage;
+  late AccountProvider account;
 
   /// Idioma del teléfono en las pruebas: español del Perú, salvo que la
   /// prueba lo cambie antes de abrir la app.
@@ -50,11 +56,25 @@ void main() {
       player: player,
       device: device,
     );
-    music = createMusicProvider(storage: storage, youtube: youtube, video: video);
+    music = createMusicProvider(
+      storage: storage,
+      youtube: youtube,
+      video: video,
+    );
     linkPlayers(radio: provider, music: music);
   });
 
-  Future<void> pumpApp(WidgetTester tester) async {
+  /// Abre la app. Con [accountService] hay cuenta de Google; sin él, la app
+  /// es como si se hubiera compilado sin Firebase.
+  Future<void> pumpApp(
+    WidgetTester tester, {
+    AccountService? accountService,
+    bool firstLaunch = false,
+  }) async {
+    if (!firstLaunch) {
+      await storage.saveWelcomeSeen();
+      await storage.saveTourSeen();
+    }
     // Pantalla de teléfono muy alta para que toda la lista quede visible.
     tester.view.physicalSize = const Size(1080, 5000);
     tester.view.devicePixelRatio = 2.5;
@@ -67,14 +87,27 @@ void main() {
     addTearDown(language.dispose);
     await tester.runAsync(provider.loadStations);
     await tester.runAsync(music.loadMixes);
-    await tester.runAsync(() => provider.loadCountryNames(language.languageCode));
-    await tester.pumpWidget(AuralisApp(
-      provider: provider,
+    await tester.runAsync(
+      () => provider.loadCountryNames(language.languageCode),
+    );
+    account = AccountProvider(
+      service: accountService,
+      radio: provider,
       music: music,
-      language: language,
-      shareService: ShareService(),
-      device: device,
-    ));
+      uploadDelay: Duration.zero,
+    )..start();
+    addTearDown(account.dispose);
+    await tester.pumpWidget(
+      AuralisApp(
+        provider: provider,
+        music: music,
+        language: language,
+        account: account,
+        onboarding: OnboardingProvider(storage: storage),
+        shareService: ShareService(),
+        device: device,
+      ),
+    );
     await tester.pumpAndSettle();
   }
 
@@ -98,7 +131,8 @@ void main() {
     List<Map<Object?, Object?>> pip,
     List<Map<Object?, Object?>> screensaver,
     Future<void> Function(String method, Object? arguments) fromAndroid,
-  }) mockPlayerWindow(WidgetTester tester) {
+  })
+  mockPlayerWindow(WidgetTester tester) {
     const channel = MethodChannel(AppConstants.playerWindowChannelName);
     final messenger = tester.binding.defaultBinaryMessenger;
     final pip = <Map<Object?, Object?>>[];
@@ -118,8 +152,9 @@ void main() {
     Future<void> fromAndroid(String method, Object? arguments) async {
       await messenger.handlePlatformMessage(
         AppConstants.playerWindowChannelName,
-        const StandardMethodCodec()
-            .encodeMethodCall(MethodCall(method, arguments)),
+        const StandardMethodCodec().encodeMethodCall(
+          MethodCall(method, arguments),
+        ),
         (_) {},
       );
       await tester.pump();
@@ -150,8 +185,9 @@ void main() {
   const unlockHint = 'Mantén presionado el candado para desbloquear';
 
   group('radios', () {
-    testWidgets('Inicio muestra Radios en Vivo, los géneros y el catálogo',
-        (tester) async {
+    testWidgets('Inicio muestra Radios en Vivo, los géneros y el catálogo', (
+      tester,
+    ) async {
       await pumpApp(tester);
 
       for (final label in ['Inicio', 'Buscar', 'Favoritos', 'Ajustes']) {
@@ -196,8 +232,9 @@ void main() {
       );
     });
 
-    testWidgets('en Buscar, los géneros de radio filtran las emisoras',
-        (tester) async {
+    testWidgets('en Buscar, los géneros de radio filtran las emisoras', (
+      tester,
+    ) async {
       await pumpApp(tester);
       await openTab(tester, 'Buscar');
       expect(find.byType(MixCard), findsNothing);
@@ -218,8 +255,9 @@ void main() {
       expect(provider.selectedGenre, isNull);
     });
 
-    testWidgets('tocar una emisora la reproduce en el mini reproductor',
-        (tester) async {
+    testWidgets('tocar una emisora la reproduce en el mini reproductor', (
+      tester,
+    ) async {
       await pumpApp(tester);
 
       await tester.tap(find.widgetWithText(StationCard, 'Radio Moda'));
@@ -234,34 +272,38 @@ void main() {
       expect(find.byTooltip('Detener'), findsNothing);
     });
 
-    testWidgets('el reproductor muestra la canción y programa el temporizador',
-        (tester) async {
-      await pumpApp(tester);
+    testWidgets(
+      'el reproductor muestra la canción y programa el temporizador',
+      (tester) async {
+        await pumpApp(tester);
 
-      await tester.tap(find.widgetWithText(StationCard, 'RPP Noticias'));
-      await tester.pumpAndSettle();
-      player.emitNowPlaying('Programa de la mañana');
-      await tester.pumpAndSettle();
+        await tester.tap(find.widgetWithText(StationCard, 'RPP Noticias'));
+        await tester.pumpAndSettle();
+        player.emitNowPlaying('Programa de la mañana');
+        await tester.pumpAndSettle();
 
-      // Abre el reproductor a pantalla completa desde el mini reproductor.
-      await tester.tap(inMiniPlayer(find.textContaining('Programa de la mañana')));
-      await tester.pumpAndSettle();
-      expect(find.text('Escuchando ahora'), findsOneWidget);
-      expect(find.text('Programa de la mañana'), findsOneWidget);
-      expect(find.text('EN VIVO'), findsOneWidget);
+        // Abre el reproductor a pantalla completa desde el mini reproductor.
+        await tester.tap(
+          inMiniPlayer(find.textContaining('Programa de la mañana')),
+        );
+        await tester.pumpAndSettle();
+        expect(find.text('Escuchando ahora'), findsOneWidget);
+        expect(find.text('Programa de la mañana'), findsOneWidget);
+        expect(find.text('EN VIVO'), findsOneWidget);
 
-      await tester.tap(find.text('Temporizador de apagado'));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('30 minutos'));
-      await tester.pumpAndSettle();
-      expect(find.text('Se apagará en 30:00'), findsOneWidget);
+        await tester.tap(find.text('Temporizador de apagado'));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('30 minutos'));
+        await tester.pumpAndSettle();
+        expect(find.text('Se apagará en 30:00'), findsOneWidget);
 
-      // Al detener, el reproductor se cierra y vuelve al inicio.
-      await tester.tap(find.byTooltip('Detener'));
-      await tester.pumpAndSettle();
-      expect(find.text('Escuchando ahora'), findsNothing);
-      expect(find.text('Radios en Vivo'), findsOneWidget);
-    });
+        // Al detener, el reproductor se cierra y vuelve al inicio.
+        await tester.tap(find.byTooltip('Detener'));
+        await tester.pumpAndSettle();
+        expect(find.text('Escuchando ahora'), findsNothing);
+        expect(find.text('Radios en Vivo'), findsOneWidget);
+      },
+    );
 
     testWidgets('las favoritas aparecen en Mis favoritos', (tester) async {
       await pumpApp(tester);
@@ -270,10 +312,12 @@ void main() {
       expect(find.byType(StationCard), findsNothing);
 
       await openTab(tester, 'Inicio');
-      await tester.tap(find.descendant(
-        of: find.widgetWithText(StationCard, 'Radio Yaraví'),
-        matching: find.byTooltip('Agregar a favoritos'),
-      ));
+      await tester.tap(
+        find.descendant(
+          of: find.widgetWithText(StationCard, 'Radio Yaraví'),
+          matching: find.byTooltip('Agregar a favoritos'),
+        ),
+      );
       await tester.pumpAndSettle();
 
       // Un aviso lleva directo a Mis favoritos.
@@ -292,8 +336,9 @@ void main() {
   });
 
   group('música', () {
-    testWidgets('buscar una canción, escucharla y guardarla en una playlist',
-        (tester) async {
+    testWidgets('buscar una canción, escucharla y guardarla en una playlist', (
+      tester,
+    ) async {
       await pumpApp(tester);
       await openTab(tester, 'Buscar');
       await tester.tap(find.text('Música'));
@@ -317,20 +362,27 @@ void main() {
       expect(video.loaded, ['vid_motor']);
       video.emit(VideoState.playing);
       await tester.pumpAndSettle();
-      expect(inMiniPlayer(find.text('Grupo 5 - Motor y Motivo')), findsOneWidget);
+      expect(
+        inMiniPlayer(find.text('Grupo 5 - Motor y Motivo')),
+        findsOneWidget,
+      );
       expect(inMiniPlayer(find.byTooltip('Pausar')), findsOneWidget);
 
       // «+» → Nueva playlist.
-      await tester.tap(find.descendant(
-        of: motor,
-        matching: find.byTooltip('Agregar a playlist'),
-      ));
+      await tester.tap(
+        find.descendant(
+          of: motor,
+          matching: find.byTooltip('Agregar a playlist'),
+        ),
+      );
       await tester.pumpAndSettle();
       await tester.tap(find.text('Nueva playlist'));
       await tester.pumpAndSettle();
       await tester.enterText(
         find.descendant(
-            of: find.byType(AlertDialog), matching: find.byType(TextField)),
+          of: find.byType(AlertDialog),
+          matching: find.byType(TextField),
+        ),
         'Para bailar',
       );
       await tester.tap(find.text('Crear'));
@@ -344,12 +396,15 @@ void main() {
       await tester.tap(find.text('Para bailar'));
       await tester.pumpAndSettle();
       expect(find.text('Reproducir'), findsOneWidget);
-      expect(find.widgetWithText(SongTile, 'Grupo 5 - Motor y Motivo'),
-          findsOneWidget);
+      expect(
+        find.widgetWithText(SongTile, 'Grupo 5 - Motor y Motivo'),
+        findsOneWidget,
+      );
     });
 
-    testWidgets('la música detiene la radio y la radio cierra la música',
-        (tester) async {
+    testWidgets('la música detiene la radio y la radio cierra la música', (
+      tester,
+    ) async {
       await pumpApp(tester);
 
       await tester.tap(find.widgetWithText(StationCard, 'Radio Moda'));
@@ -384,7 +439,9 @@ void main() {
       expect(find.byType(MixScreen), findsOneWidget);
       expect(find.text('2 canciones · orden nuevo cada vez'), findsOneWidget);
       final tiles = find.descendant(
-          of: find.byType(MixScreen), matching: find.byType(SongTile));
+        of: find.byType(MixScreen),
+        matching: find.byType(SongTile),
+      );
       expect(tiles, findsNWidgets(2));
       expect(video.loaded, isEmpty);
 
@@ -428,8 +485,7 @@ void main() {
       // Android abre una ventanita de 156 × 156 puntos: solo se ve el video,
       // de borde a borde, y la música no se pausa.
       await fromAndroid('pipChanged', true);
-      tester.binding
-          .handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
       tester.view.physicalSize = const Size(390, 390);
       await tester.pumpAndSettle();
       expect(video.pauses, 0);
@@ -440,8 +496,10 @@ void main() {
       // para entrar.
       final view = find.byKey(FakeMusicVideoController.videoViewKey);
       expect(tester.getSize(view), const Size(200, 200));
-      expect(tester.getRect(view),
-          rectMoreOrLessEquals(const Rect.fromLTWH(0, 0, 156, 156)));
+      expect(
+        tester.getRect(view),
+        rectMoreOrLessEquals(const Rect.fromLTWH(0, 0, 156, 156)),
+      );
 
       // Botones de la ventanita.
       await fromAndroid('action', 'toggle');
@@ -512,8 +570,9 @@ void main() {
       expect(find.byTooltip('Cerrar música'), findsOneWidget);
     });
 
-    testWidgets('el candado de la ventanita bloquea la pantalla al volver',
-        (tester) async {
+    testWidgets('el candado de la ventanita bloquea la pantalla al volver', (
+      tester,
+    ) async {
       final window = mockPlayerWindow(tester);
       await pumpApp(tester);
       await playCumbiaMix(tester);
@@ -536,22 +595,29 @@ void main() {
       expect(find.text(unlockHint), findsNothing);
     });
 
-    testWidgets('el botón Repetir del mini reproductor repite la canción',
-        (tester) async {
+    testWidgets('el botón Repetir del mini reproductor repite la canción', (
+      tester,
+    ) async {
       await pumpApp(tester);
       await playCumbiaMix(tester);
 
       await tester.tap(inMiniPlayer(find.byTooltip('Repetir esta canción')));
       await tester.pump();
       expect(music.repeat, MusicRepeat.one);
-      expect(inMiniPlayer(find.byIcon(Icons.repeat_one_rounded)), findsOneWidget);
+      expect(
+        inMiniPlayer(find.byIcon(Icons.repeat_one_rounded)),
+        findsOneWidget,
+      );
       // Ningún aviso tapa el video.
       expect(find.byType(SnackBar), findsNothing);
 
       await tester.tap(inMiniPlayer(find.byTooltip('Quitar repetir')));
       await tester.pump();
       expect(music.repeat, MusicRepeat.off);
-      expect(inMiniPlayer(find.byTooltip('Repetir esta canción')), findsOneWidget);
+      expect(
+        inMiniPlayer(find.byTooltip('Repetir esta canción')),
+        findsOneWidget,
+      );
       await tester.pumpAndSettle();
     });
 
@@ -681,8 +747,9 @@ void main() {
       expect(find.byType(MixCard), findsNWidgets(2));
     });
 
-    testWidgets('la voz pausa la radio mientras se habla y busca emisoras',
-        (tester) async {
+    testWidgets('la voz pausa la radio mientras se habla y busca emisoras', (
+      tester,
+    ) async {
       await pumpApp(tester);
       await tester.tap(find.widgetWithText(StationCard, 'RPP Noticias'));
       await tester.pumpAndSettle();
@@ -704,23 +771,33 @@ void main() {
       device.voiceAvailable = false;
       await tester.tap(find.byTooltip('Buscar por voz'));
       await tester.pumpAndSettle();
-      expect(find.text('La búsqueda por voz no está disponible en este '
-          'teléfono.'), findsOneWidget);
+      expect(
+        find.text(
+          'La búsqueda por voz no está disponible en este '
+          'teléfono.',
+        ),
+        findsOneWidget,
+      );
     });
 
-    testWidgets('dentro de una categoría se buscan sus canciones',
-        (tester) async {
+    testWidgets('dentro de una categoría se buscan sus canciones', (
+      tester,
+    ) async {
       await pumpApp(tester);
       await showMode(tester, 'Música');
       await tester.tap(find.widgetWithText(MixCard, 'Cumbia peruana'));
       await tester.pumpAndSettle();
       final tiles = find.descendant(
-          of: find.byType(MixScreen), matching: find.byType(SongTile));
+        of: find.byType(MixScreen),
+        matching: find.byType(SongTile),
+      );
       expect(tiles, findsNWidgets(2));
 
       await tester.enterText(
         find.descendant(
-            of: find.byType(MixScreen), matching: find.byType(TextField)),
+          of: find.byType(MixScreen),
+          matching: find.byType(TextField),
+        ),
         'paloma',
       );
       await tester.pumpAndSettle();
@@ -739,14 +816,266 @@ void main() {
 
       // También por voz.
       device.voiceText = 'motor';
-      await tester.tap(find.descendant(
-        of: find.byType(MixScreen),
-        matching: find.byTooltip('Buscar por voz'),
-      ));
+      await tester.tap(
+        find.descendant(
+          of: find.byType(MixScreen),
+          matching: find.byTooltip('Buscar por voz'),
+        ),
+      );
       await tester.pumpAndSettle();
       expect(tiles, findsOneWidget);
-      expect(find.widgetWithText(SongTile, 'Grupo 5 - Motor y Motivo'),
-          findsOneWidget);
+      expect(
+        find.widgetWithText(SongTile, 'Grupo 5 - Motor y Motivo'),
+        findsOneWidget,
+      );
+    });
+  });
+
+  group('cuenta de Google', () {
+    testWidgets('sin Firebase no se muestra nada de la cuenta', (tester) async {
+      await pumpApp(tester);
+      expect(find.byType(AccountButton), findsNothing);
+      expect(find.byTooltip('Modo claro'), findsOneWidget);
+      await openTab(tester, 'Ajustes');
+      expect(find.text('Cuenta'), findsNothing);
+      expect(find.byType(SignInCard), findsNothing);
+    });
+
+    testWidgets('iniciar sesión desde Ajustes y editar el perfil', (
+      tester,
+    ) async {
+      final cloud = FakeAccountService();
+      await pumpApp(tester, accountService: cloud);
+      await openTab(tester, 'Ajustes');
+      expect(find.text('Cuenta'), findsOneWidget);
+      expect(find.byType(SignInCard), findsOneWidget);
+
+      await tester.tap(find.text('Continuar con Google'));
+      await tester.pumpAndSettle();
+      expect(
+        find.text(
+          '¡Hola, Ana! Tus playlists y favoritas ya se guardan en tu cuenta.',
+        ),
+        findsOneWidget,
+      );
+      expect(find.byType(SignInCard), findsNothing);
+      expect(find.text('Ana María Quispe Rojas'), findsOneWidget);
+      expect(find.text('ana@example.com'), findsOneWidget);
+
+      // El perfil: nombre y apellido editables, el correo no.
+      await tester.tap(find.text('Ana María Quispe Rojas'));
+      await tester.pumpAndSettle();
+      expect(find.text('Mi cuenta'), findsOneWidget);
+      expect(find.text('Miembro desde noviembre de 2026'), findsOneWidget);
+      expect(find.text('Sincronizado'), findsOneWidget);
+      await tester.enterText(find.widgetWithText(TextField, 'Nombre'), 'Anita');
+      await tester.enterText(
+        find.widgetWithText(TextField, 'Apellido'),
+        'Quispe',
+      );
+      await tester.pump();
+      await tester.tap(find.text('Guardar'));
+      await tester.pumpAndSettle();
+      expect(find.text('Perfil guardado'), findsOneWidget);
+      expect(cloud.profiles['uid-ana']!.fullName, 'Anita Quispe');
+      expect(find.text('Anita Quispe'), findsOneWidget);
+
+      // Cerrar sesión y dejar todo en el teléfono.
+      await tester.tap(find.text('Cerrar sesión'));
+      await tester.pumpAndSettle();
+      expect(find.text('¿Cerrar sesión?'), findsOneWidget);
+      await tester.tap(find.text('Dejarlas aquí'));
+      await tester.pumpAndSettle();
+      expect(account.isSignedIn, isFalse);
+      expect(find.text('Mi cuenta'), findsNothing);
+      expect(find.byType(SignInCard), findsOneWidget);
+    });
+
+    testWidgets('el botón de la cuenta en Inicio invita a iniciar sesión', (
+      tester,
+    ) async {
+      final cloud = FakeAccountService()..nextUser = null;
+      await pumpApp(tester, accountService: cloud);
+      await tester.tap(find.byTooltip('Continuar con Google'));
+      await tester.pumpAndSettle();
+      expect(find.text('Tu música, en todos tus teléfonos'), findsOneWidget);
+
+      // Si se cierra el selector de Google, no pasa nada.
+      await tester.tap(
+        find.widgetWithText(FilledButton, 'Continuar con Google'),
+      );
+      await tester.pumpAndSettle();
+      expect(account.isSignedIn, isFalse);
+
+      cloud.nextUser = FakeAccountService().nextUser;
+      await tester.tap(
+        find.widgetWithText(FilledButton, 'Continuar con Google'),
+      );
+      await tester.pumpAndSettle();
+      expect(account.isSignedIn, isTrue);
+      // La hoja se cierra y el botón ya muestra la foto.
+      expect(find.text('Tu música, en todos tus teléfonos'), findsNothing);
+      expect(find.byTooltip('Mi cuenta'), findsOneWidget);
+    });
+
+    testWidgets('eliminar la cuenta pide confirmación', (tester) async {
+      final cloud = FakeAccountService();
+      await pumpApp(tester, accountService: cloud);
+      await tester.runAsync(account.signIn);
+      await tester.pumpAndSettle();
+      await tester.tap(find.byTooltip('Mi cuenta'));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('Eliminar cuenta'));
+      await tester.pumpAndSettle();
+      expect(find.text('¿Eliminar tu cuenta?'), findsOneWidget);
+      await tester.tap(find.text('Cancelar'));
+      await tester.pumpAndSettle();
+      expect(account.isSignedIn, isTrue);
+
+      await tester.tap(find.text('Eliminar cuenta'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.widgetWithText(FilledButton, 'Eliminar cuenta'));
+      await tester.pumpAndSettle();
+      expect(account.isSignedIn, isFalse);
+      expect(cloud.profiles, isEmpty);
+      expect(find.text('Tu cuenta se eliminó'), findsOneWidget);
+    });
+  });
+
+  group('primera vez', () {
+    /// Títulos del recorrido, de principio a fin, tocando «Siguiente».
+    Future<List<String>> walkTour(WidgetTester tester) async {
+      final titles = <String>[];
+      for (var i = 0; i < 20; i++) {
+        final card = find.textContaining(RegExp(r'^\d+ de \d+$'));
+        if (card.evaluate().isEmpty) break;
+        final row = find.ancestor(of: card, matching: find.byType(Row)).first;
+        final title = tester
+            .widgetList<Text>(
+              find.descendant(of: row, matching: find.byType(Text)),
+            )
+            .map((text) => text.data)
+            .firstWhere(
+              (text) => text != null && !RegExp(r'^\d').hasMatch(text),
+            )!;
+        titles.add(title);
+        final next = find.text('Siguiente');
+        await tester.tap(next.evaluate().isEmpty ? find.text('Listo') : next);
+        await tester.pumpAndSettle();
+      }
+      return titles;
+    }
+
+    testWidgets('bienvenida con «Ahora no» y después el recorrido', (
+      tester,
+    ) async {
+      await pumpApp(
+        tester,
+        accountService: FakeAccountService(),
+        firstLaunch: true,
+      );
+      expect(find.text('Bienvenido a Auralis'), findsOneWidget);
+      expect(find.text('En todos tus teléfonos'), findsOneWidget);
+      expect(find.text('Continuar con Google'), findsOneWidget);
+
+      await tester.tap(find.text('Ahora no'));
+      await tester.pumpAndSettle();
+      expect(find.text('Bienvenido a Auralis'), findsNothing);
+      expect(account.isSignedIn, isFalse);
+
+      // El recorrido empieza solo.
+      expect(find.text('Te mostramos la app'), findsOneWidget);
+      expect(find.text('1 de 11'), findsOneWidget);
+      await tester.tap(find.text('Siguiente'));
+      await tester.pumpAndSettle();
+      expect(find.text('Radios o música'), findsOneWidget);
+      expect(find.text('2 de 11'), findsOneWidget);
+
+      // «Omitir» lo cierra y no vuelve a salir.
+      await tester.tap(find.text('Omitir'));
+      await tester.pumpAndSettle();
+      expect(find.text('Radios o música'), findsNothing);
+      expect(storage.getWelcomeSeen(), isTrue);
+      expect(storage.getTourSeen(), isTrue);
+    });
+
+    testWidgets('al vincular Google, el recorrido explica cada botón', (
+      tester,
+    ) async {
+      await pumpApp(
+        tester,
+        accountService: FakeAccountService(),
+        firstLaunch: true,
+      );
+      await tester.tap(find.text('Continuar con Google'));
+      await tester.pumpAndSettle();
+      expect(account.isSignedIn, isTrue);
+
+      expect(await walkTour(tester), [
+        'Te mostramos la app',
+        'Radios o música',
+        'Buscar',
+        'Tu cuenta',
+        'País de las radios',
+        'Radios en vivo',
+        'Géneros',
+        'Buscar y por voz',
+        'Favoritos y Mi Mix',
+        'Ajustes',
+        '¡Todo listo!',
+      ]);
+      expect(find.text('¡Todo listo!'), findsNothing);
+      expect(storage.getTourSeen(), isTrue);
+    });
+
+    testWidgets('sin cuenta, la bienvenida solo dice «Empezar»', (
+      tester,
+    ) async {
+      await pumpApp(tester, firstLaunch: true);
+      expect(find.text('Continuar con Google'), findsNothing);
+      expect(find.text('En todos tus teléfonos'), findsNothing);
+      await tester.tap(find.text('Empezar'));
+      await tester.pumpAndSettle();
+
+      final titles = await walkTour(tester);
+      expect(titles, isNot(contains('Tu cuenta')));
+      expect(titles.first, 'Te mostramos la app');
+      expect(titles.last, '¡Todo listo!');
+    });
+
+    testWidgets('el manual de usuario explica la app y repite el recorrido', (
+      tester,
+    ) async {
+      await pumpApp(tester);
+      await openTab(tester, 'Ajustes');
+      await tester.tap(find.text('Manual de usuario'));
+      await tester.pumpAndSettle();
+      final manualList = find.descendant(
+        of: find.byType(ManualScreen),
+        matching: find.byType(Scrollable),
+      );
+      for (final title in ['Radios en vivo', 'Música de YouTube', 'Candado']) {
+        await tester.scrollUntilVisible(
+          find.text(title),
+          200,
+          scrollable: manualList,
+        );
+        expect(find.text(title), findsOneWidget);
+      }
+      await tester.drag(manualList, const Offset(0, 3000));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('Ver el recorrido otra vez'));
+      await tester.pumpAndSettle();
+      expect(find.text('Te mostramos la app'), findsOneWidget);
+      // Vuelve a Inicio para señalar los botones.
+      await tester.tap(find.text('Siguiente'));
+      await tester.pumpAndSettle();
+      expect(find.text('Radios o música'), findsOneWidget);
+      await tester.tap(find.text('Omitir'));
+      await tester.pumpAndSettle();
+      expect(find.text('Radios en Vivo'), findsOneWidget);
     });
   });
 }

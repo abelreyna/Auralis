@@ -30,6 +30,8 @@ class StorageService {
   static const String _kRecentSearches = 'recent_searches';
   static const String _kUnplayableSongs = 'unplayable_songs';
   static const String _kYoutubeCache = 'youtube_cache';
+  static const String _kWelcomeSeen = 'welcome_seen';
+  static const String _kTourSeen = 'tour_seen';
 
   // ---------------------------------------------------------------------------
   // Favoritos
@@ -65,6 +67,18 @@ class StorageService {
       jsonEncode(favorites.map((station) => station.toJson()).toList()),
     );
   }
+
+  // ---------------------------------------------------------------------------
+  // Bienvenida y recorrido de la primera vez
+  // ---------------------------------------------------------------------------
+
+  bool getWelcomeSeen() => _prefs.getBool(_kWelcomeSeen) ?? false;
+
+  Future<void> saveWelcomeSeen() => _prefs.setBool(_kWelcomeSeen, true);
+
+  bool getTourSeen() => _prefs.getBool(_kTourSeen) ?? false;
+
+  Future<void> saveTourSeen() => _prefs.setBool(_kTourSeen, true);
 
   // ---------------------------------------------------------------------------
   // Tema
@@ -125,23 +139,26 @@ class StorageService {
   // Música: playlists, historial y búsquedas
   // ---------------------------------------------------------------------------
 
-  List<Playlist> getPlaylists() => _readList(_kPlaylists, Playlist.fromJson)
-      .where((playlist) => playlist.id.isNotEmpty)
-      .toList();
+  List<Playlist> getPlaylists() => _readList(
+    _kPlaylists,
+    Playlist.fromJson,
+  ).where((playlist) => playlist.id.isNotEmpty).toList();
 
   Future<void> savePlaylists(List<Playlist> playlists) => _prefs.setString(
-        _kPlaylists,
-        jsonEncode(playlists.map((playlist) => playlist.toJson()).toList()),
-      );
+    _kPlaylists,
+    jsonEncode(playlists.map((playlist) => playlist.toJson()).toList()),
+  );
 
   /// Canciones escuchadas, la más reciente primero.
-  List<Song> getRecentSongs() =>
-      _readList(_kRecentSongs, Song.fromJson).where((song) => song.isValid).toList();
+  List<Song> getRecentSongs() => _readList(
+    _kRecentSongs,
+    Song.fromJson,
+  ).where((song) => song.isValid).toList();
 
   Future<void> saveRecentSongs(List<Song> songs) => _prefs.setString(
-        _kRecentSongs,
-        jsonEncode(songs.map((song) => song.toJson()).toList()),
-      );
+    _kRecentSongs,
+    jsonEncode(songs.map((song) => song.toJson()).toList()),
+  );
 
   List<String> getRecentSearches() =>
       _prefs.getStringList(_kRecentSearches) ?? [];

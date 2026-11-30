@@ -53,17 +53,23 @@ void main() {
       final provider = await createProvider();
 
       provider.setGenre('Noticias');
-      expect(provider.filteredStations.map((s) => s.id),
-          ['pe_rpp_lima', 'pe_yaravi_arequipa']);
+      expect(provider.filteredStations.map((s) => s.id), [
+        'pe_rpp_lima',
+        'pe_yaravi_arequipa',
+      ]);
 
       provider.setRegion('Arequipa');
-      expect(provider.filteredStations.map((s) => s.id), ['pe_yaravi_arequipa']);
+      expect(provider.filteredStations.map((s) => s.id), [
+        'pe_yaravi_arequipa',
+      ]);
 
       // Volver a pulsar la misma región la quita.
       provider.setRegion('Arequipa');
       provider.setGenre(null);
       provider.setQuery('yarav');
-      expect(provider.filteredStations.map((s) => s.id), ['pe_yaravi_arequipa']);
+      expect(provider.filteredStations.map((s) => s.id), [
+        'pe_yaravi_arequipa',
+      ]);
 
       provider.setQuery('97.3');
       expect(provider.filteredStations.map((s) => s.id), ['pe_moda_lima']);
@@ -164,26 +170,35 @@ void main() {
     test('acepta enlaces web con /station/<id> o ?station=<id>', () {
       expect(
         DeepLinkService.stationIdFrom(
-            Uri.parse('https://radiosperumix.pe/station/pe_rpp_lima')),
+          Uri.parse('https://radiosperumix.pe/station/pe_rpp_lima'),
+        ),
         'pe_rpp_lima',
       );
       expect(
         DeepLinkService.stationIdFrom(
-            Uri.parse('https://radiosperumix.pe/?station=pe_moda_lima')),
+          Uri.parse('https://radiosperumix.pe/?station=pe_moda_lima'),
+        ),
         'pe_moda_lima',
       );
-      expect(DeepLinkService.stationIdFrom(Uri.parse('radiosperumix://otro')),
-          isNull);
+      expect(
+        DeepLinkService.stationIdFrom(Uri.parse('radiosperumix://otro')),
+        isNull,
+      );
     });
 
-    test('si llega antes de cargar el catálogo, reproduce al terminar', () async {
-      final provider = await createProvider(load: false);
-      await provider.handleDeepLink(Uri.parse('radiosperumix://station/pe_moda_lima'));
-      expect(player.played, isEmpty);
+    test(
+      'si llega antes de cargar el catálogo, reproduce al terminar',
+      () async {
+        final provider = await createProvider(load: false);
+        await provider.handleDeepLink(
+          Uri.parse('radiosperumix://station/pe_moda_lima'),
+        );
+        expect(player.played, isEmpty);
 
-      await provider.loadStations();
-      expect(player.played.single.id, 'pe_moda_lima');
-    });
+        await provider.loadStations();
+        expect(player.played.single.id, 'pe_moda_lima');
+      },
+    );
 
     test('busca en Radio Browser una emisora fuera de la lista', () async {
       final provider = await createProvider();

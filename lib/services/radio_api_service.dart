@@ -36,9 +36,9 @@ class RadioApiService {
     http.Client? client,
     AssetBundle? bundle,
     DateTime Function()? clock,
-  })  : _client = client ?? http.Client(),
-        _bundle = bundle ?? rootBundle,
-        _clock = clock ?? DateTime.now;
+  }) : _client = client ?? http.Client(),
+       _bundle = bundle ?? rootBundle,
+       _clock = clock ?? DateTime.now;
 
   final StorageService _storage;
   final http.Client _client;
@@ -70,15 +70,15 @@ class RadioApiService {
   /// Catálogo curado: primero GitHub, luego la última copia descargada y, si
   /// todo falla, el JSON empaquetado en la app.
   Future<(List<Station>, bool)> _loadCurated() => loadJsonWithFallback(
-        client: _client,
-        bundle: _bundle,
-        url: AppConstants.curatedJsonUrl,
-        assetPath: AppConstants.curatedAssetPath,
-        cached: _storage.getCuratedCache(),
-        saveCache: _storage.saveCuratedCache,
-        parse: parseCuratedJson,
-        isUsable: (stations) => stations.isNotEmpty,
-      );
+    client: _client,
+    bundle: _bundle,
+    url: AppConstants.curatedJsonUrl,
+    assetPath: AppConstants.curatedAssetPath,
+    cached: _storage.getCuratedCache(),
+    saveCache: _storage.saveCuratedCache,
+    parse: parseCuratedJson,
+    isUsable: (stations) => stations.isNotEmpty,
+  );
 
   /// Emisoras de un país en Radio Browser ordenadas por popularidad.
   /// Devuelve `null` si ningún servidor espejo respondió.
@@ -128,10 +128,12 @@ class RadioApiService {
         if (response.statusCode != 200) continue;
         final countries = parseCountriesJson(utf8.decode(response.bodyBytes));
         if (countries.isEmpty) continue;
-        await _storage.saveCountriesCache(jsonEncode({
-          'saved': _clock().millisecondsSinceEpoch,
-          'countries': [for (final country in countries) country.toJson()],
-        }));
+        await _storage.saveCountriesCache(
+          jsonEncode({
+            'saved': _clock().millisecondsSinceEpoch,
+            'countries': [for (final country in countries) country.toJson()],
+          }),
+        );
         return countries;
       } catch (_) {
         // Se prueba con el siguiente servidor espejo.
@@ -169,10 +171,11 @@ class RadioApiService {
     }
     if (decoded is! List) return const [];
     final byCode = <String, RadioCountry>{};
-    for (final country in decoded
-        .whereType<Map<String, dynamic>>()
-        .map(RadioCountry.fromRadioBrowser)
-        .where((country) => country.isValid)) {
+    for (final country
+        in decoded
+            .whereType<Map<String, dynamic>>()
+            .map(RadioCountry.fromRadioBrowser)
+            .where((country) => country.isValid)) {
       final previous = byCode[country.code];
       byCode[country.code] = previous == null
           ? country
@@ -183,8 +186,10 @@ class RadioApiService {
             );
     }
     return byCode.values
-        .where((country) =>
-            country.stationCount >= AppConstants.radioBrowserMinStations)
+        .where(
+          (country) =>
+              country.stationCount >= AppConstants.radioBrowserMinStations,
+        )
         .toList()
       ..sort((a, b) => b.stationCount.compareTo(a.stationCount));
   }
@@ -202,8 +207,9 @@ class RadioApiService {
             .get(uri, headers: _headers)
             .timeout(AppConstants.networkTimeout);
         if (response.statusCode == 200) {
-          final stations =
-              parseRadioBrowserJson(utf8.decode(response.bodyBytes));
+          final stations = parseRadioBrowserJson(
+            utf8.decode(response.bodyBytes),
+          );
           return stations.isEmpty ? null : stations.first;
         }
       } catch (_) {
@@ -296,8 +302,21 @@ class RadioApiService {
   }
 
   static const Set<String> _nameStopWords = {
-    'radio', 'fm', 'am', 'f', 'm', 'la', 'el', 'lima', 'peru', 'en', 'vivo',
-    'online', 'de', 'stereo', 'estereo',
+    'radio',
+    'fm',
+    'am',
+    'f',
+    'm',
+    'la',
+    'el',
+    'lima',
+    'peru',
+    'en',
+    'vivo',
+    'online',
+    'de',
+    'stereo',
+    'estereo',
   };
 
   /// Clave de comparación de un nombre: sin tildes, números, signos ni
@@ -305,10 +324,12 @@ class RadioApiService {
   static String nameKey(String name) {
     return normalizeText(name)
         .split(RegExp(r'[^a-z0-9]+'))
-        .where((word) =>
-            word.isNotEmpty &&
-            !_nameStopWords.contains(word) &&
-            int.tryParse(word) == null)
+        .where(
+          (word) =>
+              word.isNotEmpty &&
+              !_nameStopWords.contains(word) &&
+              int.tryParse(word) == null,
+        )
         .join(' ');
   }
 }

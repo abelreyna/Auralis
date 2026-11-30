@@ -42,9 +42,11 @@ class MixCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final glass = context.glass;
     final isCurrent = context.select<MusicProvider, bool>(
-        (p) => p.isActive && p.playingMix?.id == mix.id);
-    final preparing =
-        context.select<MusicProvider, bool>((p) => p.preparingMixId == mix.id);
+      (p) => p.isActive && p.playingMix?.id == mix.id,
+    );
+    final preparing = context.select<MusicProvider, bool>(
+      (p) => p.preparingMixId == mix.id,
+    );
 
     return SizedBox(
       width: 150,

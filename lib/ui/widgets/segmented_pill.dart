@@ -35,8 +35,10 @@ class SegmentedPill<T> extends StatelessWidget {
                 onTap: () => onChanged(value),
                 child: AnimatedContainer(
                   duration: const Duration(milliseconds: 200),
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 22, vertical: 8),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 22,
+                    vertical: 8,
+                  ),
                   decoration: BoxDecoration(
                     color: value == selected
                         ? glass.textPrimary.withValues(alpha: 0.16)

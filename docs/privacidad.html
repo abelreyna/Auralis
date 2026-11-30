@@ -7,14 +7,18 @@
   <link rel="icon" href="icon.png">
   <style>
     :root {
-      --bg: #ffffff;
-      --text: #1d1b1b;
-      --muted: #5c5555;
-      --accent: #d91023;
-      --card: #f6f1f1;
+      --bg: #f6f3ff;
+      --text: #14121f;
+      --muted: #575470;
+      --accent: #7c3aed;
+      --card: #ffffff;
+      --border: #e4dcfb;
     }
     @media (prefers-color-scheme: dark) {
-      :root { --bg: #121010; --text: #f3eded; --muted: #b9adad; --accent: #ff5a66; --card: #1f1a1a; }
+      :root {
+        --bg: #0a0e1a; --text: #f1eefc; --muted: #b3aecb; --accent: #c4a5ff;
+        --card: #151a2b; --border: #2a2f45;
+      }
     }
     body {
       margin: 0;
@@ -27,10 +31,17 @@
     header img { width: 64px; height: 64px; border-radius: 16px; }
     h1 { font-size: 1.6rem; margin: 0; line-height: 1.2; }
     h2 { font-size: 1.15rem; margin-top: 2rem; color: var(--accent); }
+    h3 { font-size: 1rem; margin-bottom: 0.25rem; }
     .muted { color: var(--muted); }
-    .card { background: var(--card); border-radius: 12px; padding: 12px 16px; }
+    .card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 14px; padding: 12px 16px;
+    }
     a { color: var(--accent); }
     li { margin-bottom: 4px; }
+    table { border-collapse: collapse; width: 100%; font-size: 0.95rem; }
+    th, td { text-align: left; vertical-align: top; padding: 8px; border-bottom: 1px solid var(--border); }
+    th { color: var(--muted); font-weight: 600; }
   </style>
 </head>
 <body>
@@ -39,63 +50,113 @@
     <img src="icon.png" alt="">
     <div>
       <h1>Política de privacidad</h1>
-      <div class="muted">Auralis (antes Radios Perú Mix) · Vigente desde el 30 de noviembre de 2026</div>
+      <div class="muted">Auralis (antes Radios Perú Mix) · Actualizada el 30 de noviembre de 2026</div>
     </div>
   </header>
 
   <p class="card">
-    <strong>En resumen:</strong> Auralis no pide registro, no recopila tus datos
-    personales, no usa analítica ni publicidad propia y guarda tus favoritos y playlists
-    solo en tu teléfono. La música se escucha con el reproductor oficial de YouTube, que
-    funciona según las reglas de Google (sección 5).
+    <strong>En resumen:</strong> puedes usar Auralis sin cuenta, y entonces tus favoritas y
+    playlists se guardan solo en tu teléfono. Si decides iniciar sesión con Google, guardamos
+    tu nombre, tu correo, tu foto, tus playlists y tus radios favoritas en la nube de Google
+    (Firebase) solo para tenerlos en todos tus teléfonos. No vendemos ni compartimos tus
+    datos, no usamos analítica ni publicidad propia, y puedes eliminar tu cuenta y sus
+    datos cuando quieras (<a href="#eliminar-cuenta">sección 4</a>). La música se escucha
+    con el reproductor oficial de YouTube, que funciona según las reglas de Google
+    (sección 6).
   </p>
 
   <h2>1. Quién es responsable</h2>
   <p>
-    Auralis («la app»), antes llamada Radios Perú Mix, es una aplicación gratuita desarrollada y publicada en
-    Google Play por <strong>Juan Abel Reyna Gonzales</strong> (desarrollador
-    <strong>ABELREYNA</strong> en Google Play). Para cualquier consulta
-    sobre privacidad, escríbenos por el canal indicado en la sección 10.
+    Auralis («la app»), antes llamada Radios Perú Mix, es una aplicación gratuita
+    desarrollada y publicada en Google Play por <strong>Juan Abel Reyna González</strong>,
+    Ingeniero Industrial (desarrollador <strong>ABELREYNA</strong> en Google Play). Para
+    cualquier consulta sobre privacidad escribe a
+    <a href="mailto:abel.reynago@gmail.com">abel.reynago@gmail.com</a>.
   </p>
 
-  <h2>2. Datos que la app no recopila</h2>
+  <h2>2. Cuenta de Google (opcional)</h2>
   <p>
-    La app no tiene cuentas de usuario ni inicio de sesión. No recopila, no vende y no
-    comparte tu nombre, correo, número de teléfono, contactos, ubicación exacta, fotos,
-    grabaciones de voz, identificadores de publicidad ni ningún otro dato personal.
-    Tampoco incluye herramientas propias de analítica ni de publicidad; los anuncios que
-    puedan aparecer en el reproductor de YouTube los pone YouTube (sección 5).
+    Iniciar sesión es opcional: toda la app funciona sin cuenta. Si tocas «Continuar con
+    Google», la app usa el inicio de sesión de Google y Firebase Authentication para
+    identificarte, y Cloud Firestore para guardar tus datos. Ambos son servicios de
+    Google LLC; los datos se guardan en servidores de Google en Santiago de Chile
+    (región southamerica-west1).
   </p>
-
-  <h3>País e idioma</h3>
+  <table>
+    <tr><th>Dato</th><th>Para qué</th></tr>
+    <tr>
+      <td>Nombre y correo de tu cuenta de Google, y un identificador de usuario de Firebase</td>
+      <td>Iniciar sesión, mostrar tu perfil y saber qué datos son tuyos.</td>
+    </tr>
+    <tr>
+      <td>Foto de perfil de Google, o la foto que elijas de tu galería (reducida a 256 px)</td>
+      <td>Mostrarla en tu perfil. Puedes cambiarla o volver a la de Google.</td>
+    </tr>
+    <tr>
+      <td>Nombre y apellido que escribas en tu perfil</td>
+      <td>Mostrarlos en la app.</td>
+    </tr>
+    <tr>
+      <td>Tus playlists (nombre y, de cada canción, el título, el canal, la miniatura, la
+        duración y el identificador del video de YouTube) y tus radios favoritas</td>
+      <td>Sincronizarlas entre tus teléfonos.</td>
+    </tr>
+    <tr>
+      <td>Fecha de creación de la cuenta y de la última actualización</td>
+      <td>Mostrar «Miembro desde» y ordenar los cambios.</td>
+    </tr>
+  </table>
   <p>
-    Para mostrarte las radios de tu país, la app lee el país de tu red móvil o de tu chip
-    y, si no hay, el de la región configurada en tu teléfono (por ejemplo, «PE» para
-    Perú). No usa el GPS ni pide permiso de ubicación. Ese código de país, y el idioma de
-    la app, se envían a Radio Browser y a YouTube solo para pedir las radios y las canciones
-    de ese país (secciones 4 y 5). Puedes elegir otro país y otro idioma en Ajustes.
+    Estos datos viajan cifrados (HTTPS) y Google los guarda cifrados. Las reglas de
+    seguridad de la base de datos solo permiten que <strong>tú</strong> leas y cambies los
+    tuyos. No los vendemos, no los compartimos con terceros, no los usamos para publicidad
+    ni para perfiles, y no los combinamos con otros datos. Google solo los procesa como
+    proveedor del servicio. El inicio de sesión no da a la app acceso a tu cuenta de
+    YouTube, a tu Gmail, a tu Drive ni a tus contactos.
+  </p>
+  <p>
+    Si cierras sesión, los datos siguen guardados en tu cuenta para cuando vuelvas, y la
+    app te pregunta si también los quita de ese teléfono.
   </p>
 
   <h2>3. Datos que se guardan solo en tu teléfono</h2>
   <ul>
-    <li>Tus emisoras favoritas.</li>
-    <li>Tus playlists y las canciones que escuchaste hace poco (título, canal, miniatura y
-      duración de cada video de YouTube).</li>
-    <li>Tus búsquedas recientes de música.</li>
+    <li>Tus emisoras favoritas y tus playlists (si iniciaste sesión, también en tu cuenta).</li>
+    <li>Las canciones que escuchaste hace poco y tus búsquedas recientes de música.</li>
     <li>Una copia de los resultados de búsqueda de YouTube, que se descarta a los 7 días,
       para no repetir la misma búsqueda.</li>
-    <li>El tema elegido (claro, oscuro o según el sistema), y el idioma y el país de las
-      radios si los cambiaste.</li>
-    <li>Una copia de la lista de países con radios, que se renueva cada semana.</li>
-    <li>Una copia del catálogo de emisoras y los logos, para que la app cargue más rápido
-      y funcione con mala conexión.</li>
+    <li>El tema elegido, el idioma y el país de las radios si los cambiaste, y si ya viste
+      la bienvenida y el recorrido guiado.</li>
+    <li>Copias del catálogo de emisoras, de la lista de países y de los logos, para que la
+      app cargue más rápido y funcione con mala conexión.</li>
   </ul>
   <p>
-    Esta información no sale de tu dispositivo. Se borra si desinstalas la app o si
-    borras sus datos desde los ajustes de Android.
+    Esta información no sale de tu dispositivo, salvo lo indicado en la sección 2. Se borra
+    si desinstalas la app o si borras sus datos desde los ajustes de Android.
   </p>
 
-  <h2>4. Conexiones a servicios de terceros</h2>
+  <h2 id="eliminar-cuenta">4. Cómo eliminar tu cuenta y tus datos</h2>
+  <p>
+    Puedes eliminar tu cuenta de Auralis y todos los datos guardados en la nube en cualquier
+    momento:
+  </p>
+  <ol>
+    <li><strong>Desde la app:</strong> Ajustes → tu nombre (Mi cuenta) → <em>Eliminar
+      cuenta</em> → confirma. Se borran al instante tu perfil, tu foto, tus playlists y tus
+      favoritas guardadas en la nube, y tu cuenta de Auralis. Lo que está en tu teléfono se
+      queda hasta que desinstales la app o borres sus datos.</li>
+    <li><strong>Sin la app:</strong> escribe a
+      <a href="mailto:abel.reynago@gmail.com?subject=Eliminar%20cuenta%20de%20Auralis">abel.reynago@gmail.com</a>
+      con el asunto «Eliminar cuenta de Auralis» desde el correo de tu cuenta de Google.
+      Borraremos la cuenta y todos sus datos en un máximo de 30 días y te avisaremos.</li>
+  </ol>
+  <p>
+    No guardamos copias de los datos eliminados. Además, puedes quitar el acceso de
+    Auralis a tu cuenta en
+    <a href="https://myaccount.google.com/connections">la configuración de seguridad de Google</a>.
+  </p>
+
+  <h2>5. Conexiones a servicios de terceros</h2>
   <p>Para funcionar, la app se conecta a internet con estos servicios:</p>
   <ul>
     <li><strong>GitHub</strong> (raw.githubusercontent.com), para descargar el catálogo
@@ -105,17 +166,25 @@
       Se le envía el código de ese país.</li>
     <li><strong>Los servidores de cada emisora</strong> y los sitios que alojan sus
       logos, cuando escuchas una radio o ves su logo.</li>
-    <li><strong>YouTube</strong> (Google), para buscar y escuchar música. Se explica en la
-      sección 5.</li>
+    <li><strong>YouTube</strong> (Google), para buscar y escuchar música (sección 6).</li>
+    <li><strong>Firebase</strong> (Google), solo si inicias sesión (sección 2).</li>
   </ul>
   <p>
     Como ocurre con cualquier conexión a internet, estos servicios reciben datos técnicos
     básicos, como tu dirección IP, el tipo de aplicación y la dirección que se solicita.
-    La app no les envía ningún dato personal ni identificador tuyo. Cada servicio trata
-    esa información según su propia política de privacidad.
+    Cada servicio trata esa información según su propia política de privacidad.
   </p>
 
-  <h2>5. Música de YouTube</h2>
+  <h3>País e idioma</h3>
+  <p>
+    Para mostrarte las radios de tu país, la app lee el país de tu red móvil o de tu chip
+    y, si no hay, el de la región configurada en tu teléfono (por ejemplo, «PE» para
+    Perú). No usa el GPS ni pide permiso de ubicación. Ese código de país, y el idioma de
+    la app, se envían a Radio Browser y a YouTube solo para pedir las radios y las canciones
+    de ese país. Puedes elegir otro país y otro idioma en Ajustes.
+  </p>
+
+  <h2>6. Música de YouTube</h2>
   <p>
     La app usa los <strong>Servicios API de YouTube</strong> para buscar canciones y el
     reproductor oficial de YouTube para escucharlas. Al usar la música aceptas los
@@ -125,28 +194,23 @@
   </p>
   <ul>
     <li><strong>Al buscar:</strong> la app envía a la API de datos de YouTube el texto que
-      escribiste, el código del país de las radios y el idioma de la app (para dar
-      prioridad a las canciones de ese país e idioma), junto con la identificación de la
-      app (su nombre de paquete y la huella de su firma). No envía tu nombre, tu cuenta ni
-      ningún identificador tuyo.</li>
+      escribiste, el código del país de las radios y el idioma de la app, junto con la
+      identificación de la app (su nombre de paquete y la huella de su firma). No envía tu
+      nombre, tu correo ni tu cuenta.</li>
     <li><strong>Al escuchar:</strong> el video se reproduce dentro de la app con el
       reproductor de YouTube. YouTube puede guardar cookies o tecnologías parecidas en el
       reproductor, registrar lo que se reproduce y mostrar anuncios, según sus propias
       reglas. La app no cambia ni oculta nada de eso.</li>
-    <li><strong>Sin cuenta de Google:</strong> la app no te pide iniciar sesión en Google ni
-      accede a tu cuenta de YouTube. Si alguna vez quieres revisar qué apps tienen acceso a
-      tu cuenta de Google, puedes hacerlo en
-      <a href="https://myaccount.google.com/connections">la configuración de seguridad de
-      Google</a>.</li>
-    <li>Los datos de YouTube que la app guarda en tu teléfono (sección 3) no se envían a
-      ningún otro lugar y se borran al desinstalar la app.</li>
+    <li><strong>Tu cuenta de YouTube:</strong> la app no accede a ella. El inicio de sesión
+      de la sección 2 solo sirve para tu cuenta de Auralis.</li>
   </ul>
   <p>
     Si sales de la app mientras suena una canción, el video sigue a la vista en una ventana
-    flotante encima de tus otras apps. También puedes bloquear la pantalla de la app: el
-    video queda a la vista y la pantalla no se apaga sola mientras suena. Con la pantalla
-    apagada o la ventanita cerrada la música de YouTube se pausa, como exige YouTube. La
-    radio sí sigue sonando en segundo plano.
+    flotante encima de tus otras apps. También puedes bloquear la pantalla de la app con el
+    candado: el video queda a la vista, la pantalla no se apaga sola mientras suena y se
+    respeta el brillo de tu teléfono. Con la pantalla apagada o la ventanita cerrada la
+    música de YouTube se pausa, como exige YouTube. La radio sí sigue sonando en segundo
+    plano.
   </p>
 
   <h3>Búsqueda por voz</h3>
@@ -154,50 +218,49 @@
     Si tocas el micrófono de un buscador, la app abre el reconocimiento de voz de tu
     teléfono (en la mayoría de teléfonos, el de Google). Esa ventana es la que usa el
     micrófono y convierte lo que dices en texto; la app solo recibe el texto y lo busca. La
-    app no graba ni guarda audio y no pide permiso de micrófono. Google trata el audio
-    según su <a href="https://policies.google.com/privacy">Política de privacidad</a>.
-    Mientras hablas, la radio o la música se pausan y luego siguen.
+    app no graba ni guarda audio y no pide permiso de micrófono.
   </p>
 
-  <h2>6. Permisos que usa la app</h2>
+  <h2>7. Permisos que usa la app</h2>
   <ul>
-    <li><strong>Internet:</strong> para descargar el catálogo, reproducir las radios y
-      buscar y escuchar música en YouTube.</li>
+    <li><strong>Internet:</strong> para descargar el catálogo, reproducir las radios,
+      escuchar música en YouTube y sincronizar tu cuenta.</li>
     <li><strong>Reproducción en segundo plano y mantener activo el dispositivo:</strong>
       para que la radio siga sonando con la pantalla apagada.</li>
     <li><strong>Notificaciones:</strong> para mostrar los controles de Play, Pausa y
       Cerrar mientras escuchas.</li>
   </ul>
   <p>
-    La app no pide permisos de ubicación ni de micrófono: el país sale de la red móvil o
-    del chip, y la búsqueda por voz la hace el reconocimiento de voz del teléfono.
+    La app no pide permisos de ubicación, de micrófono, de cámara ni de tus fotos. Para
+    cambiar la foto de perfil se usa el selector de fotos de Android, que solo entrega a la
+    app la foto que tú eliges.
   </p>
 
-  <h2>7. Compartir</h2>
+  <h2>8. Compartir</h2>
   <p>
     Solo cuando tú tocas «Compartir», la app abre el menú para compartir de tu teléfono
     con un texto y un enlace a la emisora o a la app. Tú eliges con quién compartirlo;
     la app no accede a tus contactos ni a tus conversaciones.
   </p>
 
-  <h2>8. Menores de edad</h2>
+  <h2>9. Menores de edad</h2>
   <p>
-    La app es apta para público general, pero no está dirigida a menores de 13 años y no
-    recopila datos de ninguna persona, incluidos los menores.
+    La app es apta para público general, pero no está dirigida a menores de 13 años. Si
+    crees que un menor creó una cuenta, escríbenos y la eliminaremos.
   </p>
 
-  <h2>9. Cambios en esta política</h2>
+  <h2>10. Cambios en esta política</h2>
   <p>
     Si la app cambia su forma de tratar los datos (por ejemplo, si en el futuro incluye
-    publicidad), actualizaremos esta página y la fecha de vigencia antes de publicar esa
-    versión.
+    publicidad o una suscripción), actualizaremos esta página y su fecha antes de publicar
+    esa versión.
   </p>
 
-  <h2>10. Contacto</h2>
+  <h2>11. Contacto</h2>
   <p>
-    Puedes enviarnos tus preguntas sobre privacidad abriendo un reporte en
-    <a href="https://github.com/abelreyna/Auralis/issues">github.com/abelreyna/Auralis/issues</a>
-    o escribiendo al correo de contacto que aparece en la ficha de la app en Google Play.
+    Escríbenos a <a href="mailto:abel.reynago@gmail.com">abel.reynago@gmail.com</a> o abre
+    un reporte en
+    <a href="https://github.com/abelreyna/Auralis/issues">github.com/abelreyna/Auralis/issues</a>.
   </p>
 
   <p class="muted">

@@ -48,8 +48,10 @@ void main() {
   group('playlists', () {
     test('crear, agregar, reordenar, quitar, renombrar y eliminar', () async {
       final music = create();
-      final playlist = await music.createPlaylist('  Para bailar ',
-          firstSong: _songs[0]);
+      final playlist = await music.createPlaylist(
+        '  Para bailar ',
+        firstSong: _songs[0],
+      );
       expect(playlist.name, 'Para bailar');
 
       expect(await music.addToPlaylist(playlist.id, _songs[1]), isTrue);
@@ -134,50 +136,54 @@ void main() {
       expect(music.current, _songs[0]);
     });
 
-    test('repetir: la lista vuelve al inicio y una canción se repite',
-        () async {
-      final music = create();
-      music
-        ..playSongs(_songs, start: 2, title: 'Prueba')
-        ..cycleRepeat();
-      expect(music.repeat, MusicRepeat.all);
-      expect(music.hasNext, isTrue);
+    test(
+      'repetir: la lista vuelve al inicio y una canción se repite',
+      () async {
+        final music = create();
+        music
+          ..playSongs(_songs, start: 2, title: 'Prueba')
+          ..cycleRepeat();
+        expect(music.repeat, MusicRepeat.all);
+        expect(music.hasNext, isTrue);
 
-      video.emit(VideoState.ended);
-      await settle();
-      expect(music.current, _songs[0]);
+        video.emit(VideoState.ended);
+        await settle();
+        expect(music.current, _songs[0]);
 
-      music.cycleRepeat();
-      expect(music.repeat, MusicRepeat.one);
-      video.emit(VideoState.ended);
-      await settle();
-      expect(video.loaded, ['c', 'a', 'a']);
+        music.cycleRepeat();
+        expect(music.repeat, MusicRepeat.one);
+        video.emit(VideoState.ended);
+        await settle();
+        expect(video.loaded, ['c', 'a', 'a']);
 
-      // «Siguiente» sí pasa a otra canción aunque se repita una.
-      music.next();
-      expect(music.current, _songs[1]);
+        // «Siguiente» sí pasa a otra canción aunque se repita una.
+        music.next();
+        expect(music.current, _songs[1]);
 
-      music.cycleRepeat();
-      expect(music.repeat, MusicRepeat.off);
-    });
+        music.cycleRepeat();
+        expect(music.repeat, MusicRepeat.off);
+      },
+    );
 
-    test('aleatorio mantiene la canción actual y luego vuelve al orden',
-        () async {
-      final music = create(random: Random(7));
-      music
-        ..playSongs(_songs, start: 1, title: 'Prueba')
-        ..toggleShuffle();
+    test(
+      'aleatorio mantiene la canción actual y luego vuelve al orden',
+      () async {
+        final music = create(random: Random(7));
+        music
+          ..playSongs(_songs, start: 1, title: 'Prueba')
+          ..toggleShuffle();
 
-      expect(music.shuffle, isTrue);
-      expect(music.queue.first, _songs[1]);
-      expect(music.queue.toSet(), _songs.toSet());
-      expect(music.queuePosition, 0);
+        expect(music.shuffle, isTrue);
+        expect(music.queue.first, _songs[1]);
+        expect(music.queue.toSet(), _songs.toSet());
+        expect(music.queuePosition, 0);
 
-      music.toggleShuffle();
-      expect(music.queue, _songs);
-      expect(music.queuePosition, 1);
-      expect(music.current, _songs[1]);
-    });
+        music.toggleShuffle();
+        expect(music.queue, _songs);
+        expect(music.queuePosition, 1);
+        expect(music.current, _songs[1]);
+      },
+    );
 
     test('si un video no se puede reproducir pasa al siguiente', () async {
       final music = create();
@@ -194,33 +200,35 @@ void main() {
       expect(music.errorMessage, isNotNull);
     });
 
-    test('una canción bloqueada por YouTube se salta y no vuelve a la cola',
-        () async {
-      final music = create();
-      music.playSongs(_songs, title: 'Prueba');
+    test(
+      'una canción bloqueada por YouTube se salta y no vuelve a la cola',
+      () async {
+        final music = create();
+        music.playSongs(_songs, title: 'Prueba');
 
-      // Dos bloqueadas seguidas: no se queda «cargando».
-      video.emit(VideoState.unavailable);
-      await settle();
-      expect(music.current, _songs[1]);
-      expect(music.status, MusicStatus.loading);
-      expect(music.errorMessage, contains('pasando a la siguiente'));
-      video.emit(VideoState.unavailable);
-      await settle();
-      expect(music.current, _songs[2]);
-      video.emit(VideoState.playing);
-      await settle();
-      expect(music.errorMessage, isNull);
+        // Dos bloqueadas seguidas: no se queda «cargando».
+        video.emit(VideoState.unavailable);
+        await settle();
+        expect(music.current, _songs[1]);
+        expect(music.status, MusicStatus.loading);
+        expect(music.errorMessage, contains('pasando a la siguiente'));
+        video.emit(VideoState.unavailable);
+        await settle();
+        expect(music.current, _songs[2]);
+        video.emit(VideoState.playing);
+        await settle();
+        expect(music.errorMessage, isNull);
 
-      // La próxima vez (aunque se cierre la app) ya no se ponen en la cola,
-      // salvo si se elige esa canción.
-      final reopened = create();
-      reopened.playSongs(_songs, start: 2, title: 'Prueba');
-      expect(reopened.queue, [_songs[2]]);
-      reopened.playSongs(_songs, start: 1, title: 'Prueba');
-      expect(reopened.queue, [_songs[1], _songs[2]]);
-      expect(reopened.current, _songs[1]);
-    });
+        // La próxima vez (aunque se cierre la app) ya no se ponen en la cola,
+        // salvo si se elige esa canción.
+        final reopened = create();
+        reopened.playSongs(_songs, start: 2, title: 'Prueba');
+        expect(reopened.queue, [_songs[2]]);
+        reopened.playSongs(_songs, start: 1, title: 'Prueba');
+        expect(reopened.queue, [_songs[1], _songs[2]]);
+        expect(reopened.current, _songs[1]);
+      },
+    );
 
     test('si se repite la lista y todo está bloqueado, se detiene', () async {
       final music = create();
@@ -309,89 +317,118 @@ void main() {
       expect(music.mixes.last.playlistIds, isEmpty);
     });
 
-    test('un mix junta sus playlists sin repetidas, cortos ni videos largos',
-        () async {
-      youtube = FakeYoutube(videos: [
-        ...sampleVideos,
-        youtubeVideo('vid_motor_infopesa', 'Grupo 5 - Motor y Motivo',
-            'INFOPESAvideos'),
-        youtubeVideo('vid_concierto', 'Grupo 5 - Concierto completo',
-            'Grupo 5', duration: 'PT1H5M'),
-        youtubeVideo('vid_avance', 'Grupo 5 - Avance', 'Grupo 5',
-            duration: 'PT45S'),
-        youtubeVideo('vid_arbolito', 'Grupo Néctar - El Arbolito',
-            'Grupo Néctar'),
-      ]);
-      youtube.playlistVideos
-        ..['PLcumbia'] = [
+    test(
+      'un mix junta sus playlists sin repetidas, cortos ni videos largos',
+      () async {
+        youtube = FakeYoutube(
+          videos: [
+            ...sampleVideos,
+            youtubeVideo(
+              'vid_motor_infopesa',
+              'Grupo 5 - Motor y Motivo',
+              'INFOPESAvideos',
+            ),
+            youtubeVideo(
+              'vid_concierto',
+              'Grupo 5 - Concierto completo',
+              'Grupo 5',
+              duration: 'PT1H5M',
+            ),
+            youtubeVideo(
+              'vid_avance',
+              'Grupo 5 - Avance',
+              'Grupo 5',
+              duration: 'PT45S',
+            ),
+            youtubeVideo(
+              'vid_arbolito',
+              'Grupo Néctar - El Arbolito',
+              'Grupo Néctar',
+            ),
+          ],
+        );
+        youtube.playlistVideos
+          ..['PLcumbia'] = [
+            'vid_motor',
+            'vid_motor_infopesa',
+            'vid_concierto',
+            'vid_avance',
+            'vid_bloqueado',
+          ]
+          ..['PLnectar'] = ['vid_arbolito', 'vid_motor', 'vid_paloma'];
+        final music = create(random: Random(3));
+        await music.loadMixes();
+        final mix = music.mixes.first;
+
+        final songs = await music.mixSongs(mix);
+        expect(songs.map((s) => s.videoId), [
           'vid_motor',
-          'vid_motor_infopesa',
-          'vid_concierto',
-          'vid_avance',
-          'vid_bloqueado',
-        ]
-        ..['PLnectar'] = ['vid_arbolito', 'vid_motor', 'vid_paloma'];
-      final music = create(random: Random(3));
-      await music.loadMixes();
-      final mix = music.mixes.first;
+          'vid_arbolito',
+          'vid_paloma',
+        ]);
+        // 2 unidades del cupo por playlist, y luego nada.
+        await music.mixSongs(mix);
+        expect(youtube.count('playlistItems'), 2);
+        expect(youtube.count('videos'), 2);
+        expect(youtube.count('search'), 0);
 
-      final songs = await music.mixSongs(mix);
-      expect(songs.map((s) => s.videoId),
-          ['vid_motor', 'vid_arbolito', 'vid_paloma']);
-      // 2 unidades del cupo por playlist, y luego nada.
-      await music.mixSongs(mix);
-      expect(youtube.count('playlistItems'), 2);
-      expect(youtube.count('videos'), 2);
-      expect(youtube.count('search'), 0);
+        await music.playMix(mix);
+        expect(music.queue.map((s) => s.videoId).toSet(), {
+          'vid_motor',
+          'vid_arbolito',
+          'vid_paloma',
+        });
+        expect(video.loaded, [music.queue.first.videoId]);
+        expect(video.playlists, isEmpty);
+        expect(music.queueTitle, 'Cumbia peruana');
+        expect(music.playingMix?.id, 'mix_cumbia');
+        expect(music.currentMix, isNull);
+        expect(music.preparingMixId, isNull);
+        expect(youtube.count('playlistItems'), 2);
+      },
+    );
 
-      await music.playMix(mix);
-      expect(music.queue.map((s) => s.videoId).toSet(),
-          {'vid_motor', 'vid_arbolito', 'vid_paloma'});
-      expect(video.loaded, [music.queue.first.videoId]);
-      expect(video.playlists, isEmpty);
-      expect(music.queueTitle, 'Cumbia peruana');
-      expect(music.playingMix?.id, 'mix_cumbia');
-      expect(music.currentMix, isNull);
-      expect(music.preparingMixId, isNull);
-      expect(youtube.count('playlistItems'), 2);
-    });
+    test(
+      'las canciones se mezclan distinto cada vez y sin repetir artista',
+      () {
+        final songs = [
+          for (final (artist, count) in [
+            ('Grupo 5', 6),
+            ('Agua Marina', 4),
+            ('Armonía 10', 3),
+            ('Los Mirlos', 1),
+          ])
+            for (var i = 0; i < count; i++)
+              Song(videoId: '$artist $i', title: '$artist - Canción $i'),
+        ];
+        String artistOf(Song song) => song.title.split(' - ').first;
 
-    test('las canciones se mezclan distinto cada vez y sin repetir artista',
-        () {
-      final songs = [
-        for (final (artist, count) in [
-          ('Grupo 5', 6),
-          ('Agua Marina', 4),
-          ('Armonía 10', 3),
-          ('Los Mirlos', 1),
-        ])
-          for (var i = 0; i < count; i++)
-            Song(videoId: '$artist $i', title: '$artist - Canción $i'),
-      ];
-      String artistOf(Song song) => song.title.split(' - ').first;
-
-      final orders = <String>{};
-      for (var seed = 0; seed < 40; seed++) {
-        final order = create(random: Random(seed)).shuffleForVariety(songs);
-        expect(order, unorderedEquals(songs));
-        for (var i = 1; i < order.length; i++) {
-          expect(artistOf(order[i]), isNot(artistOf(order[i - 1])),
-              reason: 'semilla $seed, posición $i');
+        final orders = <String>{};
+        for (var seed = 0; seed < 40; seed++) {
+          final order = create(random: Random(seed)).shuffleForVariety(songs);
+          expect(order, unorderedEquals(songs));
+          for (var i = 1; i < order.length; i++) {
+            expect(
+              artistOf(order[i]),
+              isNot(artistOf(order[i - 1])),
+              reason: 'semilla $seed, posición $i',
+            );
+          }
+          orders.add(order.map((s) => s.videoId).join(','));
         }
-        orders.add(order.map((s) => s.videoId).join(','));
-      }
-      expect(orders.length, greaterThan(35));
+        expect(orders.length, greaterThan(35));
 
-      // Si un artista tiene casi todo, se intercala mientras se puede.
-      final mostly = [
-        for (var i = 0; i < 5; i++)
-          Song(videoId: 'a$i', title: 'Grupo 5 - Canción $i'),
-        const Song(videoId: 'b', title: 'Agua Marina - Paloma Ajena'),
-      ];
-      final order = create(random: Random(1)).shuffleForVariety(mostly);
-      expect(order, unorderedEquals(mostly));
-      expect(artistOf(order[1]), 'Agua Marina');
-    });
+        // Si un artista tiene casi todo, se intercala mientras se puede.
+        final mostly = [
+          for (var i = 0; i < 5; i++)
+            Song(videoId: 'a$i', title: 'Grupo 5 - Canción $i'),
+          const Song(videoId: 'b', title: 'Agua Marina - Paloma Ajena'),
+        ];
+        final order = create(random: Random(1)).shuffleForVariety(mostly);
+        expect(order, unorderedEquals(mostly));
+        expect(artistOf(order[1]), 'Agua Marina');
+      },
+    );
 
     test('si una playlist falla, el mix suena con las demás', () async {
       youtube.missingPlaylists.add('PLnectar');
@@ -405,92 +442,99 @@ void main() {
       expect(youtube.count('playlistItems'), 3);
     });
 
-    test('sin clave o sin cupo, suena una de sus playlists en YouTube',
-        () async {
-      final music = create(apiKey: '');
-      await music.loadMixes();
-      await music.playMix(music.mixes.first);
-      expect(video.playlists.single, isIn(['PLcumbia', 'PLnectar']));
-      expect(video.shuffle, isTrue);
-      expect(music.currentMix?.id, 'mix_cumbia');
-      expect(music.errorMessage, isNull);
+    test(
+      'sin clave o sin cupo, suena una de sus playlists en YouTube',
+      () async {
+        final music = create(apiKey: '');
+        await music.loadMixes();
+        await music.playMix(music.mixes.first);
+        expect(video.playlists.single, isIn(['PLcumbia', 'PLnectar']));
+        expect(video.shuffle, isTrue);
+        expect(music.currentMix?.id, 'mix_cumbia');
+        expect(music.errorMessage, isNull);
 
-      final withKey = create();
-      await withKey.loadMixes();
-      youtube.failure = FakeYoutube.quotaExceeded();
-      await withKey.playMix(withKey.mixes.first);
-      expect(video.playlists, hasLength(2));
-      expect(withKey.currentMix?.id, 'mix_cumbia');
-    });
+        final withKey = create();
+        await withKey.loadMixes();
+        youtube.failure = FakeYoutube.quotaExceeded();
+        await withKey.playMix(withKey.mixes.first);
+        expect(video.playlists, hasLength(2));
+        expect(withKey.currentMix?.id, 'mix_cumbia');
+      },
+    );
 
-    test('si se elige otra cosa mientras el mix carga, el mix no suena',
-        () async {
-      final music = create();
-      await music.loadMixes();
-      final loading = music.playMix(music.mixes.first);
-      expect(music.preparingMixId, 'mix_cumbia');
-      music.playSongs(_songs, title: 'Mi playlist');
-      expect(music.preparingMixId, isNull);
-      await loading;
-      expect(music.queueTitle, 'Mi playlist');
-      expect(video.loaded, ['a']);
+    test(
+      'si se elige otra cosa mientras el mix carga, el mix no suena',
+      () async {
+        final music = create();
+        await music.loadMixes();
+        final loading = music.playMix(music.mixes.first);
+        expect(music.preparingMixId, 'mix_cumbia');
+        music.playSongs(_songs, title: 'Mi playlist');
+        expect(music.preparingMixId, isNull);
+        await loading;
+        expect(music.queueTitle, 'Mi playlist');
+        expect(video.loaded, ['a']);
 
-      // Cerrar la música también lo cancela.
-      final again = music.playMix(music.mixes.first);
-      music.close();
-      await again;
-      expect(music.isActive, isFalse);
-      expect(music.preparingMixId, isNull);
-      expect(video.loaded, ['a']);
-    });
+        // Cerrar la música también lo cancela.
+        final again = music.playMix(music.mixes.first);
+        music.close();
+        await again;
+        expect(music.isActive, isFalse);
+        expect(music.preparingMixId, isNull);
+        expect(video.loaded, ['a']);
+      },
+    );
 
-    test('un mix de YouTube: el reproductor decide qué canción suena',
-        () async {
-      final music = create(apiKey: '');
-      await music.loadMixes();
-      await music.playMix(music.mixes.first);
-      expect(music.isActive, isTrue);
-      expect(music.current, isNull);
+    test(
+      'un mix de YouTube: el reproductor decide qué canción suena',
+      () async {
+        final music = create(apiKey: '');
+        await music.loadMixes();
+        await music.playMix(music.mixes.first);
+        expect(music.isActive, isTrue);
+        expect(music.current, isNull);
 
-      // El reproductor decide qué canción suena.
-      video.currentVideo = const VideoInfo(
-        videoId: 'vid_motor',
-        title: 'Motor y Motivo',
-        author: 'Grupo 5 - Topic',
-      );
-      video.emit(VideoState.playing);
-      await settle();
-      expect(music.current?.videoId, 'vid_motor');
-      expect(music.current?.artist, 'Grupo 5');
+        // El reproductor decide qué canción suena.
+        video.currentVideo = const VideoInfo(
+          videoId: 'vid_motor',
+          title: 'Motor y Motivo',
+          author: 'Grupo 5 - Topic',
+        );
+        video.emit(VideoState.playing);
+        await settle();
+        expect(music.current?.videoId, 'vid_motor');
+        expect(music.current?.artist, 'Grupo 5');
 
-      music.next();
-      expect(video.nexts, 1);
-      music.toggleShuffle();
-      expect(video.shuffle, isTrue);
-    });
+        music.next();
+        expect(video.nexts, 1);
+        music.toggleShuffle();
+        expect(video.shuffle, isTrue);
+      },
+    );
 
-    test('en un mix de YouTube, repetir la canción la vuelve a empezar',
-        () async {
-      final music = create(apiKey: '');
-      await music.loadMixes();
-      await music.playMix(music.mixes.first);
-      music.toggleRepeatSong();
-      expect(video.loop, isTrue);
+    test(
+      'en un mix de YouTube, repetir la canción la vuelve a empezar',
+      () async {
+        final music = create(apiKey: '');
+        await music.loadMixes();
+        await music.playMix(music.mixes.first);
+        music.toggleRepeatSong();
+        expect(video.loop, isTrue);
 
-      video.emit(VideoState.ended);
-      await settle();
-      expect(video.replays, 1);
+        video.emit(VideoState.ended);
+        await settle();
+        expect(video.replays, 1);
 
-      music.toggleRepeatSong();
-      expect(video.loop, isFalse);
-      video.emit(VideoState.ended);
-      await settle();
-      expect(video.replays, 1);
-      expect(music.status, MusicStatus.paused);
-    });
+        music.toggleRepeatSong();
+        expect(video.loop, isFalse);
+        video.emit(VideoState.ended);
+        await settle();
+        expect(video.replays, 1);
+        expect(music.status, MusicStatus.paused);
+      },
+    );
 
-    test('en un mix de YouTube, un video bloqueado pasa al siguiente',
-        () async {
+    test('en un mix de YouTube, un video bloqueado pasa al siguiente', () async {
       final music = create(apiKey: '');
       await music.loadMixes();
       await music.playMix(music.mixes.first);
@@ -521,8 +565,9 @@ void main() {
 
       await music.playMix(music.mixes.first);
       expect(music.queue.map((s) => s.videoId), [other]);
-      expect((await music.mixSongs(music.mixes.first)).map((s) => s.videoId),
-          [other]);
+      expect((await music.mixSongs(music.mixes.first)).map((s) => s.videoId), [
+        other,
+      ]);
       await music.search('grupo 5');
       expect(music.results.map((s) => s.videoId), [other]);
     });
@@ -534,8 +579,10 @@ void main() {
 
       expect(youtube.count('search'), 1);
       expect(music.queueTitle, 'Salsa para bailar');
-      expect(music.queue.map((s) => s.videoId).toSet(),
-          {'vid_motor', 'vid_paloma'});
+      expect(music.queue.map((s) => s.videoId).toSet(), {
+        'vid_motor',
+        'vid_paloma',
+      });
       expect(video.loaded, [music.queue.first.videoId]);
 
       await music.playMix(music.mixes.last);
@@ -544,11 +591,9 @@ void main() {
 
     test('sin clave, un mix de búsqueda avisa del error', () async {
       final music = create(apiKey: '');
-      await music.playMix(const MusicMix(
-        id: 'mix',
-        title: 'Mix',
-        query: 'salsa',
-      ));
+      await music.playMix(
+        const MusicMix(id: 'mix', title: 'Mix', query: 'salsa'),
+      );
       expect(music.isActive, isFalse);
       expect(music.errorMessage, contains('no está disponible'));
       music.clearError();

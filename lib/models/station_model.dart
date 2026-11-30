@@ -75,8 +75,9 @@ class Station {
   final StationSource source;
 
   /// Texto normalizado sobre el que se aplica el buscador.
-  late final String searchKey =
-      normalizeText('$nombre $frecuencia $region $genero');
+  late final String searchKey = normalizeText(
+    '$nombre $frecuencia $region $genero',
+  );
 
   /// Línea secundaria que se muestra bajo el nombre ("89.7 FM · Lima").
   String get subtitle =>
@@ -89,15 +90,15 @@ class Station {
       (urlStream.startsWith('http://') || urlStream.startsWith('https://'));
 
   Map<String, dynamic> toJson() => {
-        'id': id,
-        'nombre': nombre,
-        'frecuencia': frecuencia,
-        'region': region,
-        'genero': genero,
-        'url_stream': urlStream,
-        'url_logo': urlLogo,
-        'es_destacada': esDestacada,
-      };
+    'id': id,
+    'nombre': nombre,
+    'frecuencia': frecuencia,
+    'region': region,
+    'genero': genero,
+    'url_stream': urlStream,
+    'url_logo': urlLogo,
+    'es_destacada': esDestacada,
+  };
 
   @override
   bool operator ==(Object other) => other is Station && other.id == id;

@@ -42,10 +42,12 @@ class GenreCard extends StatelessWidget {
     final glass = context.glass;
     final l10n = context.l10n;
     final provider = context.read<RadioProvider>();
-    final selected =
-        context.select<RadioProvider, bool>((p) => p.selectedGenre == genre);
-    final count =
-        context.select<RadioProvider, int>((p) => p.genreCounts[genre] ?? 0);
+    final selected = context.select<RadioProvider, bool>(
+      (p) => p.selectedGenre == genre,
+    );
+    final count = context.select<RadioProvider, int>(
+      (p) => p.genreCounts[genre] ?? 0,
+    );
     final color = AppColors.genre(genre);
     final label = genreLabel(l10n, genre);
 
@@ -134,19 +136,19 @@ class GenreCard extends StatelessWidget {
 
 /// Ícono de cada género de radio (los géneros se guardan en español).
 IconData genreIcon(String genre) => switch (genre) {
-      'Noticias' => Icons.newspaper_rounded,
-      'Deportes' => Icons.sports_soccer_rounded,
-      'Religiosa' => Icons.church_rounded,
-      'Cumbia' => Icons.celebration_rounded,
-      'Salsa' => Icons.nightlife_rounded,
-      'Folklore' => Icons.landscape_rounded,
-      'Urbano' => Icons.headphones_rounded,
-      'Baladas' => Icons.favorite_rounded,
-      'Latina' => Icons.music_note_rounded,
-      'Clásica' => Icons.piano_rounded,
-      'Jazz' => Icons.queue_music_rounded,
-      'Country' => Icons.cabin_rounded,
-      'Electrónica' => Icons.graphic_eq_rounded,
-      'Rock & Pop' => Icons.electric_bolt_rounded,
-      _ => Icons.radio_rounded,
-    };
+  'Noticias' => Icons.newspaper_rounded,
+  'Deportes' => Icons.sports_soccer_rounded,
+  'Religiosa' => Icons.church_rounded,
+  'Cumbia' => Icons.celebration_rounded,
+  'Salsa' => Icons.nightlife_rounded,
+  'Folklore' => Icons.landscape_rounded,
+  'Urbano' => Icons.headphones_rounded,
+  'Baladas' => Icons.favorite_rounded,
+  'Latina' => Icons.music_note_rounded,
+  'Clásica' => Icons.piano_rounded,
+  'Jazz' => Icons.queue_music_rounded,
+  'Country' => Icons.cabin_rounded,
+  'Electrónica' => Icons.graphic_eq_rounded,
+  'Rock & Pop' => Icons.electric_bolt_rounded,
+  _ => Icons.radio_rounded,
+};

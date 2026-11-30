@@ -107,7 +107,9 @@ class _MixScreenState extends State<MixScreen> {
   void _shuffleAndPlay() {
     final songs = _songs;
     if (songs == null || songs.isEmpty) return;
-    setState(() => _songs = context.read<MusicProvider>().shuffleForVariety(songs));
+    setState(
+      () => _songs = context.read<MusicProvider>().shuffleForVariety(songs),
+    );
     _play(0);
   }
 
@@ -178,7 +180,8 @@ class _MixScreenState extends State<MixScreen> {
                                   backgroundColor: AppColors.live,
                                   foregroundColor: Colors.white,
                                 ),
-                                onPressed: _loading || (filtering && songs.isEmpty)
+                                onPressed:
+                                    _loading || (filtering && songs.isEmpty)
                                     ? null
                                     : () => _play(0),
                                 icon: const Icon(Icons.play_arrow_rounded),

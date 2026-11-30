@@ -19,17 +19,24 @@ La especificación completa está en [documentacion_proyecto_radio.md](documenta
 - **Metadatos en vivo (ICY)**: canción o programa en curso, en la app y en la notificación.
 - **Buscador y filtros** por nombre, frecuencia, departamento/región y género.
 - **Búsqueda por voz:** el micrófono de cada buscador abre el reconocimiento de voz del teléfono; lo dicho se escribe y se busca solo. Mientras se habla, la radio o la música se pausan. La app no graba audio ni pide el permiso de micrófono.
-- **Favoritos** guardados en el dispositivo, sin inicio de sesión.
+- **Géneros de radio:** en Inicio y en Buscar (modo Radios), tarjetas con el brillo de cada género que filtran las emisoras.
+- **Mis favoritos:** en modo Radios, la tercera pestaña es «Favoritos» con las radios guardadas con el corazón; en modo Música es «Mi Mix».
+- **Cuenta de Google (opcional, Firebase):**
+  - «Continuar con Google» guarda las playlists y las radios favoritas en la nube y las sincroniza entre teléfonos. Al iniciar sesión se juntan las de la cuenta con las del teléfono sin perder nada; después cada cambio se sube a los pocos segundos y los de otros teléfonos llegan solos.
+  - **Mi cuenta:** foto de Google o una de la galería (selector de fotos de Android, sin permisos), nombre y apellido editables, correo, «Miembro desde», estado de la sincronización, cerrar sesión (con la opción de quitar los datos del teléfono) y eliminar la cuenta.
+  - Sin `firebase_config.json` al compilar, la app funciona igual pero sin cuenta.
+- **Primera vez:** una bienvenida con los beneficios, «Continuar con Google» o «Ahora no», y después un recorrido guiado que señala cada botón («Siguiente» / «Omitir»).
+- **Manual de usuario** en Ajustes, con el botón para ver el recorrido otra vez.
 - **Música (v2):** canciones de YouTube con su reproductor oficial.
   - **Recomendados:** 9 categorías (cumbia peruana, salsa, huaynos, baladas, bachata, rock en español, música criolla, urbano y pop en español) definidas en `assets/data/musica_peru.json`, que también se descarga de GitHub.
     - Cada categoría junta playlists de canales oficiales de artistas y disqueras, cuyos videos sí se pueden reproducir fuera de YouTube.
     - Suena en un orden distinto cada vez, sin dos canciones seguidas del mismo artista.
     - Al tocar la tarjeta se abre la lista de canciones de la categoría, con su propio buscador (también por voz) que filtra las canciones sin gastar cupo. El botón ▶ de la tarjeta la reproduce directamente.
   - **Búsqueda** con la API de datos de YouTube. En la pestaña Buscar, los Recomendados siguen a la vista debajo del buscador y las categorías que coinciden con la búsqueda pasan adelante.
-  - **Mi Mix:** playlists propias, historial y radios favoritas, todo guardado en el teléfono.
+  - **Mi Mix:** playlists propias e historial, guardados en el teléfono (y en la cuenta, si se inició sesión).
   - El video siempre se ve: a pantalla completa o en una ventana flotante de 200 × 200 dentro de la app.
   - Al salir de la app con una canción sonando, sigue en la ventana flotante de Android (picture-in-picture), con botones de anterior, pausa y siguiente. Con la pantalla apagada o la ventanita cerrada se pausa, porque YouTube no permite que su reproductor suene oculto (`lib/services/player_window.dart` y `MainActivity.kt`).
-  - **Pantalla bloqueada:** con el candado del reproductor o de la ventanita, la música sigue en una pantalla negra con reloj, como un protector de pantalla. El video queda en el centro, la pantalla no se apaga sola y el brillo baja. Los toques se ignoran hasta mantener presionado el candado. Si se apaga la pantalla con el botón de encendido, la música se pausa.
+  - **Pantalla bloqueada:** con el candado del reproductor o de la ventanita, la música sigue en una pantalla negra con reloj, como un protector de pantalla. El video queda en el centro, la pantalla no se apaga sola y se respeta el brillo que el usuario tiene en el teléfono. Los toques se ignoran hasta mantener presionado el candado. Si se apaga la pantalla con el botón de encendido, la música se pausa.
   - **Repetir:** el mini reproductor tiene un botón Repetir: un toque repite la canción que suena (también en los mixes) y otro quita la repetición. El reproductor a pantalla completa además permite repetir la lista.
   - **Canciones bloqueadas:** si YouTube no deja reproducir una canción en la app (por derechos de autor, borrada o privada), se salta sola y se recuerda para no volver a ponerla en los mixes ni en la búsqueda. La búsqueda descarta además los videos que no se pueden ver en el país elegido.
   - La radio y la música nunca suenan a la vez.
@@ -48,10 +55,15 @@ La especificación completa está en [documentacion_proyecto_radio.md](documenta
 
 ```bash
 flutter pub get
-flutter run --dart-define-from-file=youtube_api.json
+flutter run --dart-define-from-file=youtube_api.json --dart-define-from-file=firebase_config.json
 ```
 
-`youtube_api.json` guarda la clave de la API de YouTube y **no se sube a GitHub**. Cópialo de [`youtube_api.example.json`](youtube_api.example.json); los pasos para crear la clave están en la [guía de publicación](play_store/GUIA_PUBLICACION.md). Sin clave, la app funciona, pero la búsqueda de música muestra «Búsqueda no disponible».
+Ninguno de los dos archivos **se sube a GitHub**:
+
+- `youtube_api.json` guarda la clave de la API de YouTube. Cópialo de [`youtube_api.example.json`](youtube_api.example.json); los pasos para crear la clave están en la [guía de publicación](play_store/GUIA_PUBLICACION.md). Sin clave, la app funciona, pero la búsqueda de música muestra «Búsqueda no disponible».
+- `firebase_config.json` guarda los datos del proyecto de Firebase (`auralis-7a283`) para la cuenta de Google. Cópialo de [`firebase_config.example.json`](firebase_config.example.json) y llénalo con los valores de la consola de Firebase (Configuración del proyecto → app de Android) y el ID de cliente web de OAuth. Sin él, la app funciona sin cuenta.
+
+Las reglas de seguridad de Firestore están en [`firestore.rules`](firestore.rules): cada usuario solo lee y escribe `users/{uid}` (perfil) y `users/{uid}/library/main` (playlists y favoritas). Si cambian, publícalas en la consola de Firebase → Firestore → Reglas.
 
 Pruebas y análisis estático:
 
@@ -71,7 +83,7 @@ lib/
 │   ├── theme.dart                    # Colores de vidrio (GlassColors), neón por género, temas claro y oscuro
 │   ├── text_utils.dart               # Normalización de texto (búsqueda sin tildes)
 │   └── station_classifier.dart       # Deduce región, género y frecuencia de Radio Browser
-├── models/                           # Station, RadioCountry, Song, Playlist y MusicMix
+├── models/                           # Station, RadioCountry, Song, Playlist, MusicMix y la cuenta (account.dart)
 ├── services/
 │   ├── radio_api_service.dart        # Servicio híbrido GitHub JSON + Radio Browser API, y lista de países
 │   ├── device_service.dart           # País del teléfono, nombres de países y búsqueda por voz (MainActivity.kt)
@@ -81,16 +93,20 @@ lib/
 │   ├── music_video_controller.dart   # Contrato del reproductor de video (falso en las pruebas)
 │   ├── youtube_video_controller.dart # Reproductor oficial de YouTube (youtube_player)
 │   ├── audio_handler.dart            # just_audio + audio_service, errores de stream y Sleep Timer
-│   ├── storage_service.dart          # Favoritos, tema, playlists, historial y cachés
+│   ├── storage_service.dart          # Favoritos, tema, playlists, historial, cachés y la primera vez
+│   ├── account_service.dart          # Contrato de la cuenta de Google y la nube (falso en las pruebas)
+│   ├── firebase_account_service.dart # Google Sign-In, Firebase Auth y Cloud Firestore
 │   ├── deep_link_service.dart        # Enlaces radiosperumix://station/<id>
 │   └── share_service.dart            # Textos y diálogo nativo para compartir
 ├── providers/
 │   ├── language_provider.dart        # Idioma de la app (automático o elegido)
-│   ├── radio_provider.dart           # Estado de la radio y país de las radios
-│   └── music_provider.dart           # Búsqueda, playlists, cola, aleatorio y repetir
+│   ├── radio_provider.dart           # Estado de la radio, favoritas y país de las radios
+│   ├── music_provider.dart           # Búsqueda, playlists, cola, aleatorio y repetir
+│   ├── account_provider.dart         # Inicio de sesión, perfil y sincronización con la nube
+│   └── onboarding_provider.dart      # Bienvenida y recorrido guiado
 └── ui/
-    ├── shell/                        # AppShell (4 pestañas), capa del video y ShellController
-    ├── screens/                      # Inicio, Buscar, Mi Mix, Playlist, lista de un mix, Ajustes y reproductor de radio
+    ├── shell/                        # AppShell (4 pestañas), capa del video, ShellController y recorrido guiado
+    ├── screens/                      # Inicio, Buscar, Favoritos/Mi Mix, Playlist, mix, Ajustes, reproductor, Mi cuenta, bienvenida y manual
     └── widgets/                      # Vidrio, tarjetas, mini reproductor, hojas de playlist…
 ```
 
@@ -131,13 +147,14 @@ Sin clave de YouTube, sin cupo o sin conexión con la API, el mix suena igual: u
 - **Firma:** `tool/crear_clave_subida.ps1` crea la clave de subida en `C:\Users\ADMIN\keys\` y escribe `android/key.properties`. Ninguno de los dos se sube a GitHub. Sin `key.properties`, la versión de release se firma con la clave de depuración.
 - **Paquete para Play:**
   ```bash
-  flutter build appbundle --release --dart-define-from-file=youtube_api.json
+  flutter build appbundle --release --dart-define-from-file=youtube_api.json --dart-define-from-file=firebase_config.json
   ```
   El archivo queda en `build/app/outputs/bundle/release/app-release.aab`.
 - **Ícono y pantalla de carga:** `tool/generar_graficos.ps1` dibuja las imágenes. Después, `dart run flutter_launcher_icons` y `dart run flutter_native_splash:create` las aplican a Android e iOS.
-- **Capturas e imagen destacada de la ficha:** `tool/generar_promo.ps1` combina las capturas reales de `play_store/capturas_app/` con los textos de `tool/promo_textos.json`.
+- **Imagen destacada:** `python tool/generar_imagen_destacada.py` dibuja `play_store/feature-graphic.png` con la marca Auralis (sin logos de emisoras).
+- **Capturas de la ficha:** `tool/generar_promo.ps1` combina las capturas reales de `play_store/capturas_app/` con los textos de `tool/promo_textos.json`.
 - **R8:** `android/app/proguard-rules.pro` conserva las clases de los plugins de audio. Sin esas reglas, la radio suena pero no aparece la notificación con los controles y Android puede cerrar la app en segundo plano.
-- **Política de privacidad:** `docs/privacidad.html`, publicada con GitHub Pages desde la carpeta `/docs`. Incluye la sección de YouTube que exigen sus políticas para desarrolladores.
+- **Política de privacidad:** `docs/privacidad.html`, publicada con GitHub Pages desde la carpeta `/docs`. Incluye la sección de YouTube que exigen sus políticas para desarrolladores, los datos de la cuenta de Google y cómo eliminarla (`privacidad.html#eliminar-cuenta`, el enlace que pide Play).
 
 ## Pendiente para iOS
 

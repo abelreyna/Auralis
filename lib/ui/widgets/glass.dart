@@ -73,7 +73,9 @@ class GlassPanel extends StatelessWidget {
         borderRadius: borderRadius,
         onTap: onTap,
         onLongPress: onLongPress,
-        child: padding == null ? child : Padding(padding: padding!, child: child),
+        child: padding == null
+            ? child
+            : Padding(padding: padding!, child: child),
       ),
     );
     if (blur) {
@@ -90,8 +92,9 @@ class GlassPanel extends StatelessWidget {
             ? null
             : [
                 BoxShadow(
-                  color: glowColor
-                      .withValues(alpha: glass.glowOpacity * glowStrength),
+                  color: glowColor.withValues(
+                    alpha: glass.glowOpacity * glowStrength,
+                  ),
                   blurRadius: 18,
                   spreadRadius: 1,
                   // Solo por fuera: así el brillo no tiñe el vidrio.
@@ -223,12 +226,15 @@ class GradientButton extends StatelessWidget {
                 children: [
                   Icon(icon, color: Colors.white, size: compact ? 18 : 20),
                   const SizedBox(width: 4),
-                  Text(
-                    label,
-                    style: TextStyle(
-                      color: Colors.white,
-                      fontWeight: FontWeight.w600,
-                      fontSize: compact ? 13 : 15,
+                  // Los textos largos bajan de línea en lugar de salirse.
+                  Flexible(
+                    child: Text(
+                      label,
+                      style: TextStyle(
+                        color: Colors.white,
+                        fontWeight: FontWeight.w600,
+                        fontSize: compact ? 13 : 15,
+                      ),
                     ),
                   ),
                 ],
@@ -278,7 +284,10 @@ class SectionHeader extends StatelessWidget {
             IconButton(
               tooltip: context.l10n.seeAll,
               onPressed: onSeeAll,
-              icon: Icon(Icons.chevron_right_rounded, color: glass.textSecondary),
+              icon: Icon(
+                Icons.chevron_right_rounded,
+                color: glass.textSecondary,
+              ),
             ),
         ],
       ),
@@ -331,7 +340,10 @@ class MessageView extends StatelessWidget {
             ),
             if (actionLabel != null && onAction != null) ...[
               const SizedBox(height: 16),
-              FilledButton.tonal(onPressed: onAction, child: Text(actionLabel!)),
+              FilledButton.tonal(
+                onPressed: onAction,
+                child: Text(actionLabel!),
+              ),
             ],
           ],
         ),

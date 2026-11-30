@@ -17,7 +17,9 @@ class CountryButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final glass = context.glass;
     final code = context.select<RadioProvider, String>((p) => p.countryCode);
-    final name = context.select<RadioProvider, String>((p) => p.countryName(code));
+    final name = context.select<RadioProvider, String>(
+      (p) => p.countryName(code),
+    );
     return Padding(
       padding: const EdgeInsets.only(right: 8),
       child: Semantics(
@@ -48,8 +50,11 @@ class CountryButton extends StatelessWidget {
                       ),
                     ),
                   ),
-                  Icon(Icons.expand_more_rounded,
-                      size: 20, color: glass.textSecondary),
+                  Icon(
+                    Icons.expand_more_rounded,
+                    size: 20,
+                    color: glass.textSecondary,
+                  ),
                 ],
               ),
             ),
@@ -111,24 +116,28 @@ class _CountryPickerSheetState extends State<_CountryPickerSheet> {
       );
     }
     final terms = normalizeText(_filter);
-    final countries = byCode.values
-        .where((country) =>
-            terms.isEmpty ||
-            normalizeText(radio.countryName(country.code)).contains(terms) ||
-            normalizeText(country.name).contains(terms) ||
-            country.code.toLowerCase() == terms)
-        .toList()
-      ..sort((a, b) {
-        // El país elegido va primero, debajo de «Automático».
-        if (terms.isEmpty && a.code != b.code) {
-          if (a.code == choice) return -1;
-          if (b.code == choice) return 1;
-        }
-        return compareNormalized(
-          radio.countryName(a.code),
-          radio.countryName(b.code),
-        );
-      });
+    final countries =
+        byCode.values
+            .where(
+              (country) =>
+                  terms.isEmpty ||
+                  normalizeText(radio.countryName(country.code))
+                      .contains(terms) ||
+                  normalizeText(country.name).contains(terms) ||
+                  country.code.toLowerCase() == terms,
+            )
+            .toList()
+          ..sort((a, b) {
+            // El país elegido va primero, debajo de «Automático».
+            if (terms.isEmpty && a.code != b.code) {
+              if (a.code == choice) return -1;
+              if (b.code == choice) return 1;
+            }
+            return compareNormalized(
+              radio.countryName(a.code),
+              radio.countryName(b.code),
+            );
+          });
 
     return DraggableScrollableSheet(
       expand: false,
@@ -173,9 +182,11 @@ class _CountryPickerSheetState extends State<_CountryPickerSheet> {
                       countryFlag(detected ?? radio.countryCode),
                       style: const TextStyle(fontSize: 26),
                     ),
-                    title: Text(detected == null
-                        ? l10n.automatic
-                        : l10n.automaticWith(radio.countryName(detected))),
+                    title: Text(
+                      detected == null
+                          ? l10n.automatic
+                          : l10n.automaticWith(radio.countryName(detected)),
+                    ),
                     subtitle: Text(l10n.countryAutomaticHint),
                     trailing: choice == null
                         ? const Icon(Icons.check_rounded)

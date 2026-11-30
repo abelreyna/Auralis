@@ -3,9 +3,12 @@ import 'package:provider/provider.dart';
 
 import '../../core/theme.dart';
 import '../../l10n/l10n.dart';
+import '../../providers/account_provider.dart';
 import '../../providers/music_provider.dart';
 import '../../providers/radio_provider.dart';
+import '../shell/app_tour.dart';
 import '../shell/shell_controller.dart';
+import '../widgets/account_widgets.dart';
 import '../widgets/add_to_playlist_sheet.dart';
 import '../widgets/country_picker.dart';
 import '../widgets/genre_card.dart';
@@ -40,7 +43,8 @@ class HomeScreen extends StatelessWidget {
   }
 }
 
-/// Lupa, selector «Radios | Música» y botón de tema.
+/// Lupa, selector «Radios | Música» y la foto de la cuenta (o, si la app no
+/// tiene cuentas, el botón de tema, que también está en Ajustes).
 class _TopBar extends StatelessWidget {
   const _TopBar();
 
@@ -55,13 +59,19 @@ class _TopBar extends StatelessWidget {
         child: Row(
           children: [
             IconButton(
+              key: TourTargets.search,
               tooltip: context.l10n.tabSearch,
               onPressed: () => shell.selectTab(ShellTab.search),
-              icon: Icon(Icons.search_rounded, color: glass.textPrimary, size: 28),
+              icon: Icon(
+                Icons.search_rounded,
+                color: glass.textPrimary,
+                size: 28,
+              ),
             ),
             Expanded(
               child: Center(
                 child: SegmentedPill<ContentMode>(
+                  key: TourTargets.mode,
                   options: {
                     ContentMode.radios: context.l10n.modeRadios,
                     ContentMode.music: context.l10n.modeMusic,
@@ -71,7 +81,10 @@ class _TopBar extends StatelessWidget {
                 ),
               ),
             ),
-            const ThemeToggleButton(),
+            if (context.select<AccountProvider, bool>((a) => a.isAvailable))
+              AccountButton(key: TourTargets.account)
+            else
+              const ThemeToggleButton(),
           ],
         ),
       ),
@@ -149,18 +162,24 @@ class _RadiosHome extends StatelessWidget {
             SliverToBoxAdapter(
               child: SectionHeader(
                 l10n.liveRadios,
-                trailing: const CountryButton(),
+                trailing: CountryButton(key: TourTargets.country),
               ),
             ),
             SliverToBoxAdapter(
-              child: LiveStationsGrid(stations: provider.liveStations),
+              child: LiveStationsGrid(
+                key: TourTargets.liveRadios,
+                stations: provider.liveStations,
+              ),
             ),
             // Los mixes son de la sección Música; aquí van los géneros de
             // radio, que filtran la lista de abajo.
             if (provider.genres.isNotEmpty) ...[
               SliverToBoxAdapter(child: SectionHeader(l10n.radioGenres)),
               SliverToBoxAdapter(
-                child: GenreCarousel(genres: provider.genres),
+                child: GenreCarousel(
+                  key: TourTargets.genres,
+                  genres: provider.genres,
+                ),
               ),
             ],
           ],
@@ -280,7 +299,8 @@ class _MusicHome extends StatelessWidget {
                   width: 128,
                   child: InkWell(
                     borderRadius: BorderRadius.circular(12),
-                    onTap: () => shell.push(PlaylistScreen(playlistId: playlist.id)),
+                    onTap: () =>
+                        shell.push(PlaylistScreen(playlistId: playlist.id)),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
@@ -297,7 +317,10 @@ class _MusicHome extends StatelessWidget {
                         ),
                         Text(
                           l10n.songCount(playlist.songs.length),
-                          style: TextStyle(color: glass.textSecondary, fontSize: 12),
+                          style: TextStyle(
+                            color: glass.textSecondary,
+                            fontSize: 12,
+                          ),
                         ),
                       ],
                     ),
@@ -311,11 +334,8 @@ class _MusicHome extends StatelessWidget {
           for (var i = 0; i < recent.length; i++)
             SongTile(
               song: recent[i],
-              onTap: () => music.playSongs(
-                recent,
-                start: i,
-                title: l10n.recentlyPlayed,
-              ),
+              onTap: () =>
+                  music.playSongs(recent, start: i, title: l10n.recentlyPlayed),
             ),
         ],
         if (music.canSearch && music.recentSearches.isNotEmpty) ...[
@@ -387,7 +407,10 @@ class _CreatePlaylistCard extends StatelessWidget {
                   ),
                   Text(
                     context.l10n.createFirstPlaylistHint,
-                    style: TextStyle(color: glass.textSecondary, fontSize: 12.5),
+                    style: TextStyle(
+                      color: glass.textSecondary,
+                      fontSize: 12.5,
+                    ),
                   ),
                 ],
               ),

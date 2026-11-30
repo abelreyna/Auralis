@@ -102,9 +102,14 @@ class _PlaylistPicker extends StatelessWidget {
                     ListTile(
                       leading: PlaylistCover(playlist: playlist, size: 44),
                       title: Text(playlist.name),
-                      subtitle: Text(context.l10n.songCount(playlist.songs.length)),
+                      subtitle: Text(
+                        context.l10n.songCount(playlist.songs.length),
+                      ),
                       trailing: playlist.contains(song)
-                          ? const Icon(Icons.check_rounded, color: AppColors.live)
+                          ? const Icon(
+                              Icons.check_rounded,
+                              color: AppColors.live,
+                            )
                           : null,
                       onTap: () => Navigator.of(context).pop(playlist.id),
                     ),
@@ -152,8 +157,9 @@ class _PlaylistNameDialog extends StatefulWidget {
 }
 
 class _PlaylistNameDialogState extends State<_PlaylistNameDialog> {
-  late final TextEditingController _controller =
-      TextEditingController(text: widget.initial);
+  late final TextEditingController _controller = TextEditingController(
+    text: widget.initial,
+  );
 
   @override
   void dispose() {
@@ -212,8 +218,9 @@ class _RadioSongResults extends StatefulWidget {
 }
 
 class _RadioSongResultsState extends State<_RadioSongResults> {
-  late final Future<List<Song>> _results =
-      context.read<MusicProvider>().findSongs(widget.query);
+  late final Future<List<Song>> _results = context
+      .read<MusicProvider>()
+      .findSongs(widget.query);
 
   @override
   Widget build(BuildContext context) {

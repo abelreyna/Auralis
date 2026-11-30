@@ -32,6 +32,7 @@ class ShellController extends ChangeNotifier {
   }
 
   /// Abre [page] sobre las pestañas, con la barra inferior a la vista.
-  Future<T?> push<T>(Widget page) =>
-      navigatorKey.currentState!.push(MaterialPageRoute<T>(builder: (_) => page));
+  Future<T?> push<T>(Widget page) => navigatorKey.currentState!.push(
+    MaterialPageRoute<T>(builder: (_) => page),
+  );
 }

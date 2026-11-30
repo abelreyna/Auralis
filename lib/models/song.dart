@@ -51,12 +51,12 @@ class Song {
   }
 
   Map<String, dynamic> toJson() => {
-        'id': videoId,
-        'titulo': title,
-        'artista': artist,
-        'miniatura': thumbnailUrl,
-        if (duration != null) 'duracion_s': duration!.inSeconds,
-      };
+    'id': videoId,
+    'titulo': title,
+    'artista': artist,
+    'miniatura': thumbnailUrl,
+    if (duration != null) 'duracion_s': duration!.inSeconds,
+  };
 
   @override
   bool operator ==(Object other) => other is Song && other.videoId == videoId;

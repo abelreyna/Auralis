@@ -15,10 +15,10 @@ class RadioCountry {
       );
 
   factory RadioCountry.fromJson(Map<String, dynamic> json) => RadioCountry(
-        code: (json['code'] ?? '').toString(),
-        name: (json['name'] ?? '').toString(),
-        stationCount: (json['stations'] as num?)?.toInt() ?? 0,
-      );
+    code: (json['code'] ?? '').toString(),
+    name: (json['name'] ?? '').toString(),
+    stationCount: (json['stations'] as num?)?.toInt() ?? 0,
+  );
 
   /// Código ISO de dos letras («PE», «US»).
   final String code;
@@ -30,6 +30,9 @@ class RadioCountry {
 
   bool get isValid => RegExp(r'^[A-Z]{2}$').hasMatch(code);
 
-  Map<String, dynamic> toJson() =>
-      {'code': code, 'name': name, 'stations': stationCount};
+  Map<String, dynamic> toJson() => {
+    'code': code,
+    'name': name,
+    'stations': stationCount,
+  };
 }

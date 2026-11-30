@@ -22,12 +22,12 @@ class RadioProvider extends ChangeNotifier {
     required StorageService storage,
     required RadioPlayer player,
     required this._device,
-  })  : _storage = storage,
-        _player = player,
-        _countryChoice = storage.getRadioCountry(),
-        _themeMode = storage.getThemeMode(),
-        _favoriteIds = storage.getFavoriteIds().toList(),
-        _favoriteSnapshots = storage.getFavoriteSnapshots() {
+  }) : _storage = storage,
+       _player = player,
+       _countryChoice = storage.getRadioCountry(),
+       _themeMode = storage.getThemeMode(),
+       _favoriteIds = storage.getFavoriteIds().toList(),
+       _favoriteSnapshots = storage.getFavoriteSnapshots() {
     _subscriptions
       ..add(player.statusStream.listen(_onStatus))
       ..add(player.nowPlayingStream.listen(_onNowPlaying))
@@ -250,8 +250,7 @@ class RadioProvider extends ChangeNotifier {
     _regions = {
       for (final station in _stations)
         if (station.region.isNotEmpty) station.region,
-    }.toList()
-      ..sort(compareNormalized);
+    }.toList()..sort(compareNormalized);
 
     final counts = <String, int>{};
     for (final station in _stations) {
@@ -396,8 +395,8 @@ class RadioProvider extends ChangeNotifier {
   /// Favoritos en el orden en que se guardaron. Si una emisora ya no está en
   /// el catálogo se usa la copia guardada en el dispositivo.
   List<Station> get favoriteStations => [
-        for (final id in _favoriteIds) ?(_byId[id] ?? _favoriteSnapshots[id]),
-      ];
+    for (final id in _favoriteIds) ?(_byId[id] ?? _favoriteSnapshots[id]),
+  ];
 
   bool isFavorite(Station station) => _favoriteIds.contains(station.id);
 
@@ -409,6 +408,23 @@ class RadioProvider extends ChangeNotifier {
       _favoriteIds.add(station.id);
       _favoriteSnapshots[station.id] = station;
     }
+    notifyListeners();
+    onLibraryChanged?.call();
+    await _storage.saveFavorites(favoriteStations);
+  }
+
+  /// Avisa que el usuario cambió sus favoritas (para subirlas a su cuenta).
+  VoidCallback? onLibraryChanged;
+
+  /// Pone las favoritas que llegan de la cuenta (otro teléfono), sin volver
+  /// a avisar con [onLibraryChanged].
+  Future<void> replaceFavorites(List<Station> favorites) async {
+    _favoriteIds
+      ..clear()
+      ..addAll(favorites.map((station) => station.id));
+    _favoriteSnapshots
+      ..clear()
+      ..addAll({for (final station in favorites) station.id: station});
     notifyListeners();
     await _storage.saveFavorites(favoriteStations);
   }
@@ -431,7 +447,8 @@ class RadioProvider extends ChangeNotifier {
 
   Future<void> playStationById(String id) async {
     if (_current?.id == id && _status != PlaybackStatus.error) return;
-    final station = _byId[id] ??
+    final station =
+        _byId[id] ??
         _favoriteSnapshots[id] ??
         await _api.fetchRadioBrowserStation(id);
     if (station == null) {

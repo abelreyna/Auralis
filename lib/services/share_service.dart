@@ -37,16 +37,19 @@ class ShareService {
   /// [origin] es la posición del botón que abrió el diálogo; iPad la necesita
   /// para ubicar la ventana emergente.
   Future<void> shareStation(Station station, {Rect? origin}) =>
-      SharePlus.instance.share(ShareParams(
-        text: stationMessage(station),
-        subject: station.nombre,
-        sharePositionOrigin: origin,
-      ));
+      SharePlus.instance.share(
+        ShareParams(
+          text: stationMessage(station),
+          subject: station.nombre,
+          sharePositionOrigin: origin,
+        ),
+      );
 
-  Future<void> shareApp({Rect? origin}) =>
-      SharePlus.instance.share(ShareParams(
-        text: appMessage(),
-        subject: AppConstants.appName,
-        sharePositionOrigin: origin,
-      ));
+  Future<void> shareApp({Rect? origin}) => SharePlus.instance.share(
+    ShareParams(
+      text: appMessage(),
+      subject: AppConstants.appName,
+      sharePositionOrigin: origin,
+    ),
+  );
 }

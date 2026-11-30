@@ -96,11 +96,15 @@ class _MusicPlayerLayerState extends State<MusicPlayerLayer> {
         final rect = pip
             ? Offset.zero & screen
             : locked
-                ? lockedRect
-                : expanded
-                    ? expandedRect
-                    : Rect.fromLTWH(
-                        offset.dx, offset.dy + handle, floatSize, floatSize);
+            ? lockedRect
+            : expanded
+            ? expandedRect
+            : Rect.fromLTWH(
+                offset.dx,
+                offset.dy + handle,
+                floatSize,
+                floatSize,
+              );
 
         return Stack(
           children: [
@@ -167,10 +171,18 @@ class _MusicPlayerLayerState extends State<MusicPlayerLayer> {
     );
   }
 
-  static Offset _clamp(Offset value, Size screen, double minTop, double maxTop) {
+  static Offset _clamp(
+    Offset value,
+    Size screen,
+    double minTop,
+    double maxTop,
+  ) {
     // En una pantalla muy chica (la ventana flotante de Android) el límite
     // derecho podría quedar antes que el izquierdo.
-    final maxLeft = math.max(8.0, screen.width - MusicPlayerLayer.floatingSize - 8);
+    final maxLeft = math.max(
+      8.0,
+      screen.width - MusicPlayerLayer.floatingSize - 8,
+    );
     return Offset(value.dx.clamp(8, maxLeft), value.dy.clamp(minTop, maxTop));
   }
 }
@@ -233,8 +245,9 @@ class _VideoFrame extends StatelessWidget {
         boxShadow: [
           if (!pip)
             BoxShadow(
-              color: (expanded ? AppColors.live : AppColors.playlistGradient.last)
-                  .withValues(alpha: expanded ? 0.45 : 0.3),
+              color:
+                  (expanded ? AppColors.live : AppColors.playlistGradient.last)
+                      .withValues(alpha: expanded ? 0.45 : 0.3),
               blurRadius: expanded ? 32 : 16,
               spreadRadius: expanded ? 2 : 0,
             ),
@@ -268,7 +281,11 @@ class _FloatingHandle extends StatelessWidget {
         child: Row(
           children: [
             const SizedBox(width: 8),
-            Icon(Icons.drag_indicator_rounded, size: 18, color: glass.textSecondary),
+            Icon(
+              Icons.drag_indicator_rounded,
+              size: 18,
+              color: glass.textSecondary,
+            ),
             const Spacer(),
             _HandleButton(
               icon: Icons.lock_outline_rounded,
@@ -343,7 +360,10 @@ class _ExpandedPanel extends StatelessWidget {
                   IconButton(
                     tooltip: context.l10n.minimize,
                     onPressed: music.collapse,
-                    icon: const Icon(Icons.keyboard_arrow_down_rounded, size: 32),
+                    icon: const Icon(
+                      Icons.keyboard_arrow_down_rounded,
+                      size: 32,
+                    ),
                   ),
                   Expanded(
                     child: Column(
@@ -434,7 +454,9 @@ class _ExpandedPanel extends StatelessWidget {
                       onPressed: music.toggleShuffle,
                       icon: Icon(
                         Icons.shuffle_rounded,
-                        color: music.shuffle ? AppColors.live : glass.textSecondary,
+                        color: music.shuffle
+                            ? AppColors.live
+                            : glass.textSecondary,
                       ),
                     ),
                     IconButton(
@@ -556,8 +578,9 @@ class _LockedPanelState extends State<_LockedPanel> {
                 Text(
                   localizations.formatTimeOfDay(
                     TimeOfDay.fromDateTime(_now),
-                    alwaysUse24HourFormat:
-                        MediaQuery.alwaysUse24HourFormatOf(context),
+                    alwaysUse24HourFormat: MediaQuery.alwaysUse24HourFormatOf(
+                      context,
+                    ),
                   ),
                   style: const TextStyle(
                     color: Colors.white,

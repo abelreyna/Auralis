@@ -9,8 +9,9 @@ class DeviceService {
   const DeviceService();
 
   static const MethodChannel _app = MethodChannel(AppConstants.appChannelName);
-  static const MethodChannel _voice =
-      MethodChannel(AppConstants.voiceChannelName);
+  static const MethodChannel _voice = MethodChannel(
+    AppConstants.voiceChannelName,
+  );
 
   /// País donde está el teléfono, en código ISO («PE», «US»): primero el de
   /// la red móvil, luego el del chip y por último la región del teléfono. No
@@ -34,10 +35,9 @@ class DeviceService {
   /// de respaldo).
   Future<Map<String, String>> countryNames(String language) async {
     try {
-      final names = await _app.invokeMapMethod<String, String>(
-        'countryNames',
-        {'language': language},
-      );
+      final names = await _app.invokeMapMethod<String, String>('countryNames', {
+        'language': language,
+      });
       return names ?? const {};
     } on PlatformException {
       return const {};

@@ -28,11 +28,8 @@ class VoiceSearchButton extends StatelessWidget {
     return IconButton(
       tooltip: context.l10n.voiceSearch,
       icon: Icon(Icons.mic_none_rounded, color: context.glass.textSecondary),
-      onPressed: () => listenForSearch(
-        context,
-        prompt: prompt,
-        onResult: onResult,
-      ),
+      onPressed: () =>
+          listenForSearch(context, prompt: prompt, onResult: onResult),
     );
   }
 }

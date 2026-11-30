@@ -646,4 +646,350 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get licenses => 'Licenses';
+
+  @override
+  String get account => 'Account';
+
+  @override
+  String get myAccount => 'My account';
+
+  @override
+  String get signInWithGoogle => 'Continue with Google';
+
+  @override
+  String get accountBenefitsTitle => 'Your music on all your phones';
+
+  @override
+  String get accountBenefits =>
+      'Sign in with Google and your playlists and favorite stations are saved to your account. Sign in on another phone and they\'ll be ready.';
+
+  @override
+  String get syncSynced => 'Synced';
+
+  @override
+  String get syncSyncing => 'Syncing…';
+
+  @override
+  String get syncError => 'Not synced. It will retry with your next change.';
+
+  @override
+  String get profile => 'Profile';
+
+  @override
+  String get firstName => 'First name';
+
+  @override
+  String get lastName => 'Last name';
+
+  @override
+  String get email => 'Email';
+
+  @override
+  String memberSince(String date) {
+    return 'Member since $date';
+  }
+
+  @override
+  String get changePhoto => 'Change photo';
+
+  @override
+  String get chooseFromGallery => 'Choose from gallery';
+
+  @override
+  String get useGooglePhoto => 'Use my Google photo';
+
+  @override
+  String get profileSaved => 'Profile saved';
+
+  @override
+  String get savedInAccount => 'Saved in your account';
+
+  @override
+  String playlistCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count playlists',
+      one: '1 playlist',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String favoriteCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count favorite stations',
+      one: '1 favorite station',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get signOut => 'Sign out';
+
+  @override
+  String get signOutTitle => 'Sign out?';
+
+  @override
+  String get signOutMessage =>
+      'Your playlists and favorites stay saved in your account. Should we also remove them from this phone?';
+
+  @override
+  String get signOutKeep => 'Keep them here';
+
+  @override
+  String get signOutClear => 'Remove them';
+
+  @override
+  String get deleteAccount => 'Delete account';
+
+  @override
+  String get deleteAccountTitle => 'Delete your account?';
+
+  @override
+  String get deleteAccountMessage =>
+      'Your profile and the playlists and favorites saved in the cloud will be deleted forever. What\'s on this phone stays. This can\'t be undone.';
+
+  @override
+  String get accountDeleted => 'Your account was deleted';
+
+  @override
+  String signedInAs(String name) {
+    return 'Hi, $name! Your playlists and favorites are now saved to your account.';
+  }
+
+  @override
+  String get signInNetworkError => 'No internet connection. Please try again.';
+
+  @override
+  String get signInConfigError =>
+      'Google doesn\'t recognize this version of the app. Install it from Google Play.';
+
+  @override
+  String get accountActionFailed =>
+      'Couldn\'t finish. Check your connection and try again.';
+
+  @override
+  String get accountDataNote =>
+      'We store your name, email, photo, playlists and favorite stations only to sync them across your phones. You can delete your account at any time.';
+
+  @override
+  String get accountPhoto => 'Profile photo';
+
+  @override
+  String tourProgress(int current, int total) {
+    return '$current of $total';
+  }
+
+  @override
+  String get tourNext => 'Next';
+
+  @override
+  String get tourSkip => 'Skip';
+
+  @override
+  String get tourFinish => 'Done';
+
+  @override
+  String get tourWelcomeTitle => 'Let us show you around';
+
+  @override
+  String get tourWelcomeBody =>
+      'A quick tour of each button. Tap \"Next\" to continue or \"Skip\" if you already know it.';
+
+  @override
+  String get tourModeTitle => 'Radio or music';
+
+  @override
+  String get tourModeBody =>
+      'This button switches between live radio and your YouTube music. Home, Search and the third tab change with it.';
+
+  @override
+  String get tourSearchTitle => 'Search';
+
+  @override
+  String get tourSearchBody =>
+      'This magnifier opens the search for stations or songs.';
+
+  @override
+  String get tourAccountTitle => 'Your account';
+
+  @override
+  String get tourAccountBody =>
+      'Your photo: here you change your picture and name, and see that your playlists and favorites are saved to your Google account.';
+
+  @override
+  String get tourAccountSignedOutBody =>
+      'Sign in with Google here to save your playlists and favorites to your account and have them on any phone.';
+
+  @override
+  String get tourCountryTitle => 'Radio country';
+
+  @override
+  String get tourCountryBody =>
+      'This button chooses which country the stations are from: yours or any other in the world.';
+
+  @override
+  String get tourLiveTitle => 'Live radio';
+
+  @override
+  String get tourLiveBody =>
+      'Tap a station to listen. It keeps playing with the screen off and you control it from the notification.';
+
+  @override
+  String get tourGenresTitle => 'Genres';
+
+  @override
+  String get tourGenresBody =>
+      'Tap a genre to see only those stations: news, cumbia, salsa and more. Tap it again to clear it.';
+
+  @override
+  String get tourVoiceTitle => 'Search and voice';
+
+  @override
+  String get tourVoiceBody =>
+      'In this tab you type a station or song name, or tap the microphone and say it out loud.';
+
+  @override
+  String get tourLibraryTitle => 'Favorites and My Mix';
+
+  @override
+  String get tourLibraryBody =>
+      'In Radio this tab keeps your favorite stations (tap a station\'s heart). In Music it\'s My Mix: your playlists and what you played.';
+
+  @override
+  String get tourSettingsTitle => 'Settings';
+
+  @override
+  String get tourSettingsBody =>
+      'Light or dark theme, language, country, your account and this user guide, in case you want to see it again.';
+
+  @override
+  String get tourDoneTitle => 'All set!';
+
+  @override
+  String get tourDoneBody =>
+      'With your Google account, your playlists and favorite stations are saved in the cloud: sign in on another phone and they\'ll be ready. This tour is in Settings → User guide.';
+
+  @override
+  String get tourDoneBodyNoAccount =>
+      'You know the basics. This tour is in Settings → User guide.';
+
+  @override
+  String welcomeTitle(String appName) {
+    return 'Welcome to $appName';
+  }
+
+  @override
+  String get welcomeSubtitle =>
+      'Live radio and your YouTube music, all in one place.';
+
+  @override
+  String get welcomeRadiosTitle => 'Live radio';
+
+  @override
+  String get welcomeRadiosBody =>
+      'From Peru and around the world, playing even with the screen off.';
+
+  @override
+  String get welcomeMusicTitle => 'Your music';
+
+  @override
+  String get welcomeMusicBody =>
+      'Mixes of official songs and your own playlists with anything you find on YouTube.';
+
+  @override
+  String get welcomeCloudTitle => 'On all your phones';
+
+  @override
+  String get welcomeCloudBody =>
+      'Sign in with Google: your playlists and favorites are saved to your account and wait for you on any phone.';
+
+  @override
+  String get notNow => 'Not now';
+
+  @override
+  String get getStarted => 'Get started';
+
+  @override
+  String get userManual => 'User guide';
+
+  @override
+  String get replayTour => 'Replay the tour';
+
+  @override
+  String get manualIntro =>
+      'Everything you can do in Auralis. If you prefer, the guided tour shows you each button on screen.';
+
+  @override
+  String get manualRadiosTitle => 'Live radio';
+
+  @override
+  String get manualRadiosBody =>
+      'On Home, with \"Radio\" selected, tap any station to listen. It keeps playing if you leave the app or turn off the screen, and you pause or stop it from the notification. Pull the list down to refresh it.';
+
+  @override
+  String get manualCountryTitle => 'Countries, genres and regions';
+
+  @override
+  String get manualCountryBody =>
+      'The button with the flag chooses which country the stations are from. Genres and regions filter the list; tap them again to clear them.';
+
+  @override
+  String get manualMusicTitle => 'YouTube music';
+
+  @override
+  String get manualMusicBody =>
+      'Choose \"Music\" at the top. Tap a mix to hear official songs non-stop, or search for any song. As YouTube requires, the video is always visible and pauses if you leave the app; when you leave it can continue in a small floating window.';
+
+  @override
+  String get manualSearchTitle => 'Search and voice search';
+
+  @override
+  String get manualSearchBody =>
+      'In Search, type a station or song name, or tap the microphone and say it out loud. In Radio you also see recommended genres.';
+
+  @override
+  String get manualFavoritesTitle => 'My favorites';
+
+  @override
+  String get manualFavoritesBody =>
+      'Tap a station\'s heart to save it. You\'ll find them in the Favorites tab while in Radio.';
+
+  @override
+  String get manualPlaylistsTitle => 'Playlists and My Mix';
+
+  @override
+  String get manualPlaylistsBody =>
+      'With \"+ Playlist\" you save a song to your playlists, even the one playing on the radio. In My Mix you play them, in order or shuffled, and can reorder, rename or delete.';
+
+  @override
+  String get manualPlayerTitle => 'Player and sleep timer';
+
+  @override
+  String get manualPlayerBody =>
+      'Tap the player at the bottom to open it. From there you share the station, add it to favorites or set the sleep timer so it turns off by itself.';
+
+  @override
+  String get manualLockTitle => 'Screen lock';
+
+  @override
+  String get manualLockBody =>
+      'While music plays, the lock blocks the screen so nothing gets tapped by accident. Press and hold the lock to unlock. It keeps your phone\'s brightness.';
+
+  @override
+  String get manualAccountTitle => 'Google account';
+
+  @override
+  String get manualAccountBody =>
+      'Sign in with Google to save your playlists and favorite stations to your account. On another phone, sign in with the same account and they\'ll be ready. In My account you change your photo and name, sign out or delete the account.';
+
+  @override
+  String get manualSettingsTitle => 'Settings';
+
+  @override
+  String get manualSettingsBody =>
+      'Light or dark theme, language, radio country, share the app, privacy policy and About, with the support contact.';
 }

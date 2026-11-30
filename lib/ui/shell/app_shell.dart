@@ -6,14 +6,18 @@ import 'package:provider/provider.dart';
 
 import '../../core/theme.dart';
 import '../../l10n/l10n.dart';
+import '../../providers/account_provider.dart';
 import '../../providers/music_provider.dart';
+import '../../providers/onboarding_provider.dart';
 import '../../services/player_window.dart';
 import '../screens/home_screen.dart';
 import '../screens/library_screen.dart';
 import '../screens/search_screen.dart';
 import '../screens/settings_screen.dart';
+import '../screens/welcome_screen.dart';
 import '../widgets/glass.dart';
 import '../widgets/mini_player.dart';
+import 'app_tour.dart';
 import 'music_player_layer.dart';
 import 'shell_controller.dart';
 
@@ -30,8 +34,11 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
   final ShellController _shell = ShellController();
   final PlayerWindow _window = PlayerWindow();
   late final MusicProvider _music;
-  late final _InnerNavigatorObserver _observer =
-      _InnerNavigatorObserver(onChanged: _onInnerNavigation);
+  late final OnboardingProvider _onboarding;
+  bool _touring = false;
+  late final _InnerNavigatorObserver _observer = _InnerNavigatorObserver(
+    onChanged: _onInnerNavigation,
+  );
   bool _innerCanPop = false;
   bool _immersive = false;
 
@@ -40,16 +47,64 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
     _music = context.read<MusicProvider>()..addListener(_syncWindow);
+    _onboarding = context.read<OnboardingProvider>()
+      ..addListener(_onOnboardingChanged);
     _window
       ..onAction = _onWindowAction
       ..addListener(_onPipChanged);
     _syncWindow();
+    WidgetsBinding.instance.addPostFrameCallback((_) => _startOnboarding());
+  }
+
+  /// La primera vez: la bienvenida (con «Continuar con Google» o «Ahora
+  /// no») y después el recorrido por los botones.
+  Future<void> _startOnboarding() async {
+    if (!mounted) return;
+    if (!_onboarding.welcomeSeen) {
+      await Navigator.of(context).push(
+        MaterialPageRoute<void>(
+          fullscreenDialog: true,
+          builder: (_) => const WelcomeScreen(),
+        ),
+      );
+      await _onboarding.markWelcomeSeen();
+    }
+    if (mounted && !_onboarding.tourSeen) await _runTour();
+  }
+
+  void _onOnboardingChanged() {
+    if (_onboarding.tourRequested && !_touring) unawaited(_runTour());
+  }
+
+  /// Recorrido guiado: empieza en Inicio con las radios a la vista.
+  Future<void> _runTour() async {
+    if (_touring || !mounted) return;
+    _touring = true;
+    _onboarding.tourStarted();
+    if (_music.expanded) _music.collapse();
+    _shell
+      ..selectTab(ShellTab.home)
+      ..setMode(ContentMode.radios);
+    await WidgetsBinding.instance.endOfFrame;
+    if (!mounted) return;
+    final account = context.read<AccountProvider>();
+    await showAppTour(
+      context,
+      appTourSteps(
+        context,
+        hasAccount: account.isAvailable,
+        signedIn: account.isSignedIn,
+      ),
+    );
+    _touring = false;
+    await _onboarding.markTourSeen();
   }
 
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
     _music.removeListener(_syncWindow);
+    _onboarding.removeListener(_onOnboardingChanged);
     _window.dispose();
     _setImmersive(false);
     _shell.dispose();
@@ -62,7 +117,8 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
   /// (`inactive`), así que ahí la música continúa.
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
-    if (state == AppLifecycleState.hidden || state == AppLifecycleState.paused) {
+    if (state == AppLifecycleState.hidden ||
+        state == AppLifecycleState.paused) {
       _music
         ..unlockScreen()
         ..pauseForBackground();
@@ -76,7 +132,8 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
   ///   y se ocultan las barras del sistema; el brillo sigue siendo el del
   ///   celular.
   void _syncWindow() {
-    final playing = _music.isActive &&
+    final playing =
+        _music.isActive &&
         (_music.status == MusicStatus.playing ||
             _music.status == MusicStatus.loading);
     _window.updatePip(
@@ -294,16 +351,47 @@ class _BottomChrome extends StatelessWidget {
               child: Row(
                 children: [
                   for (final (tab, icon, selectedIcon, label) in [
-                    (ShellTab.home, Icons.home_outlined, Icons.home_rounded, context.l10n.tabHome),
-                    (ShellTab.search, Icons.search_rounded, Icons.search_rounded, context.l10n.tabSearch),
+                    (
+                      ShellTab.home,
+                      Icons.home_outlined,
+                      Icons.home_rounded,
+                      context.l10n.tabHome,
+                    ),
+                    (
+                      ShellTab.search,
+                      Icons.search_rounded,
+                      Icons.search_rounded,
+                      context.l10n.tabSearch,
+                    ),
                     // En Radios es «Favoritos»; en Música, «Mi Mix».
                     if (shell.mode == ContentMode.radios)
-                      (ShellTab.library, Icons.favorite_border_rounded, Icons.favorite_rounded, context.l10n.tabFavorites)
+                      (
+                        ShellTab.library,
+                        Icons.favorite_border_rounded,
+                        Icons.favorite_rounded,
+                        context.l10n.tabFavorites,
+                      )
                     else
-                      (ShellTab.library, Icons.library_music_outlined, Icons.library_music_rounded, context.l10n.tabLibrary),
-                    (ShellTab.settings, Icons.settings_outlined, Icons.settings_rounded, context.l10n.tabSettings),
+                      (
+                        ShellTab.library,
+                        Icons.library_music_outlined,
+                        Icons.library_music_rounded,
+                        context.l10n.tabLibrary,
+                      ),
+                    (
+                      ShellTab.settings,
+                      Icons.settings_outlined,
+                      Icons.settings_rounded,
+                      context.l10n.tabSettings,
+                    ),
                   ])
                     Expanded(
+                      key: switch (tab) {
+                        ShellTab.search => TourTargets.tabSearch,
+                        ShellTab.library => TourTargets.tabLibrary,
+                        ShellTab.settings => TourTargets.tabSettings,
+                        ShellTab.home => null,
+                      },
                       child: Semantics(
                         selected: shell.tab == tab,
                         button: true,

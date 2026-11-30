@@ -1232,6 +1232,582 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Licencias'**
   String get licenses;
+
+  /// No description provided for @account.
+  ///
+  /// In es, this message translates to:
+  /// **'Cuenta'**
+  String get account;
+
+  /// No description provided for @myAccount.
+  ///
+  /// In es, this message translates to:
+  /// **'Mi cuenta'**
+  String get myAccount;
+
+  /// No description provided for @signInWithGoogle.
+  ///
+  /// In es, this message translates to:
+  /// **'Continuar con Google'**
+  String get signInWithGoogle;
+
+  /// No description provided for @accountBenefitsTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Tu música, en todos tus teléfonos'**
+  String get accountBenefitsTitle;
+
+  /// No description provided for @accountBenefits.
+  ///
+  /// In es, this message translates to:
+  /// **'Inicia sesión con Google y tus playlists y radios favoritas se guardan en tu cuenta. Entra desde otro teléfono y las tendrás listas.'**
+  String get accountBenefits;
+
+  /// No description provided for @syncSynced.
+  ///
+  /// In es, this message translates to:
+  /// **'Sincronizado'**
+  String get syncSynced;
+
+  /// No description provided for @syncSyncing.
+  ///
+  /// In es, this message translates to:
+  /// **'Sincronizando…'**
+  String get syncSyncing;
+
+  /// No description provided for @syncError.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin sincronizar. Se reintentará con el próximo cambio.'**
+  String get syncError;
+
+  /// No description provided for @profile.
+  ///
+  /// In es, this message translates to:
+  /// **'Perfil'**
+  String get profile;
+
+  /// No description provided for @firstName.
+  ///
+  /// In es, this message translates to:
+  /// **'Nombre'**
+  String get firstName;
+
+  /// No description provided for @lastName.
+  ///
+  /// In es, this message translates to:
+  /// **'Apellido'**
+  String get lastName;
+
+  /// No description provided for @email.
+  ///
+  /// In es, this message translates to:
+  /// **'Correo'**
+  String get email;
+
+  /// No description provided for @memberSince.
+  ///
+  /// In es, this message translates to:
+  /// **'Miembro desde {date}'**
+  String memberSince(String date);
+
+  /// No description provided for @changePhoto.
+  ///
+  /// In es, this message translates to:
+  /// **'Cambiar foto'**
+  String get changePhoto;
+
+  /// No description provided for @chooseFromGallery.
+  ///
+  /// In es, this message translates to:
+  /// **'Elegir de la galería'**
+  String get chooseFromGallery;
+
+  /// No description provided for @useGooglePhoto.
+  ///
+  /// In es, this message translates to:
+  /// **'Usar la foto de Google'**
+  String get useGooglePhoto;
+
+  /// No description provided for @profileSaved.
+  ///
+  /// In es, this message translates to:
+  /// **'Perfil guardado'**
+  String get profileSaved;
+
+  /// No description provided for @savedInAccount.
+  ///
+  /// In es, this message translates to:
+  /// **'Guardado en tu cuenta'**
+  String get savedInAccount;
+
+  /// No description provided for @playlistCount.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{1 playlist} other{{count} playlists}}'**
+  String playlistCount(int count);
+
+  /// No description provided for @favoriteCount.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{1 radio favorita} other{{count} radios favoritas}}'**
+  String favoriteCount(int count);
+
+  /// No description provided for @signOut.
+  ///
+  /// In es, this message translates to:
+  /// **'Cerrar sesión'**
+  String get signOut;
+
+  /// No description provided for @signOutTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Cerrar sesión?'**
+  String get signOutTitle;
+
+  /// No description provided for @signOutMessage.
+  ///
+  /// In es, this message translates to:
+  /// **'Tus playlists y favoritas siguen guardadas en tu cuenta. ¿También las quitamos de este teléfono?'**
+  String get signOutMessage;
+
+  /// No description provided for @signOutKeep.
+  ///
+  /// In es, this message translates to:
+  /// **'Dejarlas aquí'**
+  String get signOutKeep;
+
+  /// No description provided for @signOutClear.
+  ///
+  /// In es, this message translates to:
+  /// **'Quitarlas'**
+  String get signOutClear;
+
+  /// No description provided for @deleteAccount.
+  ///
+  /// In es, this message translates to:
+  /// **'Eliminar cuenta'**
+  String get deleteAccount;
+
+  /// No description provided for @deleteAccountTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Eliminar tu cuenta?'**
+  String get deleteAccountTitle;
+
+  /// No description provided for @deleteAccountMessage.
+  ///
+  /// In es, this message translates to:
+  /// **'Se borrarán para siempre tu perfil y las playlists y favoritas guardadas en la nube. Lo que está en este teléfono se queda. No se puede deshacer.'**
+  String get deleteAccountMessage;
+
+  /// No description provided for @accountDeleted.
+  ///
+  /// In es, this message translates to:
+  /// **'Tu cuenta se eliminó'**
+  String get accountDeleted;
+
+  /// No description provided for @signedInAs.
+  ///
+  /// In es, this message translates to:
+  /// **'¡Hola, {name}! Tus playlists y favoritas ya se guardan en tu cuenta.'**
+  String signedInAs(String name);
+
+  /// No description provided for @signInNetworkError.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin conexión a internet. Inténtalo otra vez.'**
+  String get signInNetworkError;
+
+  /// No description provided for @signInConfigError.
+  ///
+  /// In es, this message translates to:
+  /// **'Google no reconoce esta versión de la app. Instálala desde Google Play.'**
+  String get signInConfigError;
+
+  /// No description provided for @accountActionFailed.
+  ///
+  /// In es, this message translates to:
+  /// **'No se pudo completar. Revisa tu conexión e inténtalo otra vez.'**
+  String get accountActionFailed;
+
+  /// No description provided for @accountDataNote.
+  ///
+  /// In es, this message translates to:
+  /// **'Guardamos tu nombre, correo, foto, playlists y radios favoritas solo para sincronizarlos entre tus teléfonos. Puedes eliminar tu cuenta cuando quieras.'**
+  String get accountDataNote;
+
+  /// No description provided for @accountPhoto.
+  ///
+  /// In es, this message translates to:
+  /// **'Foto de perfil'**
+  String get accountPhoto;
+
+  /// No description provided for @tourProgress.
+  ///
+  /// In es, this message translates to:
+  /// **'{current} de {total}'**
+  String tourProgress(int current, int total);
+
+  /// No description provided for @tourNext.
+  ///
+  /// In es, this message translates to:
+  /// **'Siguiente'**
+  String get tourNext;
+
+  /// No description provided for @tourSkip.
+  ///
+  /// In es, this message translates to:
+  /// **'Omitir'**
+  String get tourSkip;
+
+  /// No description provided for @tourFinish.
+  ///
+  /// In es, this message translates to:
+  /// **'Listo'**
+  String get tourFinish;
+
+  /// No description provided for @tourWelcomeTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Te mostramos la app'**
+  String get tourWelcomeTitle;
+
+  /// No description provided for @tourWelcomeBody.
+  ///
+  /// In es, this message translates to:
+  /// **'Un recorrido corto por cada botón. Toca «Siguiente» para avanzar u «Omitir» si ya la conoces.'**
+  String get tourWelcomeBody;
+
+  /// No description provided for @tourModeTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Radios o música'**
+  String get tourModeTitle;
+
+  /// No description provided for @tourModeBody.
+  ///
+  /// In es, this message translates to:
+  /// **'Este botón cambia entre las radios en vivo y tu música de YouTube. Inicio, Buscar y la tercera pestaña cambian con él.'**
+  String get tourModeBody;
+
+  /// No description provided for @tourSearchTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Buscar'**
+  String get tourSearchTitle;
+
+  /// No description provided for @tourSearchBody.
+  ///
+  /// In es, this message translates to:
+  /// **'Esta lupa abre la búsqueda de radios o de canciones.'**
+  String get tourSearchBody;
+
+  /// No description provided for @tourAccountTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Tu cuenta'**
+  String get tourAccountTitle;
+
+  /// No description provided for @tourAccountBody.
+  ///
+  /// In es, this message translates to:
+  /// **'Tu foto: aquí cambias tu foto y tu nombre, y ves que tus playlists y favoritas están guardadas en tu cuenta de Google.'**
+  String get tourAccountBody;
+
+  /// No description provided for @tourAccountSignedOutBody.
+  ///
+  /// In es, this message translates to:
+  /// **'Aquí inicias sesión con Google para guardar tus playlists y favoritas en tu cuenta y tenerlas en cualquier teléfono.'**
+  String get tourAccountSignedOutBody;
+
+  /// No description provided for @tourCountryTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'País de las radios'**
+  String get tourCountryTitle;
+
+  /// No description provided for @tourCountryBody.
+  ///
+  /// In es, this message translates to:
+  /// **'Este botón elige de qué país son las radios: el tuyo o cualquier otro del mundo.'**
+  String get tourCountryBody;
+
+  /// No description provided for @tourLiveTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Radios en vivo'**
+  String get tourLiveTitle;
+
+  /// No description provided for @tourLiveBody.
+  ///
+  /// In es, this message translates to:
+  /// **'Toca una radio para escucharla. Sigue sonando con la pantalla apagada y la controlas desde la notificación.'**
+  String get tourLiveBody;
+
+  /// No description provided for @tourGenresTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Géneros'**
+  String get tourGenresTitle;
+
+  /// No description provided for @tourGenresBody.
+  ///
+  /// In es, this message translates to:
+  /// **'Toca un género para ver solo esas radios: noticias, cumbia, salsa y más. Tócalo otra vez para quitarlo.'**
+  String get tourGenresBody;
+
+  /// No description provided for @tourVoiceTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Buscar y por voz'**
+  String get tourVoiceTitle;
+
+  /// No description provided for @tourVoiceBody.
+  ///
+  /// In es, this message translates to:
+  /// **'En esta pestaña escribes el nombre de una radio o canción, o tocas el micrófono y la dices en voz alta.'**
+  String get tourVoiceBody;
+
+  /// No description provided for @tourLibraryTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Favoritos y Mi Mix'**
+  String get tourLibraryTitle;
+
+  /// No description provided for @tourLibraryBody.
+  ///
+  /// In es, this message translates to:
+  /// **'En Radios esta pestaña guarda tus radios favoritas (toca el corazón de una radio). En Música es Mi Mix: tus playlists y lo que escuchaste.'**
+  String get tourLibraryBody;
+
+  /// No description provided for @tourSettingsTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Ajustes'**
+  String get tourSettingsTitle;
+
+  /// No description provided for @tourSettingsBody.
+  ///
+  /// In es, this message translates to:
+  /// **'Tema claro u oscuro, idioma, país, tu cuenta y este manual de usuario, por si quieres verlo otra vez.'**
+  String get tourSettingsBody;
+
+  /// No description provided for @tourDoneTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'¡Todo listo!'**
+  String get tourDoneTitle;
+
+  /// No description provided for @tourDoneBody.
+  ///
+  /// In es, this message translates to:
+  /// **'Con tu cuenta de Google, tus playlists y radios favoritas se guardan en la nube: inicia sesión en otro teléfono y las tendrás listas. Este recorrido está en Ajustes → Manual de usuario.'**
+  String get tourDoneBody;
+
+  /// No description provided for @tourDoneBodyNoAccount.
+  ///
+  /// In es, this message translates to:
+  /// **'Ya conoces lo principal. Este recorrido está en Ajustes → Manual de usuario.'**
+  String get tourDoneBodyNoAccount;
+
+  /// No description provided for @welcomeTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Bienvenido a {appName}'**
+  String welcomeTitle(String appName);
+
+  /// No description provided for @welcomeSubtitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Radios en vivo y tu música de YouTube, en un solo lugar.'**
+  String get welcomeSubtitle;
+
+  /// No description provided for @welcomeRadiosTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Radios en vivo'**
+  String get welcomeRadiosTitle;
+
+  /// No description provided for @welcomeRadiosBody.
+  ///
+  /// In es, this message translates to:
+  /// **'Del Perú y del mundo, sonando aunque apagues la pantalla.'**
+  String get welcomeRadiosBody;
+
+  /// No description provided for @welcomeMusicTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Tu música'**
+  String get welcomeMusicTitle;
+
+  /// No description provided for @welcomeMusicBody.
+  ///
+  /// In es, this message translates to:
+  /// **'Mixes con canciones oficiales y playlists propias con lo que busques en YouTube.'**
+  String get welcomeMusicBody;
+
+  /// No description provided for @welcomeCloudTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'En todos tus teléfonos'**
+  String get welcomeCloudTitle;
+
+  /// No description provided for @welcomeCloudBody.
+  ///
+  /// In es, this message translates to:
+  /// **'Inicia sesión con Google: tus playlists y favoritas se guardan en tu cuenta y te esperan en cualquier teléfono.'**
+  String get welcomeCloudBody;
+
+  /// No description provided for @notNow.
+  ///
+  /// In es, this message translates to:
+  /// **'Ahora no'**
+  String get notNow;
+
+  /// No description provided for @getStarted.
+  ///
+  /// In es, this message translates to:
+  /// **'Empezar'**
+  String get getStarted;
+
+  /// No description provided for @userManual.
+  ///
+  /// In es, this message translates to:
+  /// **'Manual de usuario'**
+  String get userManual;
+
+  /// No description provided for @replayTour.
+  ///
+  /// In es, this message translates to:
+  /// **'Ver el recorrido otra vez'**
+  String get replayTour;
+
+  /// No description provided for @manualIntro.
+  ///
+  /// In es, this message translates to:
+  /// **'Todo lo que puedes hacer en Auralis. Si prefieres, el recorrido guiado te muestra cada botón en la pantalla.'**
+  String get manualIntro;
+
+  /// No description provided for @manualRadiosTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Radios en vivo'**
+  String get manualRadiosTitle;
+
+  /// No description provided for @manualRadiosBody.
+  ///
+  /// In es, this message translates to:
+  /// **'En Inicio, con «Radios» elegido, toca cualquier radio para escucharla. Sigue sonando si sales de la app o apagas la pantalla, y la pausas o la detienes desde la notificación. Desliza la lista hacia abajo para actualizarla.'**
+  String get manualRadiosBody;
+
+  /// No description provided for @manualCountryTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Países, géneros y regiones'**
+  String get manualCountryTitle;
+
+  /// No description provided for @manualCountryBody.
+  ///
+  /// In es, this message translates to:
+  /// **'El botón con la bandera elige de qué país son las radios. Los géneros y las regiones filtran la lista; tócalos otra vez para quitarlos.'**
+  String get manualCountryBody;
+
+  /// No description provided for @manualMusicTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Música de YouTube'**
+  String get manualMusicTitle;
+
+  /// No description provided for @manualMusicBody.
+  ///
+  /// In es, this message translates to:
+  /// **'Elige «Música» arriba. Toca un mix para escuchar canciones oficiales sin parar, o busca la que quieras. Como pide YouTube, el video siempre se ve y se pausa si sales de la app; al salir puede seguir en una ventanita flotante.'**
+  String get manualMusicBody;
+
+  /// No description provided for @manualSearchTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Buscar y búsqueda por voz'**
+  String get manualSearchTitle;
+
+  /// No description provided for @manualSearchBody.
+  ///
+  /// In es, this message translates to:
+  /// **'En Buscar escribe el nombre de una radio o de una canción, o toca el micrófono y dilo en voz alta. En Radios también ves los géneros recomendados.'**
+  String get manualSearchBody;
+
+  /// No description provided for @manualFavoritesTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Mis favoritos'**
+  String get manualFavoritesTitle;
+
+  /// No description provided for @manualFavoritesBody.
+  ///
+  /// In es, this message translates to:
+  /// **'Toca el corazón de una radio para guardarla. Las encuentras en la pestaña Favoritos cuando estás en Radios.'**
+  String get manualFavoritesBody;
+
+  /// No description provided for @manualPlaylistsTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Playlists y Mi Mix'**
+  String get manualPlaylistsTitle;
+
+  /// No description provided for @manualPlaylistsBody.
+  ///
+  /// In es, this message translates to:
+  /// **'Con «+ Playlist» guardas una canción en tus playlists, incluso la que suena en la radio. En Mi Mix las reproduces, en orden o aleatorio, y puedes reordenar, renombrar o eliminar.'**
+  String get manualPlaylistsBody;
+
+  /// No description provided for @manualPlayerTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Reproductor y temporizador'**
+  String get manualPlayerTitle;
+
+  /// No description provided for @manualPlayerBody.
+  ///
+  /// In es, this message translates to:
+  /// **'Toca el reproductor de abajo para abrirlo. Desde ahí compartes la radio, la marcas como favorita o pones el temporizador para que se apague sola.'**
+  String get manualPlayerBody;
+
+  /// No description provided for @manualLockTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Candado'**
+  String get manualLockTitle;
+
+  /// No description provided for @manualLockBody.
+  ///
+  /// In es, this message translates to:
+  /// **'Mientras suena música, el candado bloquea la pantalla para que nada se toque por accidente. Mantén presionado el candado para desbloquear. Respeta el brillo de tu teléfono.'**
+  String get manualLockBody;
+
+  /// No description provided for @manualAccountTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Cuenta de Google'**
+  String get manualAccountTitle;
+
+  /// No description provided for @manualAccountBody.
+  ///
+  /// In es, this message translates to:
+  /// **'Inicia sesión con Google para guardar tus playlists y radios favoritas en tu cuenta. En otro teléfono, entra con la misma cuenta y las tendrás listas. En Mi cuenta cambias tu foto y tu nombre, cierras sesión o eliminas la cuenta.'**
+  String get manualAccountBody;
+
+  /// No description provided for @manualSettingsTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Ajustes'**
+  String get manualSettingsTitle;
+
+  /// No description provided for @manualSettingsBody.
+  ///
+  /// In es, this message translates to:
+  /// **'Tema claro u oscuro, idioma, país de las radios, compartir la app, política de privacidad y Acerca de, con el contacto de soporte.'**
+  String get manualSettingsBody;
 }
 
 class _AppLocalizationsDelegate
