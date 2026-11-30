@@ -1,4 +1,5 @@
 import 'package:flutter/services.dart';
+import 'package:flutter/rendering.dart' show RenderParagraph;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:auralis/core/constants.dart';
@@ -1257,6 +1258,34 @@ void main() {
       await tester.tap(find.text('Omitir'));
       await tester.pumpAndSettle();
       expect(storage.getTourSeen(), isTrue);
+    });
+
+    testWidgets('en un teléfono, el tema «Sistema» cabe en una línea', (
+      tester,
+    ) async {
+      await pumpApp(tester, realPhone: true);
+      await openTab(tester, 'Ajustes');
+      for (final label in ['Sistema', 'Claro', 'Oscuro']) {
+        final text = find.text(label);
+        final paragraph = tester.renderObject<RenderParagraph>(text);
+        final lines = paragraph
+            .getBoxesForSelection(
+              TextSelection(baseOffset: 0, extentOffset: label.length),
+            )
+            .map((box) => box.top)
+            .toSet();
+        expect(lines, hasLength(1), reason: '«$label» se parte');
+        // Y se ve entero dentro de su botón.
+        final button = tester.getRect(
+          find.ancestor(of: text, matching: find.byType(TextButton)).first,
+        );
+        final rect = tester.getRect(text);
+        expect(
+          button.contains(rect.topLeft) && button.contains(rect.bottomRight),
+          isTrue,
+          reason: '«$label» se sale de su botón',
+        );
+      }
     });
 
     testWidgets('el botón Atrás cierra el recorrido', (tester) async {

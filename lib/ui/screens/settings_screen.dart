@@ -62,22 +62,28 @@ class SettingsScreen extends StatelessWidget {
               ButtonSegment(
                 value: ThemeMode.system,
                 icon: const Icon(Icons.brightness_auto_outlined),
-                label: Text(l10n.themeSystem),
+                label: _OneLine(l10n.themeSystem),
               ),
               ButtonSegment(
                 value: ThemeMode.light,
                 icon: const Icon(Icons.light_mode_outlined),
-                label: Text(l10n.themeLight),
+                label: _OneLine(l10n.themeLight),
               ),
               ButtonSegment(
                 value: ThemeMode.dark,
                 icon: const Icon(Icons.dark_mode_outlined),
-                label: Text(l10n.themeDark),
+                label: _OneLine(l10n.themeDark),
               ),
             ],
             selected: {provider.themeMode},
-            // Sin el visto: así «Sistema» cabe en una línea.
+            // Sin el visto y con menos margen: así «Sistema» cabe en una
+            // línea en un teléfono angosto.
             showSelectedIcon: false,
+            style: const ButtonStyle(
+              padding: WidgetStatePropertyAll(
+                EdgeInsets.symmetric(horizontal: 8),
+              ),
+            ),
             onSelectionChanged: (modes) => provider.setThemeMode(modes.first),
           ),
         ),
@@ -403,4 +409,18 @@ class _SettingsTile extends StatelessWidget {
       onTap: onTap,
     );
   }
+}
+
+/// Texto de un botón que nunca se parte en dos líneas ni se corta: si no
+/// cabe (letra grande o teléfono angosto), se achica un poco.
+class _OneLine extends StatelessWidget {
+  const _OneLine(this.text);
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) => FittedBox(
+    fit: BoxFit.scaleDown,
+    child: Text(text, maxLines: 1, softWrap: false),
+  );
 }
