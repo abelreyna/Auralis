@@ -1,9 +1,12 @@
+import 'dart:async';
+
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/theme.dart';
 import '../../providers/music_provider.dart';
-import '../../services/picture_in_picture.dart';
+import '../../services/player_window.dart';
 import '../screens/home_screen.dart';
 import '../screens/library_screen.dart';
 import '../screens/search_screen.dart';
@@ -24,28 +27,30 @@ class AppShell extends StatefulWidget {
 
 class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
   final ShellController _shell = ShellController();
-  final PictureInPicture _pip = PictureInPicture();
+  final PlayerWindow _window = PlayerWindow();
   late final MusicProvider _music;
   late final _InnerNavigatorObserver _observer =
       _InnerNavigatorObserver(onChanged: _onInnerNavigation);
   bool _innerCanPop = false;
+  bool _immersive = false;
 
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
-    _music = context.read<MusicProvider>()..addListener(_syncPip);
-    _pip
-      ..onAction = _onPipAction
+    _music = context.read<MusicProvider>()..addListener(_syncWindow);
+    _window
+      ..onAction = _onWindowAction
       ..addListener(_onPipChanged);
-    _syncPip();
+    _syncWindow();
   }
 
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
-    _music.removeListener(_syncPip);
-    _pip.dispose();
+    _music.removeListener(_syncWindow);
+    _window.dispose();
+    _setImmersive(false);
     _shell.dispose();
     super.dispose();
   }
@@ -57,25 +62,47 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state == AppLifecycleState.hidden || state == AppLifecycleState.paused) {
-      context.read<MusicProvider>().pauseForBackground();
+      _music
+        ..unlockScreen()
+        ..pauseForBackground();
     }
   }
 
-  /// La ventana flotante se abre sola al salir de la app solo mientras suena
-  /// una canción.
-  void _syncPip() {
+  /// Pasa el estado de la música a la ventana de Android:
+  /// - la ventana flotante se abre sola al salir de la app solo mientras suena
+  ///   una canción;
+  /// - con la pantalla bloqueada, la pantalla no se apaga sola mientras suena,
+  ///   el brillo baja y se ocultan las barras del sistema.
+  void _syncWindow() {
     final playing = _music.isActive &&
         (_music.status == MusicStatus.playing ||
             _music.status == MusicStatus.loading);
-    _pip.update(
+    _window.updatePip(
       enabled: playing,
       playing: playing,
       hasPrevious: _music.isActive && _music.hasPrevious,
       hasNext: _music.isActive && _music.hasNext,
     );
+    final locked = _music.locked && !_window.pipActive;
+    _window.updateScreensaver(keepOn: locked && playing, dim: locked);
+    _setImmersive(locked);
   }
 
-  void _onPipAction(String command) {
+  void _setImmersive(bool value) {
+    if (value == _immersive) return;
+    _immersive = value;
+    // Sin barras del sistema, como un protector de pantalla. Si el usuario
+    // desliza desde el borde, reaparecen un momento.
+    final mode = value
+        ? SystemChrome.setEnabledSystemUIMode(SystemUiMode.immersiveSticky)
+        : SystemChrome.setEnabledSystemUIMode(
+            SystemUiMode.manual,
+            overlays: SystemUiOverlay.values,
+          );
+    unawaited(mode.catchError((Object _) {}));
+  }
+
+  void _onWindowAction(String command) {
     switch (command) {
       case 'previous':
         if (_music.hasPrevious) _music.previous();
@@ -83,10 +110,17 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
         _music.togglePlayPause();
       case 'next':
         if (_music.hasNext) _music.next();
+      case 'lock':
+        _music.lockScreen();
     }
   }
 
-  void _onPipChanged() => setState(() {});
+  /// Al pasar a la ventanita se quita el bloqueo: el usuario salió de la app.
+  void _onPipChanged() {
+    if (_window.pipActive) _music.unlockScreen();
+    setState(() {});
+    _syncWindow();
+  }
 
   void _onInnerNavigation() {
     final canPop = _shell.navigatorKey.currentState?.canPop() ?? false;
@@ -95,6 +129,9 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
 
   void _handleBack() {
     final music = context.read<MusicProvider>();
+    // Con la pantalla bloqueada, Atrás no hace nada: se desbloquea con el
+    // candado.
+    if (music.locked) return;
     if (music.expanded) {
       music.collapse();
     } else {
@@ -105,13 +142,14 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
   @override
   Widget build(BuildContext context) {
     final expanded = context.select<MusicProvider, bool>((p) => p.expanded);
+    final locked = context.select<MusicProvider, bool>((p) => p.locked);
     return MultiProvider(
       providers: [
         ChangeNotifierProvider<ShellController>.value(value: _shell),
-        ChangeNotifierProvider<PictureInPicture>.value(value: _pip),
+        ChangeNotifierProvider<PlayerWindow>.value(value: _window),
       ],
       child: PopScope(
-        canPop: !expanded && !_innerCanPop,
+        canPop: !expanded && !locked && !_innerCanPop,
         onPopInvokedWithResult: (didPop, _) {
           if (!didPop) _handleBack();
         },
@@ -123,7 +161,7 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
               const Positioned.fill(child: AppBackground()),
               Positioned.fill(
                 child: _KeepFullSize(
-                  keep: _pip.active,
+                  keep: _window.pipActive,
                   child: Navigator(
                     key: _shell.navigatorKey,
                     observers: [_observer],
@@ -136,10 +174,11 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
               const Positioned.fill(child: MusicPlayerLayer()),
             ],
           ),
-          // Con el reproductor de música abierto o dentro de la ventana
-          // flotante, el video ocupa toda la pantalla.
-          bottomNavigationBar:
-              expanded || _pip.active ? null : const _BottomChrome(),
+          // Con el reproductor de música abierto, la pantalla bloqueada o
+          // dentro de la ventana flotante, el video ocupa toda la pantalla.
+          bottomNavigationBar: expanded || locked || _window.pipActive
+              ? null
+              : const _BottomChrome(),
         ),
       ),
     );

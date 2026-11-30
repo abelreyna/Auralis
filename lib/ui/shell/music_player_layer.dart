@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
@@ -5,7 +6,7 @@ import 'package:provider/provider.dart';
 
 import '../../core/theme.dart';
 import '../../providers/music_provider.dart';
-import '../../services/picture_in_picture.dart';
+import '../../services/player_window.dart';
 import '../widgets/add_to_playlist_sheet.dart';
 import '../widgets/glass.dart';
 import '../widgets/mini_player.dart';
@@ -16,8 +17,9 @@ import '../widgets/song_tile.dart';
 /// El reproductor es uno solo y nunca se vuelve a crear: se mueve entre el
 /// reproductor a pantalla completa y una ventana flotante de 200 × 200 que se
 /// puede arrastrar. Así el video siempre está a la vista mientras suena, como
-/// exige YouTube. Dentro de la ventana flotante de Android
-/// ([PictureInPicture]) el video ocupa toda la ventanita.
+/// exige YouTube. Dentro de la ventana flotante de Android ([PlayerWindow]) el
+/// video ocupa toda la ventanita, y con la pantalla bloqueada queda en el
+/// centro de una pantalla negra, como un protector de pantalla.
 class MusicPlayerLayer extends StatefulWidget {
   const MusicPlayerLayer({super.key});
 
@@ -40,7 +42,7 @@ class _MusicPlayerLayerState extends State<MusicPlayerLayer> {
   @override
   Widget build(BuildContext context) {
     final music = context.watch<MusicProvider>();
-    final pip = context.select<PictureInPicture, bool>((p) => p.active);
+    final pip = context.select<PlayerWindow, bool>((w) => w.pipActive);
     // Al entrar o salir de la ventanita el video cambia de lugar sin animar.
     final pipChanged = pip != _lastPip;
     _lastPip = pip;
@@ -51,6 +53,7 @@ class _MusicPlayerLayerState extends State<MusicPlayerLayer> {
         final padding = MediaQuery.paddingOf(context);
         final screen = constraints.biggest;
         final expanded = music.expanded;
+        final locked = music.locked && !pip;
 
         const header = 64.0;
         final videoSize = math.max(
@@ -62,6 +65,19 @@ class _MusicPlayerLayerState extends State<MusicPlayerLayer> {
           padding.top + header,
           videoSize,
           videoSize,
+        );
+
+        // Pantalla bloqueada: el video va grande, debajo del reloj.
+        const clockArea = 150.0;
+        final lockedSize = math.max(
+          MusicPlayerLayer.floatingSize,
+          math.min(screen.width - 32, math.min(420.0, screen.height * 0.45)),
+        );
+        final lockedRect = Rect.fromLTWH(
+          (screen.width - lockedSize) / 2,
+          padding.top + clockArea,
+          lockedSize,
+          lockedSize,
         );
 
         const floatSize = MusicPlayerLayer.floatingSize;
@@ -78,15 +94,19 @@ class _MusicPlayerLayerState extends State<MusicPlayerLayer> {
         );
         final rect = pip
             ? Offset.zero & screen
-            : expanded
-                ? expandedRect
-                : Rect.fromLTWH(
-                    offset.dx, offset.dy + handle, floatSize, floatSize);
+            : locked
+                ? lockedRect
+                : expanded
+                    ? expandedRect
+                    : Rect.fromLTWH(
+                        offset.dx, offset.dy + handle, floatSize, floatSize);
 
         return Stack(
           children: [
             if (pip)
               const Positioned.fill(child: ColoredBox(color: Colors.black))
+            else if (locked)
+              Positioned.fill(child: _LockedPanel(videoRect: lockedRect))
             else if (expanded)
               Positioned.fill(child: _ExpandedPanel(videoRect: expandedRect))
             else
@@ -126,7 +146,7 @@ class _MusicPlayerLayerState extends State<MusicPlayerLayer> {
               width: rect.width,
               height: rect.height,
               child: _VideoFrame(
-                expanded: expanded,
+                expanded: expanded || locked,
                 pip: pip,
                 child: _MinViewport(
                   child: KeyedSubtree(
@@ -136,6 +156,10 @@ class _MusicPlayerLayerState extends State<MusicPlayerLayer> {
                 ),
               ),
             ),
+            // Encima de todo, incluido el video: ignora los toques hasta
+            // mantener presionado el candado.
+            if (locked)
+              Positioned.fill(child: _LockShield(onUnlock: music.unlockScreen)),
           ],
         );
       },
@@ -246,6 +270,11 @@ class _FloatingHandle extends StatelessWidget {
             Icon(Icons.drag_indicator_rounded, size: 18, color: glass.textSecondary),
             const Spacer(),
             _HandleButton(
+              icon: Icons.lock_outline_rounded,
+              tooltip: 'Bloquear pantalla',
+              onPressed: music.lockScreen,
+            ),
+            _HandleButton(
               icon: Icons.open_in_full_rounded,
               tooltip: 'Abrir reproductor',
               onPressed: music.expand,
@@ -339,6 +368,11 @@ class _ExpandedPanel extends StatelessWidget {
                         ),
                       ],
                     ),
+                  ),
+                  IconButton(
+                    tooltip: 'Bloquear pantalla',
+                    onPressed: music.lockScreen,
+                    icon: const Icon(Icons.lock_outline_rounded),
                   ),
                   IconButton(
                     tooltip: 'Cerrar música',
@@ -466,6 +500,192 @@ class _ExpandedPanel extends StatelessWidget {
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+/// Pantalla bloqueada, como un protector de pantalla: reloj arriba, el video
+/// en [videoRect] (se dibuja encima) y la canción debajo, sobre fondo negro.
+class _LockedPanel extends StatefulWidget {
+  const _LockedPanel({required this.videoRect});
+
+  final Rect videoRect;
+
+  @override
+  State<_LockedPanel> createState() => _LockedPanelState();
+}
+
+class _LockedPanelState extends State<_LockedPanel> {
+  late final Timer _clock;
+  DateTime _now = DateTime.now();
+
+  @override
+  void initState() {
+    super.initState();
+    _clock = Timer.periodic(const Duration(seconds: 10), (_) {
+      if (mounted) setState(() => _now = DateTime.now());
+    });
+  }
+
+  @override
+  void dispose() {
+    _clock.cancel();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final music = context.watch<MusicProvider>();
+    final song = music.current;
+    final localizations = MaterialLocalizations.of(context);
+    const secondary = Color(0x99FFFFFF);
+    return ColoredBox(
+      color: const Color(0xFF05070D),
+      child: Stack(
+        children: [
+          Positioned(
+            left: 16,
+            right: 16,
+            top: 0,
+            height: widget.videoRect.top,
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Text(
+                  localizations.formatTimeOfDay(
+                    TimeOfDay.fromDateTime(_now),
+                    alwaysUse24HourFormat:
+                        MediaQuery.alwaysUse24HourFormatOf(context),
+                  ),
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontSize: 56,
+                    fontWeight: FontWeight.w300,
+                    height: 1.1,
+                  ),
+                ),
+                Text(
+                  localizations.formatFullDate(_now),
+                  style: const TextStyle(color: secondary),
+                ),
+              ],
+            ),
+          ),
+          Positioned(
+            left: 24,
+            right: 24,
+            top: widget.videoRect.bottom + 24,
+            child: Column(
+              children: [
+                Text(
+                  song?.displayTitle ?? music.queueTitle,
+                  textAlign: TextAlign.center,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontSize: 19,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  song == null || song.artist.isEmpty ? 'YouTube' : song.artist,
+                  textAlign: TextAlign.center,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(color: secondary),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Capa transparente sobre la pantalla bloqueada: ignora todos los toques,
+/// también los del video, para que nada se pause o cambie por accidente. Solo
+/// el candado responde, manteniéndolo presionado.
+class _LockShield extends StatefulWidget {
+  const _LockShield({required this.onUnlock});
+
+  final VoidCallback onUnlock;
+
+  @override
+  State<_LockShield> createState() => _LockShieldState();
+}
+
+class _LockShieldState extends State<_LockShield> {
+  bool _hint = false;
+  Timer? _hintTimer;
+
+  @override
+  void dispose() {
+    _hintTimer?.cancel();
+    super.dispose();
+  }
+
+  /// Un toque cualquiera recuerda cómo desbloquear.
+  void _showHint() {
+    _hintTimer?.cancel();
+    setState(() => _hint = true);
+    _hintTimer = Timer(const Duration(seconds: 2), () {
+      if (mounted) setState(() => _hint = false);
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: _showHint,
+      child: Align(
+        alignment: Alignment.bottomCenter,
+        child: SafeArea(
+          minimum: const EdgeInsets.only(bottom: 32),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Semantics(
+                button: true,
+                label: 'Desbloquear pantalla',
+                hint: 'Mantén presionado',
+                child: GestureDetector(
+                  onTap: _showHint,
+                  onLongPress: widget.onUnlock,
+                  child: AnimatedContainer(
+                    duration: const Duration(milliseconds: 200),
+                    width: 72,
+                    height: 72,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: Colors.white.withValues(alpha: _hint ? 0.22 : 0.1),
+                      border: Border.all(color: const Color(0x33FFFFFF)),
+                    ),
+                    child: const Icon(
+                      Icons.lock_rounded,
+                      size: 30,
+                      color: Colors.white,
+                    ),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 12),
+              AnimatedOpacity(
+                duration: const Duration(milliseconds: 200),
+                opacity: _hint ? 1 : 0.55,
+                child: const Text(
+                  'Mantén presionado el candado para desbloquear',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(color: Colors.white, fontSize: 13),
+                ),
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }

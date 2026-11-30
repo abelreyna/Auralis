@@ -16,6 +16,7 @@ import android.graphics.drawable.Icon
 import android.os.Build
 import android.os.Bundle
 import android.util.Rational
+import android.view.WindowManager
 import com.ryanheise.audioservice.AudioServiceActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
@@ -33,7 +34,7 @@ class MainActivity : AudioServiceActivity() {
         val hasNext: Boolean = false,
     )
 
-    private var pipChannel: MethodChannel? = null
+    private var windowChannel: MethodChannel? = null
     private var pipState = PipState()
 
     // Botones de la ventana flotante: Android los envía como un broadcast
@@ -41,7 +42,7 @@ class MainActivity : AudioServiceActivity() {
     private val pipReceiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context, intent: Intent) {
             val command = intent.getStringExtra(EXTRA_COMMAND) ?: return
-            pipChannel?.invokeMethod("action", command)
+            windowChannel?.invokeMethod("action", command)
         }
     }
 
@@ -82,13 +83,14 @@ class MainActivity : AudioServiceActivity() {
                 }
             }
 
-        // Ventana flotante (picture-in-picture) de la música de YouTube. Este
-        // canal sí depende de la actividad, así que se suelta en
-        // cleanUpFlutterEngine cuando ella se destruye.
-        pipChannel = MethodChannel(messenger, PIP_CHANNEL).also { channel ->
+        // Ventana del reproductor de música de YouTube: ventana flotante
+        // (picture-in-picture) y pantalla bloqueada. Este canal sí depende de
+        // la actividad, así que se suelta en cleanUpFlutterEngine cuando ella
+        // se destruye.
+        windowChannel = MethodChannel(messenger, WINDOW_CHANNEL).also { channel ->
             channel.setMethodCallHandler { call, result ->
                 when (call.method) {
-                    "update" -> {
+                    "updatePip" -> {
                         pipState = PipState(
                             enabled = call.argument<Boolean>("enabled") ?: false,
                             playing = call.argument<Boolean>("playing") ?: false,
@@ -98,6 +100,13 @@ class MainActivity : AudioServiceActivity() {
                         applyPipParams()
                         result.success(null)
                     }
+                    "screensaver" -> {
+                        applyScreensaver(
+                            keepOn = call.argument<Boolean>("keepOn") ?: false,
+                            dim = call.argument<Boolean>("dim") ?: false,
+                        )
+                        result.success(null)
+                    }
                     else -> result.notImplemented()
                 }
             }
@@ -105,9 +114,40 @@ class MainActivity : AudioServiceActivity() {
     }
 
     override fun cleanUpFlutterEngine(flutterEngine: FlutterEngine) {
-        pipChannel?.setMethodCallHandler(null)
-        pipChannel = null
+        windowChannel?.setMethodCallHandler(null)
+        windowChannel = null
         super.cleanUpFlutterEngine(flutterEngine)
+    }
+
+    // Botón Bloquear de la ventana flotante: abre la app a pantalla completa
+    // (sale de la ventanita) y Flutter muestra la pantalla bloqueada.
+    override fun onNewIntent(intent: Intent) {
+        if (intent.action == ACTION_LOCK) {
+            windowChannel?.invokeMethod("action", "lock")
+            return
+        }
+        super.onNewIntent(intent)
+    }
+
+    /**
+     * Pantalla bloqueada de la música: [keepOn] impide que la pantalla se
+     * apague sola y [dim] baja el brillo de la app, como un protector de
+     * pantalla. El video sigue a la vista, como exige YouTube.
+     */
+    private fun applyScreensaver(keepOn: Boolean, dim: Boolean) {
+        if (isDestroyed) return
+        if (keepOn) {
+            window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        } else {
+            window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        }
+        window.attributes = window.attributes.apply {
+            screenBrightness = if (dim) {
+                DIM_BRIGHTNESS
+            } else {
+                WindowManager.LayoutParams.BRIGHTNESS_OVERRIDE_NONE
+            }
+        }
     }
 
     // Android 8 a 11: al salir con el botón de inicio o Recientes mientras
@@ -131,7 +171,7 @@ class MainActivity : AudioServiceActivity() {
         newConfig: Configuration,
     ) {
         super.onPictureInPictureModeChanged(isInPictureInPictureMode, newConfig)
-        pipChannel?.invokeMethod("changed", isInPictureInPictureMode)
+        windowChannel?.invokeMethod("pipChanged", isInPictureInPictureMode)
     }
 
     private fun supportsPip(): Boolean =
@@ -154,21 +194,48 @@ class MainActivity : AudioServiceActivity() {
             // Cuadrada, como el reproductor dentro de la app: así la ventana
             // sale más grande que con 16:9.
             .setAspectRatio(Rational(1, 1))
-            .setActions(
-                listOf(
-                    pipAction("previous", R.drawable.ic_pip_previous, "Anterior", state.hasPrevious),
-                    if (state.playing) {
-                        pipAction("toggle", R.drawable.ic_pip_pause, "Pausar", true)
-                    } else {
-                        pipAction("toggle", R.drawable.ic_pip_play, "Reproducir", true)
-                    },
-                    pipAction("next", R.drawable.ic_pip_next, "Siguiente", state.hasNext),
-                ),
-            )
+            .setActions(pipActions(state))
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
             builder.setAutoEnterEnabled(state.enabled)
         }
         return builder.build()
+    }
+
+    /**
+     * Botones de la ventanita. La mayoría de los celulares muestra solo 3:
+     * entonces se omite Anterior y quedan pausa, siguiente y bloquear.
+     */
+    @TargetApi(Build.VERSION_CODES.O)
+    private fun pipActions(state: PipState): List<RemoteAction> {
+        val previous = pipAction("previous", R.drawable.ic_pip_previous, "Anterior", state.hasPrevious)
+        val actions = mutableListOf(
+            previous,
+            if (state.playing) {
+                pipAction("toggle", R.drawable.ic_pip_pause, "Pausar", true)
+            } else {
+                pipAction("toggle", R.drawable.ic_pip_play, "Reproducir", true)
+            },
+            pipAction("next", R.drawable.ic_pip_next, "Siguiente", state.hasNext),
+            lockAction(),
+        )
+        if (actions.size > maxNumPictureInPictureActions) actions.remove(previous)
+        return actions
+    }
+
+    /** Bloquear: vuelve a abrir esta actividad, lo que cierra la ventanita. */
+    @TargetApi(Build.VERSION_CODES.O)
+    private fun lockAction(): RemoteAction {
+        val intent = Intent(this, MainActivity::class.java)
+            .setAction(ACTION_LOCK)
+            .addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_REORDER_TO_FRONT)
+        val pending = PendingIntent.getActivity(
+            this,
+            ACTION_LOCK.hashCode(),
+            intent,
+            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
+        )
+        val title = "Bloquear pantalla"
+        return RemoteAction(Icon.createWithResource(this, R.drawable.ic_pip_lock), title, title, pending)
     }
 
     @TargetApi(Build.VERSION_CODES.O)
@@ -188,9 +255,13 @@ class MainActivity : AudioServiceActivity() {
 
     private companion object {
         const val CHANNEL = "com.radiosperumix.app/app"
-        const val PIP_CHANNEL = "com.radiosperumix.app/pip"
+        const val WINDOW_CHANNEL = "com.radiosperumix.app/player_window"
         const val ACTION_PIP = "com.radiosperumix.app.PIP_ACTION"
+        const val ACTION_LOCK = "com.radiosperumix.app.LOCK_SCREEN"
         const val EXTRA_COMMAND = "command"
+
+        /** Brillo de la pantalla bloqueada (de 0 a 1). */
+        const val DIM_BRIGHTNESS = 0.2f
 
         /** SHA-1 del certificado de firma, en hexadecimal y mayúsculas. */
         fun signatureSha1(context: Context): String? {

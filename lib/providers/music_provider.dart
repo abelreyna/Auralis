@@ -236,6 +236,7 @@ class MusicProvider extends ChangeNotifier {
   bool _shuffle = false;
   MusicRepeat _repeat = MusicRepeat.off;
   bool _expanded = false;
+  bool _locked = false;
 
   /// Hay una sesión de música abierta: el video se muestra.
   bool get isActive => _current != null || _mix != null;
@@ -255,6 +256,11 @@ class MusicProvider extends ChangeNotifier {
 
   /// Reproductor a pantalla completa (si no, ventana flotante).
   bool get expanded => _expanded;
+
+  /// Pantalla bloqueada, como un protector de pantalla: el video queda en el
+  /// centro, la pantalla no se apaga sola y los toques se ignoran hasta
+  /// mantener presionado el candado.
+  bool get locked => _locked;
 
   bool get hasNext =>
       _mix != null ||
@@ -378,6 +384,18 @@ class MusicProvider extends ChangeNotifier {
     notifyListeners();
   }
 
+  void lockScreen() {
+    if (_locked || !isActive) return;
+    _locked = true;
+    notifyListeners();
+  }
+
+  void unlockScreen() {
+    if (!_locked) return;
+    _locked = false;
+    notifyListeners();
+  }
+
   /// Cierra la sesión de música: se detiene el video y se oculta.
   void close() {
     if (!isActive) return;
@@ -390,6 +408,7 @@ class MusicProvider extends ChangeNotifier {
     _status = MusicStatus.idle;
     _errorMessage = null;
     _expanded = false;
+    _locked = false;
     notifyListeners();
   }
 

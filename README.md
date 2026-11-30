@@ -16,7 +16,8 @@ La especificación completa está en [documentacion_proyecto_radio.md](documenta
   - **Búsqueda** con la API de datos de YouTube.
   - **Mi Mix:** playlists propias, historial y radios favoritas, todo guardado en el teléfono.
   - El video siempre se ve: a pantalla completa o en una ventana flotante de 200 × 200 dentro de la app.
-  - Al salir de la app con una canción sonando, sigue en la ventana flotante de Android (picture-in-picture), con botones de anterior, pausa y siguiente. Con la pantalla apagada o la ventanita cerrada se pausa, porque YouTube no permite que su reproductor suene oculto (`lib/services/picture_in_picture.dart` y `MainActivity.kt`).
+  - Al salir de la app con una canción sonando, sigue en la ventana flotante de Android (picture-in-picture), con botones de anterior, pausa y siguiente. Con la pantalla apagada o la ventanita cerrada se pausa, porque YouTube no permite que su reproductor suene oculto (`lib/services/player_window.dart` y `MainActivity.kt`).
+  - **Pantalla bloqueada:** con el candado del reproductor o de la ventanita, la música sigue en una pantalla negra con reloj, como un protector de pantalla. El video queda en el centro, la pantalla no se apaga sola y el brillo baja. Los toques se ignoran hasta mantener presionado el candado. Si se apaga la pantalla con el botón de encendido, la música se pausa.
   - La radio y la música nunca suenan a la vez.
 - **Temporizador de apagado** de 15, 30, 45 o 60 minutos.
 - **Diseño de vidrio con brillos de neón**, en modo oscuro (predeterminado), claro o según el sistema.

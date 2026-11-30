@@ -64,6 +64,51 @@ void main() {
   Finder inMiniPlayer(Finder finder) =>
       find.descendant(of: find.byType(MiniPlayer), matching: finder);
 
+  /// Simula la parte nativa de la ventana del reproductor (`MainActivity.kt`):
+  /// guarda lo que la app le pide y le envía avisos y botones de Android.
+  ({
+    List<Map<Object?, Object?>> pip,
+    List<Map<Object?, Object?>> screensaver,
+    Future<void> Function(String method, Object? arguments) fromAndroid,
+  }) mockPlayerWindow(WidgetTester tester) {
+    const channel = MethodChannel(AppConstants.playerWindowChannelName);
+    final messenger = tester.binding.defaultBinaryMessenger;
+    final pip = <Map<Object?, Object?>>[];
+    final screensaver = <Map<Object?, Object?>>[];
+    messenger.setMockMethodCallHandler(channel, (call) async {
+      final arguments = call.arguments as Map<Object?, Object?>;
+      switch (call.method) {
+        case 'updatePip':
+          pip.add(arguments);
+        case 'screensaver':
+          screensaver.add(arguments);
+      }
+      return null;
+    });
+    addTearDown(() => messenger.setMockMethodCallHandler(channel, null));
+
+    Future<void> fromAndroid(String method, Object? arguments) async {
+      await messenger.handlePlatformMessage(
+        AppConstants.playerWindowChannelName,
+        const StandardMethodCodec()
+            .encodeMethodCall(MethodCall(method, arguments)),
+        (_) {},
+      );
+      await tester.pump();
+    }
+
+    return (pip: pip, screensaver: screensaver, fromAndroid: fromAndroid);
+  }
+
+  Future<void> playCumbiaMix(WidgetTester tester) async {
+    await tester.tap(find.widgetWithText(MixCard, 'Cumbia peruana'));
+    await tester.pump();
+    video.emit(VideoState.playing);
+    await tester.pumpAndSettle();
+  }
+
+  const unlockHint = 'Mantén presionado el candado para desbloquear';
+
   group('radios', () {
     testWidgets('Inicio muestra Radios en Vivo, recomendados y el catálogo',
         (tester) async {
@@ -240,35 +285,15 @@ void main() {
 
     testWidgets('al salir, la música sigue en la ventana flotante con sus '
         'botones', (tester) async {
-      const channel = MethodChannel(AppConstants.pipChannelName);
-      final messenger = tester.binding.defaultBinaryMessenger;
-      final updates = <Map<Object?, Object?>>[];
-      messenger.setMockMethodCallHandler(channel, (call) async {
-        if (call.method == 'update') {
-          updates.add(call.arguments as Map<Object?, Object?>);
-        }
-        return null;
-      });
-      addTearDown(() => messenger.setMockMethodCallHandler(channel, null));
-
-      Future<void> fromAndroid(String method, Object? arguments) async {
-        await messenger.handlePlatformMessage(
-          AppConstants.pipChannelName,
-          const StandardMethodCodec()
-              .encodeMethodCall(MethodCall(method, arguments)),
-          (_) {},
-        );
-        await tester.pump();
-      }
+      final window = mockPlayerWindow(tester);
+      final updates = window.pip;
+      final fromAndroid = window.fromAndroid;
 
       await pumpApp(tester);
       // Sin música, Android no abre la ventanita al salir.
       expect(updates.last['enabled'], isFalse);
 
-      await tester.tap(find.widgetWithText(MixCard, 'Cumbia peruana'));
-      await tester.pump();
-      video.emit(VideoState.playing);
-      await tester.pumpAndSettle();
+      await playCumbiaMix(tester);
       expect(updates.last, {
         'enabled': true,
         'playing': true,
@@ -278,7 +303,7 @@ void main() {
 
       // Android abre una ventanita de 156 × 156 puntos: solo se ve el video,
       // de borde a borde, y la música no se pausa.
-      await fromAndroid('changed', true);
+      await fromAndroid('pipChanged', true);
       tester.binding
           .handleAppLifecycleStateChanged(AppLifecycleState.inactive);
       tester.view.physicalSize = const Size(390, 390);
@@ -304,7 +329,7 @@ void main() {
 
       // Al volver a la app todo sigue como antes.
       tester.view.physicalSize = const Size(1080, 5000);
-      await fromAndroid('changed', false);
+      await fromAndroid('pipChanged', false);
       tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
       await tester.pumpAndSettle();
       expect(find.text('Inicio'), findsOneWidget);
@@ -313,11 +338,83 @@ void main() {
       expect(tester.getSize(view), const Size(200, 200));
     });
 
+    testWidgets('la pantalla bloqueada deja el video a la vista e ignora los '
+        'toques', (tester) async {
+      final window = mockPlayerWindow(tester);
+      await pumpApp(tester);
+      await playCumbiaMix(tester);
+      expect(window.screensaver.last, {'keepOn': false, 'dim': false});
+
+      await tester.tap(find.byTooltip('Abrir reproductor'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byTooltip('Bloquear pantalla'));
+      await tester.pumpAndSettle();
+
+      // La pantalla no se apaga sola, baja el brillo y el video queda grande
+      // en el centro.
+      expect(find.text(unlockHint), findsOneWidget);
+      expect(window.screensaver.last, {'keepOn': true, 'dim': true});
+      expect(find.text('Inicio'), findsNothing);
+      expect(find.byTooltip('Cerrar música'), findsNothing);
+      final view = find.byKey(FakeMusicVideoController.videoViewKey);
+      expect(tester.getSize(view).width, greaterThanOrEqualTo(200));
+
+      // Los toques sobre el video no le llegan, y Atrás no desbloquea.
+      final hit = tester.hitTestOnBinding(tester.getCenter(view));
+      expect(
+        hit.path.any((entry) => entry.target == tester.renderObject(view)),
+        isFalse,
+      );
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      expect(find.text(unlockHint), findsOneWidget);
+      expect(video.pauses, 0);
+
+      // En pausa la pantalla puede apagarse sola otra vez.
+      music.togglePlayPause();
+      await tester.pump();
+      expect(window.screensaver.last, {'keepOn': false, 'dim': true});
+      music.togglePlayPause();
+      video.emit(VideoState.playing);
+      await tester.pump();
+      expect(window.screensaver.last, {'keepOn': true, 'dim': true});
+
+      // Manteniendo presionado el candado vuelve al reproductor.
+      await tester.longPress(find.byIcon(Icons.lock_rounded));
+      await tester.pumpAndSettle();
+      expect(find.text(unlockHint), findsNothing);
+      expect(window.screensaver.last, {'keepOn': false, 'dim': false});
+      expect(find.byTooltip('Cerrar música'), findsOneWidget);
+    });
+
+    testWidgets('el candado de la ventanita bloquea la pantalla al volver',
+        (tester) async {
+      final window = mockPlayerWindow(tester);
+      await pumpApp(tester);
+      await playCumbiaMix(tester);
+
+      // Android vuelve a abrir la app desde la ventanita con el candado.
+      await window.fromAndroid('pipChanged', true);
+      await window.fromAndroid('action', 'lock');
+      await window.fromAndroid('pipChanged', false);
+      await tester.pumpAndSettle();
+      expect(find.text(unlockHint), findsOneWidget);
+      expect(window.screensaver.last, {'keepOn': true, 'dim': true});
+
+      // Si el usuario sale otra vez a la ventanita, se desbloquea.
+      await window.fromAndroid('pipChanged', true);
+      await tester.pumpAndSettle();
+      expect(music.locked, isFalse);
+      expect(window.screensaver.last, {'keepOn': false, 'dim': false});
+      await window.fromAndroid('pipChanged', false);
+      await tester.pumpAndSettle();
+      expect(find.text(unlockHint), findsNothing);
+    });
+
     testWidgets('con la pantalla apagada la música se pausa', (tester) async {
       await pumpApp(tester);
-      await tester.tap(find.widgetWithText(MixCard, 'Cumbia peruana'));
-      await tester.pump();
-      video.emit(VideoState.playing);
+      await playCumbiaMix(tester);
+      music.lockScreen();
       await tester.pumpAndSettle();
 
       for (final state in [
@@ -329,6 +426,7 @@ void main() {
       }
       await tester.pump();
       expect(video.pauses, 1);
+      expect(music.locked, isFalse);
       for (final state in [
         AppLifecycleState.hidden,
         AppLifecycleState.inactive,

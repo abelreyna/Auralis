@@ -165,7 +165,7 @@ Auralis es un reproductor de radio en vivo. Cuando el usuario toca una emisora, 
 
 ## Versión 2.0.0 (3): música de YouTube
 
-La versión 2 agrega la pestaña de música: búsqueda en YouTube, playlists propias y mixes recomendados. La música suena en el **reproductor oficial de YouTube**, que debe verse siempre (mínimo 200 × 200). Al salir de la app, la canción sigue en la ventana flotante de Android (picture-in-picture); con la pantalla apagada se pausa. La radio no cambia.
+La versión 2 agrega la pestaña de música: búsqueda en YouTube, playlists propias y mixes recomendados. La música suena en el **reproductor oficial de YouTube**, que debe verse siempre (mínimo 200 × 200). Al salir de la app, la canción sigue en la ventana flotante de Android (picture-in-picture). Con el candado, la pantalla queda bloqueada como un protector de pantalla: no se apaga sola y el video sigue a la vista. Si se apaga la pantalla, la música se pausa. La radio no cambia.
 
 ### 1. 🔒 Crear la clave de la API de YouTube (gratis)
 
@@ -234,7 +234,7 @@ Busca tus canciones favoritas, escúchalas con el reproductor oficial de YouTube
 **Notas de la versión `2.0.0 (3)`:**
 ```
 <es-419>
-¡Nueva versión! Diseño renovado con modo oscuro, Radios en Vivo y una pestaña de música: busca canciones, escúchalas con el reproductor de YouTube (también en ventana flotante mientras usas otras apps) y arma tus playlists en Mi Mix.
+¡Nueva versión! Diseño renovado con modo oscuro, Radios en Vivo y una pestaña de música: busca canciones, escúchalas con el reproductor de YouTube (también en ventana flotante mientras usas otras apps o con la pantalla bloqueada) y arma tus playlists en Mi Mix.
 </es-419>
 ```
 
@@ -254,7 +254,7 @@ Toma capturas nuevas de la app (Inicio, Música, Mi Mix y el reproductor) para `
 - **Marcas de las emisoras:** Google puede retirar la app si una emisora reclama por el uso de su nombre o logo. La descripción ya aclara que la app es un directorio independiente; si alguna emisora lo pide, quítala de `radios_peru.json`.
 - **Streams caídos:** las URLs de las emisoras cambian con el tiempo. Revisa de vez en cuando que las del catálogo curado sigan sonando.
 - **Reglas de YouTube:** YouTube puede bloquear la clave si la app hace cosas que sus políticas prohíben:
-  - que suene con el video oculto o en segundo plano (la ventana flotante sí está permitida porque el video sigue a la vista; por eso la música se pausa con la pantalla apagada);
+  - que suene con el video oculto o en segundo plano (la ventana flotante y la pantalla bloqueada sí están permitidas porque el video sigue a la vista; por eso la música se pausa con la pantalla apagada);
   - que se tape el reproductor o sus anuncios;
   - que se descargue el audio.
 

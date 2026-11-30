@@ -214,10 +214,16 @@ void main() {
 
       music
         ..expand()
-        ..close();
+        ..lockScreen();
+      expect(music.locked, isTrue);
+      music.close();
       expect(video.stops, 1);
       expect(music.isActive, isFalse);
       expect(music.expanded, isFalse);
+      expect(music.locked, isFalse);
+      // Sin música no hay nada que bloquear.
+      music.lockScreen();
+      expect(music.locked, isFalse);
 
       // Los eventos tardíos del video no reabren la sesión.
       video.emit(VideoState.playing);
