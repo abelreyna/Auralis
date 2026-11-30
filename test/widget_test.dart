@@ -15,6 +15,7 @@ import 'package:auralis/services/share_service.dart';
 import 'package:auralis/services/storage_service.dart';
 import 'package:auralis/ui/screens/manual_screen.dart';
 import 'package:auralis/ui/screens/mix_screen.dart';
+import 'package:auralis/ui/screens/welcome_screen.dart';
 import 'package:auralis/ui/widgets/account_widgets.dart';
 import 'package:auralis/ui/widgets/genre_card.dart';
 import 'package:auralis/ui/widgets/glass.dart';
@@ -70,14 +71,24 @@ void main() {
     WidgetTester tester, {
     AccountService? accountService,
     bool firstLaunch = false,
+    bool realPhone = false,
   }) async {
     if (!firstLaunch) {
       await storage.saveWelcomeSeen();
       await storage.saveTourSeen();
     }
-    // Pantalla de teléfono muy alta para que toda la lista quede visible.
-    tester.view.physicalSize = const Size(1080, 5000);
-    tester.view.devicePixelRatio = 2.5;
+    if (realPhone) {
+      // Un teléfono común (1080 × 2388), con la barra de estado y la de
+      // navegación de Android.
+      tester.view.physicalSize = const Size(1080, 2388);
+      tester.view.devicePixelRatio = 2.75;
+      tester.view.padding = const FakeViewPadding(top: 96, bottom: 132);
+      tester.view.viewPadding = const FakeViewPadding(top: 96, bottom: 132);
+    } else {
+      // Pantalla de teléfono muy alta para que toda la lista quede visible.
+      tester.view.physicalSize = const Size(1080, 5000);
+      tester.view.devicePixelRatio = 2.5;
+    }
     addTearDown(tester.view.reset);
 
     language = LanguageProvider(
@@ -960,11 +971,58 @@ void main() {
               (text) => text != null && !RegExp(r'^\d').hasMatch(text),
             )!;
         titles.add(title);
+        final progress = tester.widget<Text>(card).data!;
         final next = find.text('Siguiente');
-        await tester.tap(next.evaluate().isEmpty ? find.text('Listo') : next);
+        final button = next.evaluate().isEmpty ? find.text('Listo') : next;
+        final view = tester.view;
+        final screen =
+            Offset.zero & (view.physicalSize / view.devicePixelRatio);
+        final rect = tester.getRect(button);
+        expect(
+          screen.contains(rect.topLeft) && screen.contains(rect.bottomRight),
+          isTrue,
+          reason: '«$title»: el botón se sale de la pantalla',
+        );
+        await tester.tap(button);
         await tester.pumpAndSettle();
+        expect(
+          find.text(progress),
+          findsNothing,
+          reason: '«$title»: el botón no responde',
+        );
       }
       return titles;
+    }
+
+    /// Toca «Siguiente» hasta llegar al paso [title].
+    Future<void> goToStep(WidgetTester tester, String title) async {
+      for (var i = 0; i < 20 && find.text(title).evaluate().isEmpty; i++) {
+        await tester.tap(find.text('Siguiente'));
+        await tester.pumpAndSettle();
+      }
+      expect(find.text(title), findsOneWidget);
+    }
+
+    /// Una radio de «Radios en vivo» que la tarjeta del recorrido no tapa.
+    Finder uncoveredRadio(WidgetTester tester) {
+      final card = tester.getRect(
+        find
+            .ancestor(
+              of: find.textContaining(RegExp(r'^\d+ de \d+$')),
+              matching: find.byType(Material),
+            )
+            .first,
+      );
+      final view = tester.view;
+      final screen = Offset.zero & (view.physicalSize / view.devicePixelRatio);
+      final tiles = find.byType(LiveStationTile);
+      for (var i = 0; i < tiles.evaluate().length; i++) {
+        final center = tester.getCenter(tiles.at(i));
+        if (screen.contains(center) && !card.contains(center)) {
+          return tiles.at(i);
+        }
+      }
+      fail('Ninguna radio queda a la vista');
     }
 
     testWidgets('bienvenida con «Ahora no» y después el recorrido', (
@@ -1075,6 +1133,94 @@ void main() {
       expect(find.text('Radios o música'), findsOneWidget);
       await tester.tap(find.text('Omitir'));
       await tester.pumpAndSettle();
+      expect(find.text('Radios en Vivo'), findsOneWidget);
+    });
+
+    testWidgets('en un teléfono, cada paso deja ver y tocar sus botones', (
+      tester,
+    ) async {
+      await pumpApp(
+        tester,
+        accountService: FakeAccountService(),
+        firstLaunch: true,
+        realPhone: true,
+      );
+      // En un teléfono, el botón puede quedar más abajo en la bienvenida.
+      await tester.scrollUntilVisible(
+        find.text('Continuar con Google'),
+        200,
+        scrollable: find
+            .descendant(
+              of: find.byType(WelcomeScreen),
+              matching: find.byType(Scrollable),
+            )
+            .first,
+      );
+      await tester.tap(find.text('Continuar con Google'));
+      await tester.pumpAndSettle();
+
+      expect(await walkTour(tester), [
+        'Te mostramos la app',
+        'Radios o música',
+        'Buscar',
+        'Tu cuenta',
+        'País de las radios',
+        'Radios en vivo',
+        'Géneros',
+        'Buscar y por voz',
+        'Favoritos y Mi Mix',
+        'Ajustes',
+        '¡Todo listo!',
+      ]);
+      expect(storage.getTourSeen(), isTrue);
+    });
+
+    testWidgets('en «Radios en vivo» se puede poner una radio y seguir', (
+      tester,
+    ) async {
+      await pumpApp(tester, firstLaunch: true, realPhone: true);
+      await tester.tap(find.text('Empezar'));
+      await tester.pumpAndSettle();
+
+      // En los otros pasos, tocar la app no hace nada.
+      await goToStep(tester, 'País de las radios');
+      await tester.tap(uncoveredRadio(tester), warnIfMissed: false);
+      await tester.pumpAndSettle();
+      expect(player.played, isEmpty);
+
+      await goToStep(tester, 'Radios en vivo');
+      final progress = tester
+          .widget<Text>(find.textContaining(RegExp(r'^\d+ de \d+$')))
+          .data!;
+      final radio = uncoveredRadio(tester);
+      final station = tester.widget<LiveStationTile>(radio).station;
+      await tester.tap(radio);
+      await tester.pumpAndSettle();
+
+      // Suena la radio y el recorrido sigue en el mismo paso.
+      expect(player.played, [station]);
+      expect(provider.currentStation?.id, station.id);
+      expect(find.text(progress), findsOneWidget);
+
+      await tester.tap(find.text('Siguiente'));
+      await tester.pumpAndSettle();
+      expect(find.text('Géneros'), findsWidgets);
+      await tester.tap(find.text('Omitir'));
+      await tester.pumpAndSettle();
+      expect(storage.getTourSeen(), isTrue);
+    });
+
+    testWidgets('el botón Atrás cierra el recorrido', (tester) async {
+      await pumpApp(tester, firstLaunch: true, realPhone: true);
+      await tester.tap(find.text('Empezar'));
+      await tester.pumpAndSettle();
+      await goToStep(tester, 'Radios en vivo');
+
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      expect(find.textContaining(RegExp(r'^\d+ de \d+$')), findsNothing);
+      expect(storage.getTourSeen(), isTrue);
+      // La app sigue abierta en Inicio y Atrás vuelve a funcionar normal.
       expect(find.text('Radios en Vivo'), findsOneWidget);
     });
   });

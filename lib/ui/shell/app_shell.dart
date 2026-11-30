@@ -36,6 +36,7 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
   late final MusicProvider _music;
   late final OnboardingProvider _onboarding;
   bool _touring = false;
+  final AppTourController _tour = AppTourController();
   late final _InnerNavigatorObserver _observer = _InnerNavigatorObserver(
     onChanged: _onInnerNavigation,
   );
@@ -79,7 +80,7 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
   /// Recorrido guiado: empieza en Inicio con las radios a la vista.
   Future<void> _runTour() async {
     if (_touring || !mounted) return;
-    _touring = true;
+    setState(() => _touring = true);
     _onboarding.tourStarted();
     if (_music.expanded) _music.collapse();
     _shell
@@ -95,8 +96,9 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
         hasAccount: account.isAvailable,
         signedIn: account.isSignedIn,
       ),
+      controller: _tour,
     );
-    _touring = false;
+    if (mounted) setState(() => _touring = false);
     await _onboarding.markTourSeen();
   }
 
@@ -106,6 +108,7 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
     _music.removeListener(_syncWindow);
     _onboarding.removeListener(_onOnboardingChanged);
     _window.dispose();
+    _tour.dispose();
     _setImmersive(false);
     _shell.dispose();
     super.dispose();
@@ -187,6 +190,8 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
   }
 
   void _handleBack() {
+    // Durante el recorrido, Atrás lo cierra (como «Omitir»).
+    if (_touring) return _tour.skip();
     final music = context.read<MusicProvider>();
     // Con la pantalla bloqueada, Atrás no hace nada: se desbloquea con el
     // candado.
@@ -208,7 +213,7 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
         ChangeNotifierProvider<PlayerWindow>.value(value: _window),
       ],
       child: PopScope(
-        canPop: !expanded && !locked && !_innerCanPop,
+        canPop: !expanded && !locked && !_innerCanPop && !_touring,
         onPopInvokedWithResult: (didPop, _) {
           if (!didPop) _handleBack();
         },

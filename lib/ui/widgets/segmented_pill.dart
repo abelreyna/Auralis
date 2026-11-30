@@ -27,37 +27,43 @@ class SegmentedPill<T> extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
+          // En pantallas angostas las opciones se achican en vez de salirse.
           for (final MapEntry(key: value, value: label) in options.entries)
-            Semantics(
-              selected: value == selected,
-              button: true,
-              child: GestureDetector(
-                onTap: () => onChanged(value),
-                child: AnimatedContainer(
-                  duration: const Duration(milliseconds: 200),
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 22,
-                    vertical: 8,
-                  ),
-                  decoration: BoxDecoration(
-                    color: value == selected
-                        ? glass.textPrimary.withValues(alpha: 0.16)
-                        : Colors.transparent,
-                    borderRadius: BorderRadius.circular(40),
-                    border: Border.all(
-                      color: value == selected
-                          ? glass.textPrimary.withValues(alpha: 0.22)
-                          : Colors.transparent,
+            Flexible(
+              child: Semantics(
+                selected: value == selected,
+                button: true,
+                child: GestureDetector(
+                  onTap: () => onChanged(value),
+                  child: AnimatedContainer(
+                    duration: const Duration(milliseconds: 200),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 20,
+                      vertical: 8,
                     ),
-                  ),
-                  child: Text(
-                    label,
-                    style: TextStyle(
-                      fontSize: 15,
-                      fontWeight: FontWeight.w600,
+                    decoration: BoxDecoration(
                       color: value == selected
-                          ? glass.textPrimary
-                          : glass.textSecondary,
+                          ? glass.textPrimary.withValues(alpha: 0.16)
+                          : Colors.transparent,
+                      borderRadius: BorderRadius.circular(40),
+                      border: Border.all(
+                        color: value == selected
+                            ? glass.textPrimary.withValues(alpha: 0.22)
+                            : Colors.transparent,
+                      ),
+                    ),
+                    child: Text(
+                      label,
+                      maxLines: 1,
+                      softWrap: false,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontSize: 15,
+                        fontWeight: FontWeight.w600,
+                        color: value == selected
+                            ? glass.textPrimary
+                            : glass.textSecondary,
+                      ),
                     ),
                   ),
                 ),

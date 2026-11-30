@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 
@@ -29,6 +30,7 @@ class TourStep {
     required this.title,
     required this.body,
     this.target,
+    this.interactive = false,
   });
 
   /// Sin [target], la tarjeta aparece en el centro (bienvenida y final).
@@ -36,6 +38,10 @@ class TourStep {
   final IconData icon;
   final String title;
   final String body;
+
+  /// Lo señalado se puede tocar durante el paso (por ejemplo, poner una
+  /// radio). Si no, los toques sobre la app no hacen nada.
+  final bool interactive;
 }
 
 /// Los pasos del recorrido por la app, en el idioma de la app.
@@ -78,6 +84,7 @@ List<TourStep> appTourSteps(
     ),
     TourStep(
       target: TourTargets.liveRadios,
+      interactive: true,
       icon: Icons.radio_rounded,
       title: l10n.tourLiveTitle,
       body: l10n.tourLiveBody,
@@ -114,14 +121,25 @@ List<TourStep> appTourSteps(
   ];
 }
 
+/// Permite cerrar el recorrido desde afuera, por ejemplo con el botón Atrás.
+class AppTourController extends ChangeNotifier {
+  /// Cierra el recorrido igual que «Omitir».
+  void skip() => notifyListeners();
+}
+
 /// Muestra el recorrido sobre toda la app. Termina cuando el usuario llega al
 /// final o lo omite. Los pasos cuyo botón no está en pantalla se saltan.
-Future<void> showAppTour(BuildContext context, List<TourStep> steps) {
+Future<void> showAppTour(
+  BuildContext context,
+  List<TourStep> steps, {
+  AppTourController? controller,
+}) {
   final completer = Completer<void>();
   late final OverlayEntry entry;
   entry = OverlayEntry(
     builder: (_) => _TourOverlay(
       steps: steps,
+      controller: controller,
       onDone: () {
         entry
           ..remove()
@@ -135,10 +153,15 @@ Future<void> showAppTour(BuildContext context, List<TourStep> steps) {
 }
 
 class _TourOverlay extends StatefulWidget {
-  const _TourOverlay({required this.steps, required this.onDone});
+  const _TourOverlay({
+    required this.steps,
+    required this.onDone,
+    this.controller,
+  });
 
   final List<TourStep> steps;
   final VoidCallback onDone;
+  final AppTourController? controller;
 
   @override
   State<_TourOverlay> createState() => _TourOverlayState();
@@ -159,7 +182,14 @@ class _TourOverlayState extends State<_TourOverlay> {
   @override
   void initState() {
     super.initState();
+    widget.controller?.addListener(_finish);
     unawaited(_show(0));
+  }
+
+  @override
+  void dispose() {
+    widget.controller?.removeListener(_finish);
+    super.dispose();
   }
 
   Future<void> _show(int index) async {
@@ -171,12 +201,12 @@ class _TourOverlayState extends State<_TourOverlay> {
       // Si está dentro de una lista, se desplaza hasta que se vea.
       await Scrollable.ensureVisible(
         targetContext,
-        alignment: 0.3,
+        alignment: 0.2,
         duration: const Duration(milliseconds: 250),
       );
       await WidgetsBinding.instance.endOfFrame;
     }
-    if (!mounted) return;
+    if (!mounted || _done) return;
     setState(() {
       _index = index;
       _hole = _rectOf(target);
@@ -202,57 +232,116 @@ class _TourOverlayState extends State<_TourOverlay> {
   @override
   Widget build(BuildContext context) {
     if (_steps.isEmpty) return const SizedBox.shrink();
-    final size = MediaQuery.sizeOf(context);
-    final padding = MediaQuery.paddingOf(context);
+    final screen = Offset.zero & MediaQuery.sizeOf(context);
     final hole = _hole;
-    final below = hole == null || hole.center.dy < size.height / 2;
-    final card = _TourCard(
-      step: _step,
-      index: _index,
-      total: _steps.length,
-      onSkip: _finish,
-      onNext: () => unawaited(_show(_index + 1)),
-    );
+    final opening = hole == null || !_step.interactive
+        ? null
+        : hole.intersect(screen);
 
     return Material(
       type: MaterialType.transparency,
       child: Stack(
         children: [
-          // Fondo oscuro con un hueco en el botón que se explica. Los toques
-          // fuera de la tarjeta no hacen nada.
+          // Fondo oscuro con un hueco en lo que se explica. Solo pinta.
           Positioned.fill(
-            child: GestureDetector(
-              behavior: HitTestBehavior.opaque,
-              onTap: () {},
+            child: IgnorePointer(
               child: CustomPaint(painter: _HolePainter(hole)),
             ),
           ),
-          if (hole == null)
-            Center(
-              child: Padding(padding: const EdgeInsets.all(20), child: card),
-            )
+          // Los toques sobre la app no hacen nada, salvo dentro del hueco en
+          // los pasos que dejan probar: ahí pasan a la app.
+          if (opening == null || opening.isEmpty)
+            const Positioned.fill(child: AbsorbPointer())
           else
-            Positioned(
-              left: 16,
-              right: 16,
-              top: below ? hole.bottom + 14 : null,
-              bottom: below ? null : size.height - hole.top + 14,
-              child: Align(
-                alignment: below ? Alignment.topCenter : Alignment.bottomCenter,
-                child: ConstrainedBox(
-                  constraints: BoxConstraints(
-                    maxHeight: below
-                        ? size.height - hole.bottom - 30 - padding.bottom
-                        : hole.top - 30 - padding.top,
-                  ),
-                  child: SingleChildScrollView(child: card),
-                ),
+            for (final rect in _around(opening, screen))
+              Positioned.fromRect(rect: rect, child: const AbsorbPointer()),
+          // La tarjeta siempre cabe en la pantalla, con sus botones a la vista.
+          Positioned.fill(
+            child: CustomSingleChildLayout(
+              delegate: _CardLayout(
+                hole: hole,
+                padding: MediaQuery.paddingOf(context),
+              ),
+              child: _TourCard(
+                step: _step,
+                index: _index,
+                total: _steps.length,
+                onSkip: _finish,
+                onNext: () => unawaited(_show(_index + 1)),
               ),
             ),
+          ),
         ],
       ),
     );
   }
+
+  /// Las franjas de la pantalla alrededor de [hole].
+  static Iterable<Rect> _around(Rect hole, Rect screen) => [
+    Rect.fromLTRB(screen.left, screen.top, screen.right, hole.top),
+    Rect.fromLTRB(screen.left, hole.bottom, screen.right, screen.bottom),
+    Rect.fromLTRB(screen.left, hole.top, hole.left, hole.bottom),
+    Rect.fromLTRB(hole.right, hole.top, screen.right, hole.bottom),
+  ].where((rect) => !rect.isEmpty);
+}
+
+/// Pone la tarjeta junto a lo que se explica: debajo o encima, donde quepa.
+/// Si no cabe en ningún lado (la cuadrícula de radios ocupa casi toda la
+/// pantalla), la pone sobre lo señalado, pegada al borde con más espacio.
+/// Nunca se sale de la pantalla.
+class _CardLayout extends SingleChildLayoutDelegate {
+  const _CardLayout({required this.hole, required this.padding});
+
+  final Rect? hole;
+  final EdgeInsets padding;
+
+  static const double _margin = 16;
+  static const double _gap = 14;
+  static const double _maxWidth = 420;
+
+  @override
+  BoxConstraints getConstraintsForChild(BoxConstraints constraints) {
+    final width = math.min(_maxWidth, constraints.maxWidth - 2 * _margin);
+    final height = constraints.maxHeight - padding.vertical - 2 * _margin;
+    return BoxConstraints(
+      maxWidth: math.max(0, width),
+      maxHeight: math.max(0, height),
+    );
+  }
+
+  @override
+  Offset getPositionForChild(Size size, Size childSize) {
+    final x = (size.width - childSize.width) / 2;
+    final minY = padding.top + _margin;
+    final maxY = math.max(
+      minY,
+      size.height - padding.bottom - _margin - childSize.height,
+    );
+    final hole = this.hole;
+    if (hole == null) {
+      final centered = (size.height - childSize.height) / 2;
+      return Offset(x, centered.clamp(minY, maxY));
+    }
+    final below = hole.bottom + _gap;
+    final above = hole.top - _gap - childSize.height;
+    final fitsBelow = below <= maxY;
+    final fitsAbove = above >= minY;
+    final preferBelow = hole.center.dy < size.height / 2;
+    final double y;
+    if (fitsBelow && (preferBelow || !fitsAbove)) {
+      y = below;
+    } else if (fitsAbove) {
+      y = above;
+    } else {
+      // No cabe: sobre lo señalado, en el lado con más espacio libre.
+      y = size.height - hole.bottom >= hole.top ? maxY : minY;
+    }
+    return Offset(x, y);
+  }
+
+  @override
+  bool shouldRelayout(_CardLayout oldDelegate) =>
+      oldDelegate.hole != hole || oldDelegate.padding != padding;
 }
 
 class _TourCard extends StatelessWidget {
@@ -275,77 +364,77 @@ class _TourCard extends StatelessWidget {
     final glass = context.glass;
     final l10n = context.l10n;
     final last = index == total - 1;
-    return ConstrainedBox(
-      constraints: const BoxConstraints(maxWidth: 420),
-      child: Material(
-        color: Theme.of(context).colorScheme.surface,
-        elevation: 12,
-        borderRadius: BorderRadius.circular(22),
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(18, 16, 12, 10),
-          child: Semantics(
-            liveRegion: true,
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  children: [
-                    DecoratedBox(
-                      decoration: const BoxDecoration(
-                        shape: BoxShape.circle,
-                        gradient: LinearGradient(
-                          colors: AppColors.playlistGradient,
-                        ),
-                      ),
-                      child: Padding(
-                        padding: const EdgeInsets.all(8),
-                        child: Icon(step.icon, color: Colors.white, size: 22),
+    return Material(
+      color: Theme.of(context).colorScheme.surface,
+      elevation: 12,
+      borderRadius: BorderRadius.circular(22),
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(18, 16, 12, 10),
+        child: Semantics(
+          liveRegion: true,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  DecoratedBox(
+                    decoration: const BoxDecoration(
+                      shape: BoxShape.circle,
+                      gradient: LinearGradient(
+                        colors: AppColors.playlistGradient,
                       ),
                     ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: Text(
-                        step.title,
-                        style: TextStyle(
-                          color: glass.textPrimary,
-                          fontSize: 18,
-                          fontWeight: FontWeight.w800,
-                        ),
-                      ),
+                    child: Padding(
+                      padding: const EdgeInsets.all(8),
+                      child: Icon(step.icon, color: Colors.white, size: 22),
                     ),
-                    Text(
-                      l10n.tourProgress(index + 1, total),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Text(
+                      step.title,
                       style: TextStyle(
-                        color: glass.textSecondary,
-                        fontSize: 13,
+                        color: glass.textPrimary,
+                        fontSize: 18,
+                        fontWeight: FontWeight.w800,
                       ),
                     ),
-                    const SizedBox(width: 6),
-                  ],
+                  ),
+                  Text(
+                    l10n.tourProgress(index + 1, total),
+                    style: TextStyle(color: glass.textSecondary, fontSize: 13),
+                  ),
+                  const SizedBox(width: 6),
+                ],
+              ),
+              const SizedBox(height: 10),
+              // Si el texto no cabe, se desplaza; los botones siguen a la
+              // vista.
+              Flexible(
+                child: SingleChildScrollView(
+                  child: Text(
+                    step.body,
+                    style: TextStyle(color: glass.textPrimary, height: 1.35),
+                  ),
                 ),
-                const SizedBox(height: 10),
-                Text(
-                  step.body,
-                  style: TextStyle(color: glass.textPrimary, height: 1.35),
-                ),
-                const SizedBox(height: 8),
-                Row(
-                  children: [
-                    if (!last)
-                      TextButton(onPressed: onSkip, child: Text(l10n.tourSkip)),
-                    const Spacer(),
-                    GradientButton(
-                      icon: last
-                          ? Icons.check_rounded
-                          : Icons.arrow_forward_rounded,
-                      label: last ? l10n.tourFinish : l10n.tourNext,
-                      onPressed: last ? onSkip : onNext,
-                    ),
-                  ],
-                ),
-              ],
-            ),
+              ),
+              const SizedBox(height: 8),
+              Row(
+                children: [
+                  if (!last)
+                    TextButton(onPressed: onSkip, child: Text(l10n.tourSkip)),
+                  const Spacer(),
+                  GradientButton(
+                    icon: last
+                        ? Icons.check_rounded
+                        : Icons.arrow_forward_rounded,
+                    label: last ? l10n.tourFinish : l10n.tourNext,
+                    onPressed: last ? onSkip : onNext,
+                  ),
+                ],
+              ),
+            ],
           ),
         ),
       ),
