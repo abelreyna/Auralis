@@ -1,35 +1,33 @@
 {
-  "imagenDestacada": {
-    "titulo": "Auralis",
-    "lema": "Cientos de radios del Perú en vivo, gratis y sin registro",
-    "chips": ["Noticias", "Cumbia", "Salsa", "Rock & Pop"],
-    "capturaFrente": "01-inicio",
-    "capturaAtras": "03-reproductor"
-  },
   "capturas": [
     {
-      "captura": "01-inicio",
-      "titulo": "Todas las radios\ndel Perú",
-      "subtitulo": "Cientos de emisoras nacionales y regionales en vivo",
-      "chips": ["Gratis", "Sin registro", "Sin anuncios"]
+      "captura": "01-radios",
+      "titulo": "Radios en vivo\ndel Perú y el mundo",
+      "subtitulo": "Cientos de emisoras nacionales, regionales y de otros países",
+      "chips": ["Gratis", "Cuenta opcional", "Modo oscuro"]
     },
     {
-      "captura": "02-filtros",
+      "captura": "02-reproductor",
+      "titulo": "Sigue sonando\ncon la pantalla apagada",
+      "subtitulo": "Contrólala desde la notificación y programa el temporizador para dormir"
+    },
+    {
+      "captura": "03-buscar",
       "titulo": "Encuentra tu radio\nal toque",
-      "subtitulo": "Busca por nombre o frecuencia y filtra por región o género"
+      "subtitulo": "Busca por nombre, frecuencia o voz, y explora por género o región"
     },
     {
-      "captura": "03-reproductor",
-      "titulo": "Mira qué está\nsonando",
-      "subtitulo": "Canción y artista en tiempo real, con temporizador para dormir"
+      "captura": "04-musica",
+      "titulo": "Tu música\nen playlists",
+      "subtitulo": "Busca canciones de YouTube, descubre mixes y arma tus playlists en Mi Mix"
     },
     {
-      "captura": "04-favoritos",
-      "titulo": "Tus favoritas\na un toque",
-      "subtitulo": "Guárdalas sin crear cuentas y sigue escuchando con la pantalla apagada"
+      "captura": "05-favoritos",
+      "titulo": "Tus favoritas\nen todos tus teléfonos",
+      "subtitulo": "Inicia sesión con Google y tus playlists y radios favoritas te siguen"
     },
     {
-      "captura": "05-modo-claro",
+      "captura": "06-modo-claro",
       "titulo": "Modo claro\no modo oscuro",
       "subtitulo": "Elige el tema que prefieras; el oscuro ahorra batería"
     }

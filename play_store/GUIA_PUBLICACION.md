@@ -238,7 +238,7 @@ Busca tus canciones favoritas, escúchalas con el reproductor oficial de YouTube
 </es-419>
 ```
 
-Toma capturas nuevas de la app (Inicio, Música, Mi Mix y el reproductor) para `capturas_app/` y vuelve a generar las promocionales.
+Las capturas de esta versión se reemplazaron en la 2.0.0 (3); ver abajo.
 
 ## Versión 2.0.0 (3): cuenta de Google
 
@@ -301,11 +301,26 @@ La primera vez, un recorrido corto te muestra para qué sirve cada botón. El ma
 **Notas de la versión `2.0.0 (3)`** (reemplazan las de arriba):
 ```
 <es-419>
-¡Nueva versión! Ahora somos Auralis: diseño renovado con modo oscuro, Radios en Vivo con géneros, Mis favoritos y una pestaña de música para buscar canciones de YouTube y armar tus playlists. Inicia sesión con Google para tener tus playlists y favoritas en todos tus teléfonos. Incluye un recorrido guiado, manual de usuario, radios de otros países, búsqueda por voz y español, inglés y portugués.
+¡Ahora somos Auralis! Diseño renovado con modo oscuro, Radios en Vivo, Mis favoritos y una pestaña de música para buscar canciones de YouTube y armar tus playlists. Inicia sesión con Google para tener tus playlists y favoritas en todos tus teléfonos. Incluye recorrido guiado, manual de usuario, radios de otros países, búsqueda por voz y español, inglés y portugués.
 </es-419>
 ```
 
-**Capturas:** las de `screenshots/` aún muestran el diseño de la versión 1. Toma capturas nuevas (Inicio con Radios en Vivo, Música, Mis favoritos, el reproductor y Mi cuenta) en `capturas_app/`, actualiza los títulos de `tool/promo_textos.json` y vuelve a ejecutar `tool/generar_promo.ps1`.
+**Capturas:** las 6 de `screenshots/` ya son de Auralis, con el fondo violeta de la marca:
+1. Radios en Vivo.
+2. Reproductor de radio.
+3. Buscar con géneros y radios recientes.
+4. Música con los mixes.
+5. Mis favoritos.
+6. Modo claro.
+
+Se suben todas en **Ficha de Play Store → Capturas de pantalla del teléfono**, reemplazando las de la versión 1.
+
+**Servicio en primer plano:** la declaración pide un video. `play_store/video-servicio-primer-plano.mp4` (no está en git) muestra:
+1. La radio sonando.
+2. La app en segundo plano.
+3. Pausa y reproducción desde el Centro de control.
+
+Súbelo a YouTube como «No listado» y pega el enlace en **Contenido de la aplicación → Permisos de servicios en primer plano → Reproducción de contenido multimedia**.
 
 ## Publicar actualizaciones
 
