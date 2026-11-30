@@ -193,7 +193,7 @@ void main() {
         urlStream: 'https://example.com',
       );
       final uri = DeepLinkService.stationUri(station);
-      expect(uri.toString(), 'radiosperumix://station/rb_aaaa-1111');
+      expect(uri.toString(), 'auralis://station/rb_aaaa-1111');
       expect(DeepLinkService.stationIdFrom(uri), 'rb_aaaa-1111');
       expect(ShareService.stationMessage(station), contains(uri.toString()));
     });
@@ -201,19 +201,28 @@ void main() {
     test('acepta enlaces web con /station/<id> o ?station=<id>', () {
       expect(
         DeepLinkService.stationIdFrom(
-          Uri.parse('https://radiosperumix.pe/station/pe_rpp_lima'),
+          Uri.parse('https://example.com/station/pe_rpp_lima'),
         ),
         'pe_rpp_lima',
       );
       expect(
         DeepLinkService.stationIdFrom(
-          Uri.parse('https://radiosperumix.pe/?station=pe_moda_lima'),
+          Uri.parse('https://example.com/?station=pe_moda_lima'),
         ),
         'pe_moda_lima',
       );
       expect(
-        DeepLinkService.stationIdFrom(Uri.parse('radiosperumix://otro')),
+        DeepLinkService.stationIdFrom(Uri.parse('auralis://otro')),
         isNull,
+      );
+    });
+
+    test('los enlaces de Radios Perú Mix siguen abriendo la emisora', () {
+      expect(
+        DeepLinkService.stationIdFrom(
+          Uri.parse('radiosperumix://station/pe_moda_lima'),
+        ),
+        'pe_moda_lima',
       );
     });
 
@@ -222,7 +231,7 @@ void main() {
       () async {
         final provider = await createProvider(load: false);
         await provider.handleDeepLink(
-          Uri.parse('radiosperumix://station/pe_moda_lima'),
+          Uri.parse('auralis://station/pe_moda_lima'),
         );
         expect(player.played, isEmpty);
 

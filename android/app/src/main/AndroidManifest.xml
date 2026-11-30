@@ -42,11 +42,13 @@
                 <action android:name="android.intent.action.MAIN"/>
                 <category android:name="android.intent.category.LAUNCHER"/>
             </intent-filter>
-            <!-- Emisora compartida: radiosperumix://station/<id> -->
+            <!-- Emisora compartida: auralis://station/<id> (y radiosperumix://,
+                 los enlaces de antes del cambio de nombre) -->
             <intent-filter>
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="auralis" android:host="station" />
                 <data android:scheme="radiosperumix" android:host="station" />
             </intent-filter>
         </activity>

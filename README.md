@@ -42,7 +42,7 @@ La especificación completa está en [documentacion_proyecto_radio.md](documenta
   - La radio y la música nunca suenan a la vez.
 - **Temporizador de apagado** de 15, 30, 45 o 60 minutos.
 - **Diseño de vidrio con brillos de neón**, en modo oscuro (predeterminado), claro o según el sistema.
-- **Compartir** la app o la emisora actual. El enlace `radiosperumix://station/<id>` abre la app reproduciendo esa emisora.
+- **Compartir** la app o la emisora actual. El enlace `auralis://station/<id>` abre la app reproduciendo esa emisora (los de antes, `radiosperumix://station/<id>`, también).
 - **Sin publicidad propia** ni SDK de AdMob (ver [Activar anuncios](#activar-anuncios-admob)). El reproductor de YouTube puede mostrar sus propios anuncios.
 
 ## Requisitos
@@ -96,7 +96,7 @@ lib/
 │   ├── storage_service.dart          # Favoritos, tema, playlists, historial, cachés y la primera vez
 │   ├── account_service.dart          # Contrato de la cuenta de Google y la nube (falso en las pruebas)
 │   ├── firebase_account_service.dart # Google Sign-In, Firebase Auth y Cloud Firestore
-│   ├── deep_link_service.dart        # Enlaces radiosperumix://station/<id>
+│   ├── deep_link_service.dart        # Enlaces auralis://station/<id>
 │   └── share_service.dart            # Textos y diálogo nativo para compartir
 ├── providers/
 │   ├── language_provider.dart        # Idioma de la app (automático o elegido)

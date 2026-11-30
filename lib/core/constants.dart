@@ -6,7 +6,7 @@ abstract final class AppConstants {
   static const String appName = 'Auralis';
 
   /// Créditos y soporte (Ajustes → Acerca de).
-  static const String developerName = 'Juan Abel Reyna González';
+  static const String developerName = 'Juan Abel Reyna Gonzales';
   static const String supportEmail = 'abel.reynago@gmail.com';
 
   /// Logo de la app dentro de la app (Acerca de, bienvenida y manual).
@@ -131,9 +131,13 @@ abstract final class AppConstants {
   static const String privacyPolicyUrl =
       'https://abelreyna.github.io/Auralis/privacidad.html';
 
-  /// Esquema propio: `radiosperumix://station/<id>` abre la app y reproduce la
+  /// Esquema propio: `auralis://station/<id>` abre la app y reproduce la
   /// emisora indicada.
-  static const String deepLinkScheme = 'radiosperumix';
+  static const String deepLinkScheme = 'auralis';
+
+  /// Esquema de cuando la app se llamaba Radios Perú Mix: los enlaces que ya
+  /// se compartieron siguen funcionando.
+  static const String legacyDeepLinkScheme = 'radiosperumix';
   static const String deepLinkStationHost = 'station';
 
   // ---------------------------------------------------------------------------

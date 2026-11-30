@@ -12,7 +12,7 @@
 		<array>
 			<string>es</string>
 		</array>
-		<!-- Emisora compartida: radiosperumix://station/<id> -->
+		<!-- Emisora compartida: auralis://station/<id> (y radiosperumix://, los de antes) -->
 		<key>CFBundleURLTypes</key>
 		<array>
 			<dict>
@@ -20,6 +20,7 @@
 				<string>com.radiosperumix.app</string>
 				<key>CFBundleURLSchemes</key>
 				<array>
+					<string>auralis</string>
 					<string>radiosperumix</string>
 				</array>
 			</dict>

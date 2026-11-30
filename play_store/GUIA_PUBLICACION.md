@@ -30,7 +30,7 @@ powershell -ExecutionPolicy Bypass -File tool\generar_promo.ps1
 
 ## 2. 🔒 Activar la política de privacidad (GitHub Pages)
 
-La política (`docs/privacidad.html`) ya nombra como responsable a **Juan Abel Reyna González** y al nombre de desarrollador en Google Play, **ABELREYNA**. Si cambias el nombre de desarrollador en Play Console, actualízalo también en la política.
+La política (`docs/privacidad.html`) ya nombra como responsable a **Juan Abel Reyna Gonzales** y al nombre de desarrollador en Google Play, **ABELREYNA**. Si cambias el nombre de desarrollador en Play Console, actualízalo también en la política.
 
 1. En GitHub: **Settings → General → Danger Zone → Change visibility → Public**.
 2. En GitHub: **Settings → Pages → Build and deployment → Source: Deploy from a branch → Branch: `main` / carpeta `/docs` → Save**.

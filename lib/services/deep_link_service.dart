@@ -7,7 +7,8 @@ import '../models/station_model.dart';
 
 /// Construye y procesa los enlaces profundos de la app.
 ///
-/// Formato principal: `radiosperumix://station/<id>`. También se aceptan
+/// Formato principal: `auralis://station/<id>`. También se aceptan los
+/// enlaces de antes del cambio de nombre (`radiosperumix://station/<id>`) y
 /// enlaces web con `/station/<id>` o `?station=<id>` por si más adelante se
 /// configura un dominio propio (App Links / Universal Links).
 class DeepLinkService {
@@ -29,7 +30,11 @@ class DeepLinkService {
   /// Extrae el ID de emisora de un enlace entrante, o `null` si el enlace no
   /// apunta a una emisora.
   static String? stationIdFrom(Uri uri) {
-    if (uri.scheme == AppConstants.deepLinkScheme &&
+    const schemes = {
+      AppConstants.deepLinkScheme,
+      AppConstants.legacyDeepLinkScheme,
+    };
+    if (schemes.contains(uri.scheme) &&
         uri.host == AppConstants.deepLinkStationHost) {
       final segments = uri.pathSegments.where((s) => s.isNotEmpty).toList();
       if (segments.isNotEmpty) return segments.first;
