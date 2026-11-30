@@ -9,6 +9,7 @@ import 'package:auralis/services/music_video_controller.dart';
 import 'package:auralis/services/radio_api_service.dart';
 import 'package:auralis/services/share_service.dart';
 import 'package:auralis/services/storage_service.dart';
+import 'package:auralis/ui/screens/mix_screen.dart';
 import 'package:auralis/ui/widgets/live_station_tile.dart';
 import 'package:auralis/ui/widgets/mini_player.dart';
 import 'package:auralis/ui/widgets/mix_card.dart';
@@ -100,9 +101,17 @@ void main() {
     return (pip: pip, screensaver: screensaver, fromAndroid: fromAndroid);
   }
 
+  /// Toca ▶ en la tarjeta del mix y espera a que se lean sus playlists.
+  Future<void> startCumbiaMix(WidgetTester tester) async {
+    await tester.tap(find.byTooltip('Reproducir Cumbia peruana'));
+    for (var i = 0; i < 20 && video.loaded.isEmpty; i++) {
+      await tester.pump();
+    }
+    expect(video.loaded, hasLength(1));
+  }
+
   Future<void> playCumbiaMix(WidgetTester tester) async {
-    await tester.tap(find.widgetWithText(MixCard, 'Cumbia peruana'));
-    await tester.pump();
+    await startCumbiaMix(tester);
     video.emit(VideoState.playing);
     await tester.pumpAndSettle();
   }
@@ -266,10 +275,10 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.byTooltip('Detener'), findsOneWidget);
 
-      // Un mix con playlist de YouTube suena sin búsqueda.
-      await tester.tap(find.widgetWithText(MixCard, 'Cumbia peruana'));
-      await tester.pump();
-      expect(video.playlists, ['PLcumbia']);
+      // El botón ▶ del mix lo reproduce sin abrir su lista.
+      await startCumbiaMix(tester);
+      expect(youtube.count('search'), 0);
+      expect(find.byType(MixScreen), findsNothing);
       video.emit(VideoState.playing);
       await tester.pumpAndSettle();
       expect(player.stops, 1);
@@ -281,6 +290,38 @@ void main() {
       expect(video.stops, 1);
       expect(find.byTooltip('Cerrar música'), findsNothing);
       expect(inMiniPlayer(find.text('RPP Noticias')), findsOneWidget);
+    });
+
+    testWidgets('un mix abre la lista de sus canciones y suena desde la '
+        'elegida', (tester) async {
+      await pumpApp(tester);
+      await tester.tap(find.widgetWithText(MixCard, 'Cumbia peruana'));
+      await tester.pumpAndSettle();
+
+      expect(find.byType(MixScreen), findsOneWidget);
+      expect(find.text('2 canciones · orden nuevo cada vez'), findsOneWidget);
+      final tiles = find.descendant(
+          of: find.byType(MixScreen), matching: find.byType(SongTile));
+      expect(tiles, findsNWidgets(2));
+      expect(video.loaded, isEmpty);
+
+      // Suena la canción elegida y la cola sigue el orden de la lista.
+      final first = tester.widget<SongTile>(tiles.at(0)).song;
+      final second = tester.widget<SongTile>(tiles.at(1)).song;
+      await tester.tap(tiles.at(1));
+      await tester.pump();
+      expect(video.loaded, [second.videoId]);
+      expect(music.queueTitle, 'Cumbia peruana');
+      expect(music.queue, [first, second]);
+      expect(music.queuePosition, 1);
+      expect(music.playingMix?.id, 'mix_cumbia');
+
+      // «Reproducir» empieza por la primera de la lista.
+      await tester.tap(find.text('Reproducir'));
+      await tester.pump();
+      expect(video.loaded.last, first.videoId);
+      video.emit(VideoState.playing);
+      await tester.pumpAndSettle();
     });
 
     testWidgets('al salir, la música sigue en la ventana flotante con sus '
@@ -297,7 +338,7 @@ void main() {
       expect(updates.last, {
         'enabled': true,
         'playing': true,
-        'hasPrevious': true,
+        'hasPrevious': false,
         'hasNext': true,
       });
 
@@ -325,7 +366,8 @@ void main() {
       expect(updates.last['playing'], isFalse);
       expect(updates.last['enabled'], isFalse);
       await fromAndroid('action', 'next');
-      expect(video.nexts, 1);
+      expect(video.loaded, hasLength(2));
+      video.emit(VideoState.playing);
 
       // Al volver a la app todo sigue como antes.
       tester.view.physicalSize = const Size(1080, 5000);
@@ -419,7 +461,6 @@ void main() {
       await tester.tap(inMiniPlayer(find.byTooltip('Repetir esta canción')));
       await tester.pump();
       expect(music.repeat, MusicRepeat.one);
-      expect(video.loop, isTrue);
       expect(inMiniPlayer(find.byIcon(Icons.repeat_one_rounded)), findsOneWidget);
       // Ningún aviso tapa el video.
       expect(find.byType(SnackBar), findsNothing);

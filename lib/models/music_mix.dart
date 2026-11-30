@@ -1,29 +1,42 @@
 import 'dart:convert';
 import 'dart:ui';
 
-/// Mix recomendado de `musica_peru.json`.
+/// Mix recomendado de `musica_peru.json`: una categoría de música (cumbia,
+/// salsa, huaynos…).
 ///
-/// Si tiene [playlistId] se reproduce la playlist pública de YouTube sin gastar
-/// cupo de la API. Si no, se arma con una búsqueda de [query].
+/// Sus canciones salen de [playlistIds]: playlists públicas de canales
+/// oficiales de artistas y disqueras, cuyos videos casi siempre se pueden
+/// reproducir fuera de YouTube. Se juntan y se mezclan en un orden distinto
+/// cada vez. Si un mix no tiene playlists, se arma con una búsqueda de
+/// [query].
 class MusicMix {
   const MusicMix({
     required this.id,
     required this.title,
-    required this.query,
+    this.query = '',
     this.description = '',
-    this.playlistId,
+    this.playlistIds = const [],
     this.color = const Color(0xFF8B5CF6),
   });
 
   factory MusicMix.fromJson(Map<String, dynamic> json) {
     String read(String key) => (json[key] ?? '').toString().trim();
-    final playlistId = read('playlist_id');
+    final ids = <String>[];
+    void addId(Object? value) {
+      final id = (value ?? '').toString().trim();
+      if (id.isNotEmpty && !ids.contains(id)) ids.add(id);
+    }
+
+    final sources = json['fuentes'];
+    if (sources is List) sources.forEach(addId);
+    // Formato anterior: una sola playlist.
+    addId(json['playlist_id']);
     return MusicMix(
       id: read('id'),
       title: read('titulo'),
       description: read('descripcion'),
       query: read('consulta'),
-      playlistId: playlistId.isEmpty ? null : playlistId,
+      playlistIds: List.unmodifiable(ids),
       color: _parseColor(read('color')) ?? const Color(0xFF8B5CF6),
     );
   }
@@ -32,13 +45,17 @@ class MusicMix {
   final String title;
   final String description;
 
-  /// Búsqueda de respaldo cuando no hay [playlistId].
+  /// Búsqueda de respaldo cuando no hay [playlistIds].
   final String query;
-  final String? playlistId;
+
+  /// Playlists de YouTube de las que salen las canciones.
+  final List<String> playlistIds;
   final Color color;
 
   bool get isValid =>
-      id.isNotEmpty && title.isNotEmpty && (playlistId != null || query.isNotEmpty);
+      id.isNotEmpty &&
+      title.isNotEmpty &&
+      (playlistIds.isNotEmpty || query.isNotEmpty);
 
   static Color? _parseColor(String hex) {
     final value = int.tryParse(hex.replaceFirst('#', ''), radix: 16);

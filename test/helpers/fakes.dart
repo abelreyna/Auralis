@@ -287,6 +287,12 @@ class FakeYoutube {
   /// Ids que devuelve la búsqueda; por defecto, todos los videos.
   List<String>? searchIds;
 
+  /// Videos de cada playlist; las que no están aquí traen todos los videos.
+  final Map<String, List<String>> playlistVideos = {};
+
+  /// Playlists que YouTube no encuentra (borradas o privadas).
+  final Set<String> missingPlaylists = {};
+
   /// Respuesta de error que se devuelve en lugar de los datos.
   http.Response? failure;
 
@@ -308,9 +314,20 @@ class FakeYoutube {
               ],
             });
           case '/youtube/v3/playlistItems':
+            final playlistId = request.url.queryParameters['playlistId']!;
+            if (missingPlaylists.contains(playlistId)) {
+              return _json({
+                'error': {
+                  'code': 404,
+                  'errors': [
+                    {'reason': 'playlistNotFound'},
+                  ],
+                },
+              }, 404);
+            }
             return _json({
               'items': [
-                for (final id in videos.keys)
+                for (final id in playlistVideos[playlistId] ?? videos.keys)
                   {
                     'contentDetails': {'videoId': id},
                   },
@@ -335,14 +352,16 @@ class FakeYoutube {
       }, 403);
 }
 
-/// Mixes de ejemplo: uno con playlist de YouTube y otro que usa búsqueda.
+/// Mixes de ejemplo: uno con dos playlists de YouTube y otro que usa
+/// búsqueda.
 const List<Map<String, Object>> sampleMixes = [
   {
     'id': 'mix_cumbia',
     'titulo': 'Cumbia peruana',
     'descripcion': 'Grupo 5, Agua Marina y más',
     'color': '#FF8A3D',
-    'playlist_id': 'PLcumbia',
+    'fuentes': ['PLcumbia'],
+    'playlist_id': 'PLnectar',
     'consulta': 'cumbia peruana',
   },
   {

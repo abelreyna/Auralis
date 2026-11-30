@@ -4,6 +4,7 @@ import 'dart:math';
 import 'package:flutter/foundation.dart';
 
 import '../core/constants.dart';
+import '../core/text_utils.dart';
 import '../models/music_mix.dart';
 import '../models/playlist.dart';
 import '../models/song.dart';
@@ -67,6 +68,123 @@ class MusicProvider extends ChangeNotifier {
       _mixesLoading = false;
       notifyListeners();
     }
+  }
+
+  /// Canciones de cada mix, ya juntas, mientras la app está abierta. Cada
+  /// playlist además queda guardada en el teléfono ([YoutubeApiService]).
+  final Map<String, List<Song>> _mixSongs = {};
+
+  /// Mix que se está preparando para sonar: su tarjeta muestra que carga.
+  String? _preparingMixId;
+  String? get preparingMixId => _preparingMixId;
+
+  /// Cuenta los pedidos de mixes: si se elige otra cosa o se cierra la música
+  /// mientras un mix carga, ese mix ya no suena.
+  int _mixRequest = 0;
+
+  /// Canciones de [mix]: junta sus playlists oficiales y quita las repetidas,
+  /// las muy cortas o muy largas y las que YouTube ya bloqueó. Si el mix no
+  /// tiene playlists, usa su búsqueda.
+  ///
+  /// Lanza [YoutubeException] si no se pudo leer ninguna playlist.
+  Future<List<Song>> mixSongs(MusicMix mix) async {
+    final saved = _mixSongs[mix.id];
+    if (saved != null) return _playable(saved);
+    YoutubeException? failure;
+    final List<List<Song>> lists;
+    if (mix.playlistIds.isEmpty) {
+      lists = [await _youtube.search(mix.query)];
+    } else {
+      Future<List<Song>> load(String playlistId) async {
+        try {
+          return await _youtube.playlistSongs(playlistId);
+        } on YoutubeException catch (error) {
+          failure ??= error;
+          return const [];
+        }
+      }
+
+      lists = await Future.wait(mix.playlistIds.map(load));
+      if (failure != null && lists.every((songs) => songs.isEmpty)) {
+        throw failure!;
+      }
+    }
+    final songs = _mergeMixSongs(lists);
+    // Si alguna playlist falló, se vuelve a intentar la próxima vez.
+    if (failure == null) _mixSongs[mix.id] = songs;
+    return _playable(songs);
+  }
+
+  static List<Song> _mergeMixSongs(List<List<Song>> lists) {
+    final ids = <String>{};
+    final titles = <String>{};
+    final songs = <Song>[];
+    for (final song in lists.expand((list) => list)) {
+      final duration = song.duration;
+      if (duration != null &&
+          (duration < AppConstants.mixMinSongDuration ||
+              duration > AppConstants.mixMaxSongDuration)) {
+        continue;
+      }
+      // La misma canción subida por dos canales cuenta una sola vez.
+      if (!ids.add(song.videoId) ||
+          !titles.add(normalizeText(song.displayTitle))) {
+        continue;
+      }
+      songs.add(song);
+    }
+    return songs;
+  }
+
+  /// [songs] en un orden al azar, distinto cada vez, sin dos canciones
+  /// seguidas del mismo artista cuando se puede.
+  List<Song> shuffleForVariety(List<Song> songs) {
+    // Canciones de cada artista, ya mezcladas.
+    final byArtist = <String, List<Song>>{};
+    for (final song in [...songs]..shuffle(_random)) {
+      byArtist.putIfAbsent(_artistKey(song), () => []).add(song);
+    }
+    final result = <Song>[];
+    String? previous;
+    for (var remaining = songs.length; remaining > 0; remaining--) {
+      final choices = [
+        for (final artist in byArtist.keys)
+          if (artist != previous) artist,
+      ];
+      final String artist;
+      if (choices.isEmpty) {
+        // Solo queda el mismo artista.
+        artist = previous!;
+      } else {
+        final largest = choices.reduce((a, b) =>
+            byArtist[a]!.length >= byArtist[b]!.length ? a : b);
+        if (byArtist[largest]!.length * 2 >= remaining) {
+          // Si no va ahora, sus canciones terminarían juntas al final.
+          artist = largest;
+        } else {
+          // Al azar, según cuántas canciones le quedan a cada artista.
+          var pick = _random.nextInt(remaining -
+              (previous == null ? 0 : byArtist[previous]?.length ?? 0));
+          artist = choices.firstWhere((choice) {
+            pick -= byArtist[choice]!.length;
+            return pick < 0;
+          });
+        }
+      }
+      final pending = byArtist[artist]!;
+      result.add(pending.removeLast());
+      if (pending.isEmpty) byArtist.remove(artist);
+      previous = artist;
+    }
+    return result;
+  }
+
+  /// Artista de una canción: lo que va antes del guion en «Artista - Canción»
+  /// o, si no hay guion, el canal.
+  static String _artistKey(Song song) {
+    final title = song.displayTitle;
+    final dash = title.indexOf(' - ');
+    return normalizeText(dash > 0 ? title.substring(0, dash) : song.artist);
   }
 
   // ---------------------------------------------------------------------------
@@ -253,7 +371,13 @@ class MusicProvider extends ChangeNotifier {
   /// Orden de reproducción: índices de [_queue] (mezclados con aleatorio).
   List<int> _order = const [];
   int _position = 0;
+
+  /// Mix que suena en el reproductor de YouTube, que maneja la lista solo
+  /// (respaldo cuando no se puede usar la API).
   MusicMix? _mix;
+
+  /// Mix del que salen las canciones de la cola.
+  MusicMix? _queueMix;
   String _queueTitle = '';
   Song? _current;
   MusicStatus _status = MusicStatus.idle;
@@ -266,9 +390,9 @@ class MusicProvider extends ChangeNotifier {
   /// Videos seguidos que no se pudieron reproducir; evita saltar sin fin.
   int _failedInARow = 0;
 
-  /// En un mix de YouTube no se sabe cuántos videos quedan: se salta hasta
-  /// este número de videos bloqueados seguidos.
-  static const int _maxSkipsInMix = 10;
+  /// Se salta hasta este número de videos bloqueados seguidos. (En un mix de
+  /// YouTube además no se sabe cuántos videos quedan.)
+  static const int _maxSkipsInARow = 10;
 
   /// Hay una sesión de música abierta: el video se muestra.
   bool get isActive => _current != null || _mix != null;
@@ -282,7 +406,11 @@ class MusicProvider extends ChangeNotifier {
   /// reproductor maneja la lista.
   List<Song> get queue => [for (final i in _order) _queue[i]];
   int get queuePosition => _position;
+  /// Mix de YouTube que maneja el propio reproductor (sin cola).
   MusicMix? get currentMix => _mix;
+
+  /// Mix que suena, sea con cola propia o en el reproductor de YouTube.
+  MusicMix? get playingMix => _mix ?? _queueMix;
   bool get shuffle => _shuffle;
   MusicRepeat get repeat => _repeat;
 
@@ -304,10 +432,23 @@ class MusicProvider extends ChangeNotifier {
   ///
   /// Las canciones que YouTube ya bloqueó se quitan de la cola, salvo la que
   /// se eligió: esa se intenta igual.
-  void playSongs(List<Song> songs, {int start = 0, required String title}) {
+  void playSongs(List<Song> songs, {int start = 0, required String title}) =>
+      _playQueue(songs, start: start, title: title);
+
+  /// Reproduce canciones de [mix] (por ejemplo, desde su lista) empezando
+  /// por [start].
+  void playMixSongs(MusicMix mix, List<Song> songs, {int start = 0}) =>
+      _playQueue(songs, start: start, title: mix.title, mix: mix);
+
+  void _playQueue(
+    List<Song> songs, {
+    required int start,
+    required String title,
+    MusicMix? mix,
+  }) {
     if (songs.isEmpty) return;
     final chosen = songs[start.clamp(0, songs.length - 1)];
-    _startSession(title: title);
+    _startSession(title: title, mix: mix);
     _queue = [
       for (final song in songs)
         if (identical(song, chosen) || !_unplayable.contains(song.videoId))
@@ -319,33 +460,48 @@ class MusicProvider extends ChangeNotifier {
     _playCurrent();
   }
 
-  /// Reproduce un mix: su playlist de YouTube o, si no tiene, una búsqueda.
+  /// Reproduce un mix con sus canciones en un orden distinto cada vez.
+  ///
+  /// Sin clave de YouTube, sin cupo o sin conexión con la API, suena una de
+  /// sus playlists en el reproductor de YouTube, en aleatorio.
   Future<void> playMix(MusicMix mix) async {
-    final playlistId = mix.playlistId;
-    if (playlistId != null) {
-      _startSession(title: mix.title);
-      _mix = mix;
-      _queue = const [];
-      _order = const [];
-      _status = MusicStatus.loading;
-      notifyListeners();
-      _video
-        ..loadPlaylist(playlistId, shuffle: _shuffle)
-        ..setLoop(_repeat != MusicRepeat.off);
-      return;
-    }
+    final request = ++_mixRequest;
+    _preparingMixId = mix.id;
+    notifyListeners();
+    List<Song> songs = const [];
+    YoutubeException? failure;
     try {
-      final songs = _playable(await _youtube.search(mix.query));
-      if (songs.isEmpty) {
-        _errorMessage = 'No se encontraron canciones para ${mix.title}.';
-        notifyListeners();
-        return;
-      }
-      playSongs(songs, title: mix.title);
+      songs = await mixSongs(mix);
     } on YoutubeException catch (error) {
-      _errorMessage = error.message;
+      failure = error;
+    }
+    // Mientras cargaba se eligió otra cosa.
+    if (request != _mixRequest) return;
+    _preparingMixId = null;
+    if (songs.isNotEmpty) {
+      playMixSongs(mix, shuffleForVariety(songs));
+    } else if (!_playYoutubePlaylist(mix)) {
+      _errorMessage =
+          failure?.message ?? 'No se encontraron canciones para ${mix.title}.';
       notifyListeners();
     }
+  }
+
+  /// Respaldo sin la API: una de las playlists del mix suena en el
+  /// reproductor de YouTube, que pasa solo de una canción a otra.
+  bool _playYoutubePlaylist(MusicMix mix) {
+    final ids = mix.playlistIds;
+    if (ids.isEmpty) return false;
+    _startSession(title: mix.title);
+    _mix = mix;
+    _queue = const [];
+    _order = const [];
+    _status = MusicStatus.loading;
+    notifyListeners();
+    _video
+      ..loadPlaylist(ids[_random.nextInt(ids.length)], shuffle: true)
+      ..setLoop(_repeat != MusicRepeat.off);
+    return true;
   }
 
   void playAt(int position) {
@@ -451,12 +607,19 @@ class MusicProvider extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// Cierra la sesión de música: se detiene el video y se oculta.
+  /// Cierra la sesión de música: se detiene el video y se oculta. También
+  /// cancela el mix que se estaba preparando.
   void close() {
+    _mixRequest++;
+    if (_preparingMixId != null) {
+      _preparingMixId = null;
+      notifyListeners();
+    }
     if (!isActive) return;
     _video.stop();
     _current = null;
     _mix = null;
+    _queueMix = null;
     _queue = const [];
     _order = const [];
     _position = 0;
@@ -483,9 +646,12 @@ class MusicProvider extends ChangeNotifier {
     notifyListeners();
   }
 
-  void _startSession({required String title}) {
+  void _startSession({required String title, MusicMix? mix}) {
     onPlaybackStart?.call();
+    _mixRequest++;
+    _preparingMixId = null;
     _mix = null;
+    _queueMix = mix;
     _current = null;
     _queueTitle = title;
     _errorMessage = null;
@@ -588,10 +754,11 @@ class MusicProvider extends ChangeNotifier {
   /// para que la lista no se detenga. Si no hay otro, queda el aviso.
   void _skipUnplayable() {
     _failedInARow++;
-    final canSkip = _mix != null
-        ? _failedInARow < _maxSkipsInMix
-        : _failedInARow < _order.length &&
-            (_position < _order.length - 1 || _repeat != MusicRepeat.off);
+    final canSkip = _failedInARow < _maxSkipsInARow &&
+        (_mix != null ||
+            _failedInARow < _order.length &&
+                (_position < _order.length - 1 ||
+                    _repeat != MusicRepeat.off));
     if (!canSkip) {
       _status = MusicStatus.error;
       _errorMessage = 'Esta canción no se puede reproducir aquí.';

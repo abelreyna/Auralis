@@ -12,7 +12,10 @@ La especificación completa está en [documentacion_proyecto_radio.md](documenta
 - **Buscador y filtros** por nombre, frecuencia, departamento/región y género.
 - **Favoritos** guardados en el dispositivo, sin inicio de sesión.
 - **Música (v2):** canciones de YouTube con su reproductor oficial.
-  - **Recomendados:** mixes de `assets/data/musica_peru.json`, que también se descarga de GitHub.
+  - **Recomendados:** 9 categorías (cumbia peruana, salsa, huaynos, baladas, bachata, rock en español, música criolla, urbano y pop en español) definidas en `assets/data/musica_peru.json`, que también se descarga de GitHub.
+    - Cada categoría junta playlists de canales oficiales de artistas y disqueras, cuyos videos sí se pueden reproducir fuera de YouTube.
+    - Suena en un orden distinto cada vez, sin dos canciones seguidas del mismo artista.
+    - Al tocar la tarjeta se abre la lista de canciones de la categoría; el botón ▶ de la tarjeta la reproduce directamente.
   - **Búsqueda** con la API de datos de YouTube.
   - **Mi Mix:** playlists propias, historial y radios favoritas, todo guardado en el teléfono.
   - El video siempre se ve: a pantalla completa o en una ventana flotante de 200 × 200 dentro de la app.
@@ -75,7 +78,7 @@ lib/
 │   └── music_provider.dart           # Búsqueda, playlists, cola, aleatorio y repetir
 └── ui/
     ├── shell/                        # AppShell (4 pestañas), capa del video y ShellController
-    ├── screens/                      # Inicio, Buscar, Mi Mix, Playlist, Ajustes y reproductor de radio
+    ├── screens/                      # Inicio, Buscar, Mi Mix, Playlist, lista de un mix, Ajustes y reproductor de radio
     └── widgets/                      # Vidrio, tarjetas, mini reproductor, hojas de playlist…
 ```
 
@@ -97,10 +100,16 @@ Campos de cada emisora: `id` (único), `nombre`, `frecuencia`, `region` (departa
 
 Cada mix tiene estos campos:
 - `id`: único.
-- `titulo` y `descripcion`.
+- `titulo` y `descripcion`. La descripción nombra artistas que de verdad están en sus playlists.
 - `color`: en formato hexadecimal, para el brillo de la tarjeta.
-- `playlist_id`: el ID de una playlist pública de YouTube. Con él, el mix suena **sin gastar cupo de la API**.
-- `consulta`: la búsqueda que se usa si `playlist_id` está vacío. Cada vez cuesta 100 unidades del cupo diario de 10 000.
+- `fuentes`: IDs de playlists públicas de YouTube.
+  - La app junta sus canciones (hasta 50 por playlist) y descarta las repetidas, las de menos de 1:30 o más de 10 minutos y las que YouTube ya bloqueó.
+  - Cada playlist cuesta 2 unidades del cupo diario de 10 000 y queda guardada 3 días en el teléfono.
+  - Conviene elegir playlists de canales oficiales de artistas y disqueras. Las subidas por terceros (mixes de DJ, recopilaciones) suelen estar bloqueadas fuera de YouTube por derechos de autor.
+- `playlist_id`: formato anterior, con una sola playlist; se suma a `fuentes`.
+- `consulta`: la búsqueda que se usa si el mix no tiene playlists. Cada vez cuesta 100 unidades del cupo.
+
+Sin clave de YouTube, sin cupo o sin conexión con la API, el mix suena igual: una de sus playlists se reproduce en el reproductor de YouTube, en aleatorio.
 
 ## Publicar en Google Play
 
