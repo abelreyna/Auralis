@@ -222,7 +222,10 @@ class FakeMusicVideoController implements MusicVideoController {
   void setLoop(bool loop) => this.loop = loop;
 
   @override
-  Widget buildView() => const ColoredBox(color: Color(0xFF000000));
+  Widget buildView() => const ColoredBox(key: videoViewKey, color: Color(0xFF000000));
+
+  /// Para encontrar el video falso en las pruebas de widgets.
+  static const Key videoViewKey = ValueKey('video-falso');
 
   @override
   void dispose() => _states.close();

@@ -78,6 +78,10 @@ abstract final class AppConstants {
 
   /// Canal de `MainActivity.kt`: cerrar la app y leer la huella de su firma.
   static const String appChannelName = 'com.radiosperumix.app/app';
+
+  /// Canal de `MainActivity.kt` para la ventana flotante del sistema
+  /// (picture-in-picture) de la música.
+  static const String pipChannelName = 'com.radiosperumix.app/pip';
   static const String playStoreUrl =
       'https://play.google.com/store/apps/details?id=$androidPackageId';
 

@@ -1,5 +1,7 @@
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:auralis/core/constants.dart';
 import 'package:auralis/main.dart';
 import 'package:auralis/providers/music_provider.dart';
 import 'package:auralis/providers/radio_provider.dart';
@@ -234,6 +236,106 @@ void main() {
       expect(video.stops, 1);
       expect(find.byTooltip('Cerrar música'), findsNothing);
       expect(inMiniPlayer(find.text('RPP Noticias')), findsOneWidget);
+    });
+
+    testWidgets('al salir, la música sigue en la ventana flotante con sus '
+        'botones', (tester) async {
+      const channel = MethodChannel(AppConstants.pipChannelName);
+      final messenger = tester.binding.defaultBinaryMessenger;
+      final updates = <Map<Object?, Object?>>[];
+      messenger.setMockMethodCallHandler(channel, (call) async {
+        if (call.method == 'update') {
+          updates.add(call.arguments as Map<Object?, Object?>);
+        }
+        return null;
+      });
+      addTearDown(() => messenger.setMockMethodCallHandler(channel, null));
+
+      Future<void> fromAndroid(String method, Object? arguments) async {
+        await messenger.handlePlatformMessage(
+          AppConstants.pipChannelName,
+          const StandardMethodCodec()
+              .encodeMethodCall(MethodCall(method, arguments)),
+          (_) {},
+        );
+        await tester.pump();
+      }
+
+      await pumpApp(tester);
+      // Sin música, Android no abre la ventanita al salir.
+      expect(updates.last['enabled'], isFalse);
+
+      await tester.tap(find.widgetWithText(MixCard, 'Cumbia peruana'));
+      await tester.pump();
+      video.emit(VideoState.playing);
+      await tester.pumpAndSettle();
+      expect(updates.last, {
+        'enabled': true,
+        'playing': true,
+        'hasPrevious': true,
+        'hasNext': true,
+      });
+
+      // Android abre una ventanita de 156 × 156 puntos: solo se ve el video,
+      // de borde a borde, y la música no se pausa.
+      await fromAndroid('changed', true);
+      tester.binding
+          .handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+      tester.view.physicalSize = const Size(390, 390);
+      await tester.pumpAndSettle();
+      expect(video.pauses, 0);
+      expect(find.text('Inicio'), findsNothing);
+      expect(find.byType(MiniPlayer), findsNothing);
+      expect(find.byTooltip('Abrir reproductor'), findsNothing);
+      // El reproductor mide 200 × 200, el mínimo de YouTube, y se reduce
+      // para entrar.
+      final view = find.byKey(FakeMusicVideoController.videoViewKey);
+      expect(tester.getSize(view), const Size(200, 200));
+      expect(tester.getRect(view),
+          rectMoreOrLessEquals(const Rect.fromLTWH(0, 0, 156, 156)));
+
+      // Botones de la ventanita.
+      await fromAndroid('action', 'toggle');
+      expect(video.pauses, 1);
+      expect(updates.last['playing'], isFalse);
+      expect(updates.last['enabled'], isFalse);
+      await fromAndroid('action', 'next');
+      expect(video.nexts, 1);
+
+      // Al volver a la app todo sigue como antes.
+      tester.view.physicalSize = const Size(1080, 5000);
+      await fromAndroid('changed', false);
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+      await tester.pumpAndSettle();
+      expect(find.text('Inicio'), findsOneWidget);
+      expect(find.byType(MiniPlayer), findsOneWidget);
+      expect(find.byTooltip('Abrir reproductor'), findsOneWidget);
+      expect(tester.getSize(view), const Size(200, 200));
+    });
+
+    testWidgets('con la pantalla apagada la música se pausa', (tester) async {
+      await pumpApp(tester);
+      await tester.tap(find.widgetWithText(MixCard, 'Cumbia peruana'));
+      await tester.pump();
+      video.emit(VideoState.playing);
+      await tester.pumpAndSettle();
+
+      for (final state in [
+        AppLifecycleState.inactive,
+        AppLifecycleState.hidden,
+        AppLifecycleState.paused,
+      ]) {
+        tester.binding.handleAppLifecycleStateChanged(state);
+      }
+      await tester.pump();
+      expect(video.pauses, 1);
+      for (final state in [
+        AppLifecycleState.hidden,
+        AppLifecycleState.inactive,
+        AppLifecycleState.resumed,
+      ]) {
+        tester.binding.handleAppLifecycleStateChanged(state);
+      }
     });
 
     testWidgets('sin clave de YouTube la búsqueda avisa y Ajustes enlaza los '

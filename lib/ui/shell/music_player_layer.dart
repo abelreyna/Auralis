@@ -5,6 +5,7 @@ import 'package:provider/provider.dart';
 
 import '../../core/theme.dart';
 import '../../providers/music_provider.dart';
+import '../../services/picture_in_picture.dart';
 import '../widgets/add_to_playlist_sheet.dart';
 import '../widgets/glass.dart';
 import '../widgets/mini_player.dart';
@@ -15,7 +16,8 @@ import '../widgets/song_tile.dart';
 /// El reproductor es uno solo y nunca se vuelve a crear: se mueve entre el
 /// reproductor a pantalla completa y una ventana flotante de 200 × 200 que se
 /// puede arrastrar. Así el video siempre está a la vista mientras suena, como
-/// exige YouTube.
+/// exige YouTube. Dentro de la ventana flotante de Android
+/// ([PictureInPicture]) el video ocupa toda la ventanita.
 class MusicPlayerLayer extends StatefulWidget {
   const MusicPlayerLayer({super.key});
 
@@ -33,10 +35,15 @@ class _MusicPlayerLayerState extends State<MusicPlayerLayer> {
   /// Esquina superior izquierda de la ventana flotante (con su barra).
   Offset? _floatingOffset;
   bool _dragging = false;
+  bool _lastPip = false;
 
   @override
   Widget build(BuildContext context) {
     final music = context.watch<MusicProvider>();
+    final pip = context.select<PictureInPicture, bool>((p) => p.active);
+    // Al entrar o salir de la ventanita el video cambia de lugar sin animar.
+    final pipChanged = pip != _lastPip;
+    _lastPip = pip;
     if (!music.isActive) return const SizedBox.shrink();
 
     return LayoutBuilder(
@@ -69,13 +76,18 @@ class _MusicPlayerLayerState extends State<MusicPlayerLayer> {
           minTop,
           math.max(minTop, maxTop),
         );
-        final rect = expanded
-            ? expandedRect
-            : Rect.fromLTWH(offset.dx, offset.dy + handle, floatSize, floatSize);
+        final rect = pip
+            ? Offset.zero & screen
+            : expanded
+                ? expandedRect
+                : Rect.fromLTWH(
+                    offset.dx, offset.dy + handle, floatSize, floatSize);
 
         return Stack(
           children: [
-            if (expanded)
+            if (pip)
+              const Positioned.fill(child: ColoredBox(color: Colors.black))
+            else if (expanded)
               Positioned.fill(child: _ExpandedPanel(videoRect: expandedRect))
             else
               Positioned(
@@ -105,7 +117,7 @@ class _MusicPlayerLayerState extends State<MusicPlayerLayer> {
                 ),
               ),
             AnimatedPositioned(
-              duration: _dragging
+              duration: _dragging || pip || pipChanged
                   ? Duration.zero
                   : const Duration(milliseconds: 280),
               curve: Curves.easeOutCubic,
@@ -115,9 +127,12 @@ class _MusicPlayerLayerState extends State<MusicPlayerLayer> {
               height: rect.height,
               child: _VideoFrame(
                 expanded: expanded,
-                child: KeyedSubtree(
-                  key: _videoKey,
-                  child: music.video.buildView(),
+                pip: pip,
+                child: _MinViewport(
+                  child: KeyedSubtree(
+                    key: _videoKey,
+                    child: music.video.buildView(),
+                  ),
                 ),
               ),
             ),
@@ -128,37 +143,76 @@ class _MusicPlayerLayerState extends State<MusicPlayerLayer> {
   }
 
   static Offset _clamp(Offset value, Size screen, double minTop, double maxTop) {
-    return Offset(
-      value.dx.clamp(8, screen.width - MusicPlayerLayer.floatingSize - 8),
-      value.dy.clamp(minTop, maxTop),
+    // En una pantalla muy chica (la ventana flotante de Android) el límite
+    // derecho podría quedar antes que el izquierdo.
+    final maxLeft = math.max(8.0, screen.width - MusicPlayerLayer.floatingSize - 8);
+    return Offset(value.dx.clamp(8, maxLeft), value.dy.clamp(minTop, maxTop));
+  }
+}
+
+/// Mantiene el reproductor de YouTube en al menos 200 × 200 puntos, el mínimo
+/// que piden sus reglas. Si la ventana flotante de Android es más chica, el
+/// reproductor se dibuja a ese tamaño y se reduce para que entre, en vez de
+/// apretar sus controles. Dentro de la app no cambia nada: ahí siempre mide
+/// 200 o más.
+class _MinViewport extends StatelessWidget {
+  const _MinViewport({required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        const min = MusicPlayerLayer.floatingSize;
+        return FittedBox(
+          child: SizedBox(
+            width: math.max(constraints.maxWidth, min),
+            height: math.max(constraints.maxHeight, min),
+            child: child,
+          ),
+        );
+      },
     );
   }
 }
 
 /// Marco del video con el brillo de neón.
 class _VideoFrame extends StatelessWidget {
-  const _VideoFrame({required this.expanded, required this.child});
+  const _VideoFrame({
+    required this.expanded,
+    required this.pip,
+    required this.child,
+  });
 
   final bool expanded;
+
+  /// Dentro de la ventana flotante el video va de borde a borde, sin brillo.
+  final bool pip;
   final Widget child;
 
   @override
   Widget build(BuildContext context) {
-    final radius = BorderRadius.vertical(
-      top: Radius.circular(expanded ? 20 : 0),
-      bottom: const Radius.circular(20),
-    );
+    // La estructura es siempre la misma para que el video no se vuelva a
+    // crear al cambiar de modo.
+    final radius = pip
+        ? BorderRadius.zero
+        : BorderRadius.vertical(
+            top: Radius.circular(expanded ? 20 : 0),
+            bottom: const Radius.circular(20),
+          );
     return DecoratedBox(
       decoration: BoxDecoration(
         borderRadius: radius,
         color: Colors.black,
         boxShadow: [
-          BoxShadow(
-            color: (expanded ? AppColors.live : AppColors.playlistGradient.last)
-                .withValues(alpha: expanded ? 0.45 : 0.3),
-            blurRadius: expanded ? 32 : 16,
-            spreadRadius: expanded ? 2 : 0,
-          ),
+          if (!pip)
+            BoxShadow(
+              color: (expanded ? AppColors.live : AppColors.playlistGradient.last)
+                  .withValues(alpha: expanded ? 0.45 : 0.3),
+              blurRadius: expanded ? 32 : 16,
+              spreadRadius: expanded ? 2 : 0,
+            ),
         ],
       ),
       child: ClipRRect(borderRadius: radius, child: child),

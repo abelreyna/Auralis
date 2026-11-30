@@ -15,7 +15,8 @@ La especificación completa está en [documentacion_proyecto_radio.md](documenta
   - **Recomendados:** mixes de `assets/data/musica_peru.json`, que también se descarga de GitHub.
   - **Búsqueda** con la API de datos de YouTube.
   - **Mi Mix:** playlists propias, historial y radios favoritas, todo guardado en el teléfono.
-  - El video siempre se ve: a pantalla completa o en una ventana flotante de 200 × 200. Se pausa al salir de la app, como exige YouTube.
+  - El video siempre se ve: a pantalla completa o en una ventana flotante de 200 × 200 dentro de la app.
+  - Al salir de la app con una canción sonando, sigue en la ventana flotante de Android (picture-in-picture), con botones de anterior, pausa y siguiente. Con la pantalla apagada o la ventanita cerrada se pausa, porque YouTube no permite que su reproductor suene oculto (`lib/services/picture_in_picture.dart` y `MainActivity.kt`).
   - La radio y la música nunca suenan a la vez.
 - **Temporizador de apagado** de 15, 30, 45 o 60 minutos.
 - **Diseño de vidrio con brillos de neón**, en modo oscuro (predeterminado), claro o según el sistema.

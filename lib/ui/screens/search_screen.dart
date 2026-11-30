@@ -263,7 +263,8 @@ class _MusicResults extends StatelessWidget {
             padding: const EdgeInsets.all(24),
             child: Text(
               'Las canciones vienen de YouTube y se ven en su reproductor. '
-              'La música de YouTube se pausa al salir de la app.',
+              'Al salir de la app siguen en una ventana flotante; con la '
+              'pantalla apagada se pausan.',
               textAlign: TextAlign.center,
               style: TextStyle(color: context.glass.textSecondary, fontSize: 12.5),
             ),
