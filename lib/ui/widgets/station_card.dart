@@ -4,12 +4,14 @@ import 'package:provider/provider.dart';
 import '../../core/theme.dart';
 import '../../l10n/l10n.dart';
 import '../../models/station_model.dart';
+import '../../providers/music_provider.dart';
 import '../../providers/radio_provider.dart';
 import '../../services/audio_handler.dart';
+import '../shell/shell_controller.dart';
 import 'glass.dart';
 import 'station_logo.dart';
 
-/// Tarjeta de vidrio de cada emisora en la lista.
+/// Tarjeta de vidrio de cada emisora en la lista, con el brillo de su género.
 class StationCard extends StatelessWidget {
   const StationCard({super.key, required this.station});
 
@@ -30,7 +32,8 @@ class StationCard extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 5),
       child: GlassPanel(
         radius: 18,
-        glow: isCurrent ? AppColors.live : null,
+        glow: isCurrent ? AppColors.live : AppColors.genre(station.genero),
+        glowStrength: isCurrent ? 1 : 0.4,
         onTap: () =>
             isCurrent ? provider.togglePlayPause() : provider.play(station),
         child: Padding(
@@ -70,7 +73,7 @@ class StationCard extends StatelessWidget {
                 tooltip: isFavorite
                     ? context.l10n.removeFavorite
                     : context.l10n.addFavorite,
-                onPressed: () => provider.toggleFavorite(station),
+                onPressed: () => _toggleFavorite(context, provider),
                 icon: Icon(
                   isFavorite ? Icons.favorite : Icons.favorite_border,
                   color: isFavorite ? AppColors.live : glass.textSecondary,
@@ -81,6 +84,46 @@ class StationCard extends StatelessWidget {
         ),
       ),
     );
+  }
+}
+
+extension on StationCard {
+  /// Al agregar una favorita avisa dónde quedó, con un atajo a «Mis
+  /// favoritos». Con música sonando no se avisa, para no tapar el video.
+  Future<void> _toggleFavorite(
+    BuildContext context,
+    RadioProvider provider,
+  ) async {
+    final messenger = ScaffoldMessenger.of(context);
+    final message = context.l10n.addedToFavorites(station.nombre);
+    final view = context.l10n.view;
+    final musicActive = context.read<MusicProvider>().isActive;
+    final shell = _shellOf(context);
+    final added = !provider.isFavorite(station);
+    await provider.toggleFavorite(station);
+    if (!added || musicActive || shell == null) return;
+    messenger
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          content: Text(message),
+          action: SnackBarAction(
+            label: view,
+            onPressed: () => shell
+              ..setMode(ContentMode.radios)
+              ..selectTab(ShellTab.library),
+          ),
+        ),
+      );
+  }
+}
+
+/// Las tarjetas viven dentro de las pestañas; fuera de ellas no hay atajo.
+ShellController? _shellOf(BuildContext context) {
+  try {
+    return context.read<ShellController>();
+  } on ProviderNotFoundException {
+    return null;
   }
 }
 

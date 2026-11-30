@@ -202,5 +202,24 @@
   "genreCountry": "Country",
   "genreElectronic": "Electrónica",
   "genreRockPop": "Rock & Pop",
-  "genreVaried": "Variado"
+  "genreVaried": "Variado",
+
+  "tabFavorites": "Favoritos",
+  "myFavorites": "Mis favoritos",
+  "noFavoritesTitle": "Tu lista está vacía",
+  "exploreRadios": "Explorar radios",
+  "addedToFavorites": "{name} está en Mis favoritos",
+  "@addedToFavorites": {"placeholders": {"name": {"type": "String"}}},
+  "view": "Ver",
+  "radioGenres": "Géneros",
+  "genreFilterHint": "Toca un género para ver sus radios",
+  "genreSelected": "{genre}, seleccionado",
+  "@genreSelected": {"placeholders": {"genre": {"type": "String"}}},
+  "developedBy": "Desarrollada por",
+  "developerTitle": "Ingeniero Industrial",
+  "supportContact": "Soporte y contacto",
+  "supportHint": "Escríbeme por cualquier consulta sobre la app.",
+  "versionLabel": "Versión {version}",
+  "@versionLabel": {"placeholders": {"version": {"type": "String"}}},
+  "licenses": "Licencias"
 }

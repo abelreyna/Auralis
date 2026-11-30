@@ -115,13 +115,7 @@ class SettingsScreen extends StatelessWidget {
             _SettingsTile(
               icon: Icons.info_outline,
               title: l10n.about,
-              onTap: () => showAboutDialog(
-                context: context,
-                applicationName: AppConstants.appName,
-                applicationVersion: AppConstants.appVersion,
-                applicationIcon: const Icon(Icons.radio_rounded, size: 40),
-                applicationLegalese: l10n.aboutLegalese,
-              ),
+              onTap: () => _showAbout(context),
             ),
           ],
         ),
@@ -199,6 +193,93 @@ class SettingsScreen extends StatelessWidget {
                 tile(code, name),
             ],
           ),
+        );
+      },
+    );
+  }
+
+  /// Acerca de: logo, versión, aviso legal, créditos y correo de soporte.
+  Future<void> _showAbout(BuildContext context) {
+    return showDialog<void>(
+      context: context,
+      useRootNavigator: true,
+      builder: (dialogContext) {
+        final l10n = dialogContext.l10n;
+        final theme = Theme.of(dialogContext);
+        final secondary = dialogContext.glass.textSecondary;
+        const logo = AppLogo(size: 88);
+        return AlertDialog(
+          content: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                logo,
+                const SizedBox(height: 12),
+                Text(
+                  AppConstants.appName,
+                  style: theme.textTheme.headlineSmall
+                      ?.copyWith(fontWeight: FontWeight.w800),
+                ),
+                Text(
+                  l10n.versionLabel(AppConstants.appVersion),
+                  style: TextStyle(color: secondary),
+                ),
+                const SizedBox(height: 14),
+                Text(
+                  l10n.aboutLegalese,
+                  textAlign: TextAlign.center,
+                  style: theme.textTheme.bodySmall?.copyWith(color: secondary),
+                ),
+                const Divider(height: 28),
+                Text(l10n.developedBy, style: TextStyle(color: secondary)),
+                const SizedBox(height: 2),
+                Text(
+                  AppConstants.developerName,
+                  textAlign: TextAlign.center,
+                  style: theme.textTheme.titleMedium
+                      ?.copyWith(fontWeight: FontWeight.w700),
+                ),
+                Text(l10n.developerTitle, style: TextStyle(color: secondary)),
+                const SizedBox(height: 16),
+                Text(l10n.supportContact, style: TextStyle(color: secondary)),
+                TextButton.icon(
+                  icon: const Icon(Icons.mail_outline_rounded),
+                  label: const Text(AppConstants.supportEmail),
+                  onPressed: () => _open(
+                    dialogContext,
+                    Uri(
+                      scheme: 'mailto',
+                      path: AppConstants.supportEmail,
+                      query: 'subject=${Uri.encodeComponent(AppConstants.appName)}',
+                    ).toString(),
+                  ),
+                ),
+                Text(
+                  l10n.supportHint,
+                  textAlign: TextAlign.center,
+                  style: theme.textTheme.bodySmall?.copyWith(color: secondary),
+                ),
+              ],
+            ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => showLicensePage(
+                context: dialogContext,
+                applicationName: AppConstants.appName,
+                applicationVersion: AppConstants.appVersion,
+                applicationIcon: const Padding(
+                  padding: EdgeInsets.all(8),
+                  child: logo,
+                ),
+              ),
+              child: Text(l10n.licenses),
+            ),
+            TextButton(
+              onPressed: () => Navigator.of(dialogContext).pop(),
+              child: Text(l10n.close),
+            ),
+          ],
         );
       },
     );

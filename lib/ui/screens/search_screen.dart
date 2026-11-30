@@ -10,6 +10,7 @@ import '../../models/music_mix.dart';
 import '../../providers/music_provider.dart';
 import '../../providers/radio_provider.dart';
 import '../shell/shell_controller.dart';
+import '../widgets/genre_card.dart';
 import '../widgets/glass.dart';
 import '../widgets/mix_card.dart';
 import '../widgets/search_field.dart';
@@ -19,8 +20,9 @@ import '../widgets/station_card.dart';
 import '../widgets/station_filters.dart';
 
 /// Buscar radios (nombre, frecuencia, región y género) o canciones en YouTube.
-/// El buscador queda arriba y los Recomendados siguen a la vista debajo; cada
-/// recomendado abre su categoría, que tiene su propio buscador.
+/// El buscador queda arriba y, debajo, siguen a la vista los géneros de radio
+/// (en Radios) o los mixes recomendados (en Música). Un género filtra la lista
+/// de emisoras; un mix abre su categoría, que tiene su propio buscador.
 class SearchScreen extends StatefulWidget {
   const SearchScreen({super.key});
 
@@ -137,6 +139,31 @@ List<Widget> _recommendedSlivers(BuildContext context, String query) {
   ];
 }
 
+/// Géneros de radio: cada uno muestra cuántas emisoras tiene y, al tocarlo,
+/// deja en la lista solo las de ese género (la búsqueda sigue funcionando
+/// dentro de él). Los que coinciden con la búsqueda pasan adelante.
+List<Widget> _genreSlivers(BuildContext context, RadioProvider provider) {
+  final genres = provider.genres;
+  if (genres.isEmpty) return const [];
+  final l10n = context.l10n;
+  final terms = normalizeText(provider.query)
+      .split(RegExp(r'\s+'))
+      .where((term) => term.length > 2)
+      .toList();
+  bool matches(String genre) {
+    final text = normalizeText('${genreLabel(l10n, genre)} $genre');
+    return terms.any(text.contains);
+  }
+
+  final sorted = terms.isEmpty
+      ? genres
+      : [...genres.where(matches), ...genres.where((genre) => !matches(genre))];
+  return [
+    SliverToBoxAdapter(child: SectionHeader(l10n.radioGenres)),
+    SliverToBoxAdapter(child: GenreCarousel(genres: sorted)),
+  ];
+}
+
 class _RadioResults extends StatelessWidget {
   const _RadioResults();
 
@@ -148,7 +175,7 @@ class _RadioResults extends StatelessWidget {
     return CustomScrollView(
       keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
       slivers: [
-        ..._recommendedSlivers(context, provider.query),
+        ..._genreSlivers(context, provider),
         SliverToBoxAdapter(
           child: SectionHeader(
             provider.hasActiveFilters

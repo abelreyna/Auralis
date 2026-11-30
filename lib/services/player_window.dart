@@ -33,7 +33,7 @@ class PlayerWindow extends ChangeNotifier {
 
   bool _pipActive = false;
   ({bool enabled, bool playing, bool hasPrevious, bool hasNext})? _sentPip;
-  ({bool keepOn, bool dim})? _sentScreensaver;
+  bool? _sentScreensaver;
 
   /// `true` mientras la app se ve dentro de la ventanita.
   bool get pipActive => _pipActive;
@@ -61,16 +61,12 @@ class PlayerWindow extends ChangeNotifier {
     });
   }
 
-  /// Pantalla bloqueada: [keepOn] impide que la pantalla se apague sola y
-  /// [dim] baja el brillo de la app.
-  Future<void> updateScreensaver({
-    required bool keepOn,
-    required bool dim,
-  }) async {
-    final state = (keepOn: keepOn, dim: dim);
-    if (state == _sentScreensaver) return;
-    _sentScreensaver = state;
-    await _invoke('screensaver', {'keepOn': keepOn, 'dim': dim});
+  /// Pantalla bloqueada: [keepOn] impide que la pantalla se apague sola. El
+  /// brillo sigue siendo el que eligió el usuario en el celular.
+  Future<void> updateScreensaver({required bool keepOn}) async {
+    if (keepOn == _sentScreensaver) return;
+    _sentScreensaver = keepOn;
+    await _invoke('screensaver', {'keepOn': keepOn});
   }
 
   Future<void> _invoke(String method, Map<String, Object> arguments) async {

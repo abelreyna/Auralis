@@ -11,6 +11,8 @@ import 'package:auralis/services/radio_api_service.dart';
 import 'package:auralis/services/share_service.dart';
 import 'package:auralis/services/storage_service.dart';
 import 'package:auralis/ui/screens/mix_screen.dart';
+import 'package:auralis/ui/widgets/genre_card.dart';
+import 'package:auralis/ui/widgets/glass.dart';
 import 'package:auralis/ui/widgets/live_station_tile.dart';
 import 'package:auralis/ui/widgets/mini_player.dart';
 import 'package:auralis/ui/widgets/mix_card.dart';
@@ -81,6 +83,12 @@ void main() {
     await tester.pumpAndSettle();
   }
 
+  /// Cambia el selector «Radios | Música» de la pestaña abierta.
+  Future<void> showMode(WidgetTester tester, String label) async {
+    await tester.tap(find.text(label));
+    await tester.pumpAndSettle();
+  }
+
   Finder inMiniPlayer(Finder finder) =>
       find.descendant(of: find.byType(MiniPlayer), matching: finder);
 
@@ -122,6 +130,10 @@ void main() {
 
   /// Toca ▶ en la tarjeta del mix y espera a que se lean sus playlists.
   Future<void> startCumbiaMix(WidgetTester tester) async {
+    // Los mixes están en Música.
+    if (find.byTooltip('Reproducir Cumbia peruana').evaluate().isEmpty) {
+      await showMode(tester, 'Música');
+    }
     await tester.tap(find.byTooltip('Reproducir Cumbia peruana'));
     for (var i = 0; i < 20 && video.loaded.isEmpty; i++) {
       await tester.pump();
@@ -138,11 +150,11 @@ void main() {
   const unlockHint = 'Mantén presionado el candado para desbloquear';
 
   group('radios', () {
-    testWidgets('Inicio muestra Radios en Vivo, recomendados y el catálogo',
+    testWidgets('Inicio muestra Radios en Vivo, los géneros y el catálogo',
         (tester) async {
       await pumpApp(tester);
 
-      for (final label in ['Inicio', 'Buscar', 'Mi Mix', 'Ajustes']) {
+      for (final label in ['Inicio', 'Buscar', 'Favoritos', 'Ajustes']) {
         expect(find.text(label), findsOneWidget);
       }
       expect(find.text('Radios en Vivo'), findsOneWidget);
@@ -151,11 +163,20 @@ void main() {
       // El país de las radios, con su bandera.
       expect(find.text('Perú'), findsOneWidget);
       expect(find.text('🇵🇪'), findsOneWidget);
-      expect(find.text('Recomendados'), findsOneWidget);
-      expect(find.byType(MixCard), findsNWidgets(2));
+      // Los géneros de radio; los mixes son de la sección Música.
+      expect(find.text('Géneros'), findsOneWidget);
+      expect(find.byType(GenreCard), findsWidgets);
+      expect(find.byType(MixCard), findsNothing);
       expect(find.text('Todas las emisoras'), findsOneWidget);
       expect(find.widgetWithText(ChoiceChip, 'Arequipa'), findsOneWidget);
       expect(find.byType(StationCard), findsNWidgets(4));
+
+      // En Música están los mixes, y la tercera pestaña es Mi Mix.
+      await showMode(tester, 'Música');
+      expect(find.text('Recomendados'), findsOneWidget);
+      expect(find.byType(MixCard), findsNWidgets(2));
+      expect(find.text('Mi Mix'), findsOneWidget);
+      expect(find.text('Favoritos'), findsNothing);
     });
 
     testWidgets('Buscar filtra las emisoras', (tester) async {
@@ -166,7 +187,35 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.byType(StationCard), findsOneWidget);
-      expect(find.text('1 emisora'), findsOneWidget);
+      expect(
+        find.descendant(
+          of: find.byType(SectionHeader),
+          matching: find.text('1 emisora'),
+        ),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('en Buscar, los géneros de radio filtran las emisoras',
+        (tester) async {
+      await pumpApp(tester);
+      await openTab(tester, 'Buscar');
+      expect(find.byType(MixCard), findsNothing);
+
+      final first = find.byType(GenreCard).first;
+      final genre = tester.widget<GenreCard>(first).genre;
+      await tester.tap(first);
+      await tester.pumpAndSettle();
+      expect(provider.selectedGenre, genre);
+      expect(
+        find.byType(StationCard),
+        findsNWidgets(provider.genreCounts[genre]!),
+      );
+
+      // Otra vez lo quita.
+      await tester.tap(find.byType(GenreCard).first);
+      await tester.pumpAndSettle();
+      expect(provider.selectedGenre, isNull);
     });
 
     testWidgets('tocar una emisora la reproduce en el mini reproductor',
@@ -214,9 +263,10 @@ void main() {
       expect(find.text('Radios en Vivo'), findsOneWidget);
     });
 
-    testWidgets('las favoritas aparecen en Mi Mix', (tester) async {
+    testWidgets('las favoritas aparecen en Mis favoritos', (tester) async {
       await pumpApp(tester);
-      await openTab(tester, 'Mi Mix');
+      await openTab(tester, 'Favoritos');
+      expect(find.text('Mis favoritos'), findsOneWidget);
       expect(find.byType(StationCard), findsNothing);
 
       await openTab(tester, 'Inicio');
@@ -226,9 +276,18 @@ void main() {
       ));
       await tester.pumpAndSettle();
 
-      await openTab(tester, 'Mi Mix');
+      // Un aviso lleva directo a Mis favoritos.
+      expect(find.text('Radio Yaraví está en Mis favoritos'), findsOneWidget);
+      await tester.tap(find.text('Ver'));
+      await tester.pumpAndSettle();
+      expect(find.text('Mis favoritos'), findsOneWidget);
       expect(find.byType(StationCard), findsOneWidget);
       expect(find.widgetWithText(StationCard, 'Radio Yaraví'), findsOneWidget);
+
+      // En Música, la misma pestaña es Mi Mix, sin las radios.
+      await showMode(tester, 'Música');
+      expect(find.text('Mi Mix'), findsWidgets);
+      expect(find.byType(StationCard), findsNothing);
     });
   });
 
@@ -307,6 +366,7 @@ void main() {
       expect(find.byTooltip('Detener'), findsNothing);
       expect(inMiniPlayer(find.byTooltip('Cerrar música')), findsOneWidget);
 
+      await showMode(tester, 'Radios');
       await tester.tap(find.widgetWithText(StationCard, 'RPP Noticias'));
       await tester.pumpAndSettle();
       expect(video.stops, 1);
@@ -317,6 +377,7 @@ void main() {
     testWidgets('un mix abre la lista de sus canciones y suena desde la '
         'elegida', (tester) async {
       await pumpApp(tester);
+      await showMode(tester, 'Música');
       await tester.tap(find.widgetWithText(MixCard, 'Cumbia peruana'));
       await tester.pumpAndSettle();
 
@@ -407,17 +468,17 @@ void main() {
       final window = mockPlayerWindow(tester);
       await pumpApp(tester);
       await playCumbiaMix(tester);
-      expect(window.screensaver.last, {'keepOn': false, 'dim': false});
+      expect(window.screensaver.last, {'keepOn': false});
 
       await tester.tap(find.byTooltip('Abrir reproductor'));
       await tester.pumpAndSettle();
       await tester.tap(find.byTooltip('Bloquear pantalla'));
       await tester.pumpAndSettle();
 
-      // La pantalla no se apaga sola, baja el brillo y el video queda grande
-      // en el centro.
+      // La pantalla no se apaga sola, el brillo sigue siendo el del celular y
+      // el video queda grande en el centro.
       expect(find.text(unlockHint), findsOneWidget);
-      expect(window.screensaver.last, {'keepOn': true, 'dim': true});
+      expect(window.screensaver.last, {'keepOn': true});
       expect(find.text('Inicio'), findsNothing);
       expect(find.byTooltip('Cerrar música'), findsNothing);
       final view = find.byKey(FakeMusicVideoController.videoViewKey);
@@ -437,17 +498,17 @@ void main() {
       // En pausa la pantalla puede apagarse sola otra vez.
       music.togglePlayPause();
       await tester.pump();
-      expect(window.screensaver.last, {'keepOn': false, 'dim': true});
+      expect(window.screensaver.last, {'keepOn': false});
       music.togglePlayPause();
       video.emit(VideoState.playing);
       await tester.pump();
-      expect(window.screensaver.last, {'keepOn': true, 'dim': true});
+      expect(window.screensaver.last, {'keepOn': true});
 
       // Manteniendo presionado el candado vuelve al reproductor.
       await tester.longPress(find.byIcon(Icons.lock_rounded));
       await tester.pumpAndSettle();
       expect(find.text(unlockHint), findsNothing);
-      expect(window.screensaver.last, {'keepOn': false, 'dim': false});
+      expect(window.screensaver.last, {'keepOn': false});
       expect(find.byTooltip('Cerrar música'), findsOneWidget);
     });
 
@@ -463,13 +524,13 @@ void main() {
       await window.fromAndroid('pipChanged', false);
       await tester.pumpAndSettle();
       expect(find.text(unlockHint), findsOneWidget);
-      expect(window.screensaver.last, {'keepOn': true, 'dim': true});
+      expect(window.screensaver.last, {'keepOn': true});
 
       // Si el usuario sale otra vez a la ventanita, se desbloquea.
       await window.fromAndroid('pipChanged', true);
       await tester.pumpAndSettle();
       expect(music.locked, isFalse);
-      expect(window.screensaver.last, {'keepOn': false, 'dim': false});
+      expect(window.screensaver.last, {'keepOn': false});
       await window.fromAndroid('pipChanged', false);
       await tester.pumpAndSettle();
       expect(find.text(unlockHint), findsNothing);
@@ -548,11 +609,13 @@ void main() {
       systemLocales = const [Locale('en', 'US')];
       await pumpApp(tester);
 
-      for (final label in ['Home', 'Search', 'My Mix', 'Settings']) {
+      for (final label in ['Home', 'Search', 'Favorites', 'Settings']) {
         expect(find.text(label), findsOneWidget);
       }
       expect(find.text('Live Radio'), findsOneWidget);
-      // Los mixes también se traducen.
+      expect(find.text('Genres'), findsOneWidget);
+      await showMode(tester, 'Music');
+      expect(find.text('My Mix'), findsOneWidget);
       expect(find.widgetWithText(MixCard, 'Cumbia peruana'), findsOneWidget);
 
       await openTab(tester, 'Settings');
@@ -648,6 +711,7 @@ void main() {
     testWidgets('dentro de una categoría se buscan sus canciones',
         (tester) async {
       await pumpApp(tester);
+      await showMode(tester, 'Música');
       await tester.tap(find.widgetWithText(MixCard, 'Cumbia peruana'));
       await tester.pumpAndSettle();
       final tiles = find.descendant(

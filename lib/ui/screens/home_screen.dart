@@ -3,12 +3,12 @@ import 'package:provider/provider.dart';
 
 import '../../core/theme.dart';
 import '../../l10n/l10n.dart';
-import '../../models/music_mix.dart';
 import '../../providers/music_provider.dart';
 import '../../providers/radio_provider.dart';
 import '../shell/shell_controller.dart';
 import '../widgets/add_to_playlist_sheet.dart';
 import '../widgets/country_picker.dart';
+import '../widgets/genre_card.dart';
 import '../widgets/glass.dart';
 import '../widgets/live_station_tile.dart';
 import '../widgets/mix_card.dart';
@@ -111,8 +111,6 @@ class _RadiosHome extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final provider = context.watch<RadioProvider>();
-    final mixes = context.select<MusicProvider, List<MusicMix>>((p) => p.mixes);
-    final shell = context.read<ShellController>();
     final bottom = MediaQuery.paddingOf(context).bottom;
     final l10n = context.l10n;
 
@@ -157,15 +155,12 @@ class _RadiosHome extends StatelessWidget {
             SliverToBoxAdapter(
               child: LiveStationsGrid(stations: provider.liveStations),
             ),
-            if (mixes.isNotEmpty) ...[
+            // Los mixes son de la sección Música; aquí van los géneros de
+            // radio, que filtran la lista de abajo.
+            if (provider.genres.isNotEmpty) ...[
+              SliverToBoxAdapter(child: SectionHeader(l10n.radioGenres)),
               SliverToBoxAdapter(
-                child: SectionHeader(
-                  l10n.recommended,
-                  onSeeAll: () => shell.setMode(ContentMode.music),
-                ),
-              ),
-              SliverToBoxAdapter(
-                child: MixCarousel(mixes: mixes),
+                child: GenreCarousel(genres: provider.genres),
               ),
             ],
           ],

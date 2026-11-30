@@ -601,4 +601,55 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get genreVaried => 'Variado';
+
+  @override
+  String get tabFavorites => 'Favoritos';
+
+  @override
+  String get myFavorites => 'Mis favoritos';
+
+  @override
+  String get noFavoritesTitle => 'Tu lista está vacía';
+
+  @override
+  String get exploreRadios => 'Explorar radios';
+
+  @override
+  String addedToFavorites(String name) {
+    return '$name está en Mis favoritos';
+  }
+
+  @override
+  String get view => 'Ver';
+
+  @override
+  String get radioGenres => 'Géneros';
+
+  @override
+  String get genreFilterHint => 'Toca un género para ver sus radios';
+
+  @override
+  String genreSelected(String genre) {
+    return '$genre, seleccionado';
+  }
+
+  @override
+  String get developedBy => 'Desarrollada por';
+
+  @override
+  String get developerTitle => 'Ingeniero Industrial';
+
+  @override
+  String get supportContact => 'Soporte y contacto';
+
+  @override
+  String get supportHint => 'Escríbeme por cualquier consulta sobre la app.';
+
+  @override
+  String versionLabel(String version) {
+    return 'Versión $version';
+  }
+
+  @override
+  String get licenses => 'Licencias';
 }

@@ -72,8 +72,9 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
   /// Pasa el estado de la música a la ventana de Android:
   /// - la ventana flotante se abre sola al salir de la app solo mientras suena
   ///   una canción;
-  /// - con la pantalla bloqueada, la pantalla no se apaga sola mientras suena,
-  ///   el brillo baja y se ocultan las barras del sistema.
+  /// - con la pantalla bloqueada, la pantalla no se apaga sola mientras suena
+  ///   y se ocultan las barras del sistema; el brillo sigue siendo el del
+  ///   celular.
   void _syncWindow() {
     final playing = _music.isActive &&
         (_music.status == MusicStatus.playing ||
@@ -85,7 +86,7 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
       hasNext: _music.isActive && _music.hasNext,
     );
     final locked = _music.locked && !_window.pipActive;
-    _window.updateScreensaver(keepOn: locked && playing, dim: locked);
+    _window.updateScreensaver(keepOn: locked && playing);
     _setImmersive(locked);
   }
 
@@ -295,7 +296,11 @@ class _BottomChrome extends StatelessWidget {
                   for (final (tab, icon, selectedIcon, label) in [
                     (ShellTab.home, Icons.home_outlined, Icons.home_rounded, context.l10n.tabHome),
                     (ShellTab.search, Icons.search_rounded, Icons.search_rounded, context.l10n.tabSearch),
-                    (ShellTab.library, Icons.library_music_outlined, Icons.library_music_rounded, context.l10n.tabLibrary),
+                    // En Radios es «Favoritos»; en Música, «Mi Mix».
+                    if (shell.mode == ContentMode.radios)
+                      (ShellTab.library, Icons.favorite_border_rounded, Icons.favorite_rounded, context.l10n.tabFavorites)
+                    else
+                      (ShellTab.library, Icons.library_music_outlined, Icons.library_music_rounded, context.l10n.tabLibrary),
                     (ShellTab.settings, Icons.settings_outlined, Icons.settings_rounded, context.l10n.tabSettings),
                   ])
                     Expanded(

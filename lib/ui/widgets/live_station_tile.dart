@@ -59,9 +59,8 @@ class LiveStationTile extends StatelessWidget {
         (p) => p.isCurrent(station) ? p.nowPlaying : null);
     final isCurrent = status != null;
 
-    final Color? glow = isCurrent
-        ? AppColors.live
-        : (station.esDestacada ? AppColors.genre(station.genero) : null);
+    // Todas brillan con el color de su género; la que suena, en rojo.
+    final glow = isCurrent ? AppColors.live : AppColors.genre(station.genero);
     final subtitle = nowPlaying ??
         (station.subtitle.isEmpty
             ? genreLabel(context.l10n, station.genero)

@@ -187,6 +187,7 @@ class RadioProvider extends ChangeNotifier {
   String? _genre;
   List<String> _regions = const [];
   List<String> _genres = const [];
+  Map<String, int> _genreCounts = const {};
 
   String get query => _query;
   String? get selectedRegion => _region;
@@ -198,6 +199,9 @@ class RadioProvider extends ChangeNotifier {
   /// Géneros presentes en el catálogo, en el orden de
   /// [AppConstants.genreOrder].
   List<String> get genres => _genres;
+
+  /// Cuántas emisoras del país elegido tiene cada género.
+  Map<String, int> get genreCounts => _genreCounts;
 
   bool get hasActiveFilters =>
       _query.isNotEmpty || _region != null || _genre != null;
@@ -249,7 +253,12 @@ class RadioProvider extends ChangeNotifier {
     }.toList()
       ..sort(compareNormalized);
 
-    final present = {for (final station in _stations) station.genero};
+    final counts = <String, int>{};
+    for (final station in _stations) {
+      counts[station.genero] = (counts[station.genero] ?? 0) + 1;
+    }
+    _genreCounts = counts;
+    final present = counts.keys.toSet();
     final order = AppConstants.genreOrder;
     _genres = present.toList()
       ..sort((a, b) {

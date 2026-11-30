@@ -5,6 +5,13 @@
 abstract final class AppConstants {
   static const String appName = 'Auralis';
 
+  /// Créditos y soporte (Ajustes → Acerca de).
+  static const String developerName = 'Juan Abel Reyna González';
+  static const String supportEmail = 'abel.reynago@gmail.com';
+
+  /// Logo de la app dentro de la app (Acerca de, bienvenida y manual).
+  static const String logoAssetPath = 'assets/images/auralis_logo.png';
+
   /// Debe coincidir con `version` de `pubspec.yaml`.
   static const String appVersion = '2.0.0';
 

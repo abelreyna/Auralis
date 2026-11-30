@@ -120,10 +120,7 @@ class MainActivity : AudioServiceActivity() {
                         result.success(null)
                     }
                     "screensaver" -> {
-                        applyScreensaver(
-                            keepOn = call.argument<Boolean>("keepOn") ?: false,
-                            dim = call.argument<Boolean>("dim") ?: false,
-                        )
+                        applyScreensaver(keepOn = call.argument<Boolean>("keepOn") ?: false)
                         result.success(null)
                     }
                     else -> result.notImplemented()
@@ -221,22 +218,16 @@ class MainActivity : AudioServiceActivity() {
 
     /**
      * Pantalla bloqueada de la música: [keepOn] impide que la pantalla se
-     * apague sola y [dim] baja el brillo de la app, como un protector de
-     * pantalla. El video sigue a la vista, como exige YouTube.
+     * apague sola mientras suena. El brillo no se toca: sigue siendo el que
+     * eligió el usuario (o el automático del celular). El video sigue a la
+     * vista, como exige YouTube.
      */
-    private fun applyScreensaver(keepOn: Boolean, dim: Boolean) {
+    private fun applyScreensaver(keepOn: Boolean) {
         if (isDestroyed) return
         if (keepOn) {
             window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         } else {
             window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
-        }
-        window.attributes = window.attributes.apply {
-            screenBrightness = if (dim) {
-                DIM_BRIGHTNESS
-            } else {
-                WindowManager.LayoutParams.BRIGHTNESS_OVERRIDE_NONE
-            }
         }
     }
 
@@ -351,9 +342,6 @@ class MainActivity : AudioServiceActivity() {
         const val ACTION_PIP = "com.radiosperumix.app.PIP_ACTION"
         const val ACTION_LOCK = "com.radiosperumix.app.LOCK_SCREEN"
         const val EXTRA_COMMAND = "command"
-
-        /** Brillo de la pantalla bloqueada (de 0 a 1). */
-        const val DIM_BRIGHTNESS = 0.2f
 
         /** SHA-1 del certificado de firma, en hexadecimal y mayúsculas. */
         fun signatureSha1(context: Context): String? {

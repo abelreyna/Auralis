@@ -1142,6 +1142,96 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Variado'**
   String get genreVaried;
+
+  /// No description provided for @tabFavorites.
+  ///
+  /// In es, this message translates to:
+  /// **'Favoritos'**
+  String get tabFavorites;
+
+  /// No description provided for @myFavorites.
+  ///
+  /// In es, this message translates to:
+  /// **'Mis favoritos'**
+  String get myFavorites;
+
+  /// No description provided for @noFavoritesTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Tu lista está vacía'**
+  String get noFavoritesTitle;
+
+  /// No description provided for @exploreRadios.
+  ///
+  /// In es, this message translates to:
+  /// **'Explorar radios'**
+  String get exploreRadios;
+
+  /// No description provided for @addedToFavorites.
+  ///
+  /// In es, this message translates to:
+  /// **'{name} está en Mis favoritos'**
+  String addedToFavorites(String name);
+
+  /// No description provided for @view.
+  ///
+  /// In es, this message translates to:
+  /// **'Ver'**
+  String get view;
+
+  /// No description provided for @radioGenres.
+  ///
+  /// In es, this message translates to:
+  /// **'Géneros'**
+  String get radioGenres;
+
+  /// No description provided for @genreFilterHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Toca un género para ver sus radios'**
+  String get genreFilterHint;
+
+  /// No description provided for @genreSelected.
+  ///
+  /// In es, this message translates to:
+  /// **'{genre}, seleccionado'**
+  String genreSelected(String genre);
+
+  /// No description provided for @developedBy.
+  ///
+  /// In es, this message translates to:
+  /// **'Desarrollada por'**
+  String get developedBy;
+
+  /// No description provided for @developerTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Ingeniero Industrial'**
+  String get developerTitle;
+
+  /// No description provided for @supportContact.
+  ///
+  /// In es, this message translates to:
+  /// **'Soporte y contacto'**
+  String get supportContact;
+
+  /// No description provided for @supportHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Escríbeme por cualquier consulta sobre la app.'**
+  String get supportHint;
+
+  /// No description provided for @versionLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Versión {version}'**
+  String versionLabel(String version);
+
+  /// No description provided for @licenses.
+  ///
+  /// In es, this message translates to:
+  /// **'Licencias'**
+  String get licenses;
 }
 
 class _AppLocalizationsDelegate

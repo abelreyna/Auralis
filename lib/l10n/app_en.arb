@@ -185,5 +185,21 @@
   "genreCountry": "Country",
   "genreElectronic": "Electronic",
   "genreRockPop": "Rock & Pop",
-  "genreVaried": "Variety"
+  "genreVaried": "Variety",
+
+  "tabFavorites": "Favorites",
+  "myFavorites": "My favorites",
+  "noFavoritesTitle": "Your list is empty",
+  "exploreRadios": "Explore radios",
+  "addedToFavorites": "{name} is in My favorites",
+  "view": "View",
+  "radioGenres": "Genres",
+  "genreFilterHint": "Tap a genre to see its stations",
+  "genreSelected": "{genre}, selected",
+  "developedBy": "Developed by",
+  "developerTitle": "Industrial Engineer",
+  "supportContact": "Support and contact",
+  "supportHint": "Write to me with any question about the app.",
+  "versionLabel": "Version {version}",
+  "licenses": "Licenses"
 }

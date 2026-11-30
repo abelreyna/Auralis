@@ -2,6 +2,7 @@ import 'dart:ui';
 
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/constants.dart';
 import '../../core/theme.dart';
 import '../../l10n/l10n.dart';
 
@@ -113,6 +114,27 @@ class GlassPanel extends StatelessWidget {
           ),
           child: content,
         ),
+      ),
+    );
+  }
+}
+
+/// Logo de Auralis con las esquinas redondeadas, como el ícono de la app.
+class AppLogo extends StatelessWidget {
+  const AppLogo({super.key, this.size = 64});
+
+  final double size;
+
+  @override
+  Widget build(BuildContext context) {
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(size * 0.24),
+      child: Image.asset(
+        AppConstants.logoAssetPath,
+        width: size,
+        height: size,
+        fit: BoxFit.cover,
+        semanticLabel: AppConstants.appName,
       ),
     );
   }

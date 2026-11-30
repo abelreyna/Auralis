@@ -51,6 +51,7 @@ flutter:
   assets:
     - assets/data/radios_peru.json
     - assets/data/musica_peru.json
+    - assets/images/auralis_logo.png
 
 # Íconos de la app: dart run flutter_launcher_icons
 # (las imágenes se regeneran con tool/generar_graficos.ps1)
