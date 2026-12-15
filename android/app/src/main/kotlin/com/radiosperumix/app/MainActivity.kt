@@ -89,6 +89,18 @@ class MainActivity : AudioServiceActivity() {
                     "signatureSha1" -> result.success(signatureSha1(appContext))
                     // País donde está el teléfono, para mostrar sus radios.
                     "deviceCountry" -> result.success(deviceCountry(appContext))
+                    // Cuándo se instaló la app y si después se actualizó, para
+                    // reconocer una reinstalación con datos restaurados.
+                    "installInfo" -> {
+                        val info = appContext.packageManager
+                            .getPackageInfo(appContext.packageName, 0)
+                        result.success(
+                            mapOf(
+                                "installedAt" to info.firstInstallTime,
+                                "updated" to (info.lastUpdateTime > info.firstInstallTime),
+                            ),
+                        )
+                    }
                     // Nombres de los países en el idioma de la app.
                     "countryNames" -> {
                         val language = Locale(call.argument<String>("language") ?: "es")

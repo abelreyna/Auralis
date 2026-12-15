@@ -292,6 +292,72 @@ abstract class AppLocalizations {
   /// **'Todas las emisoras'**
   String get allStations;
 
+  /// No description provided for @catalogProgress.
+  ///
+  /// In es, this message translates to:
+  /// **'Se cargaron {loaded} de las {total} emisoras del catálogo, empezando por las más escuchadas. Las repetidas se muestran una sola vez.'**
+  String catalogProgress(int loaded, int total);
+
+  /// No description provided for @loadMoreStations.
+  ///
+  /// In es, this message translates to:
+  /// **'Cargar más radios'**
+  String get loadMoreStations;
+
+  /// No description provided for @loadMoreFailed.
+  ///
+  /// In es, this message translates to:
+  /// **'No se pudieron cargar más radios. Revisa tu conexión.'**
+  String get loadMoreFailed;
+
+  /// No description provided for @missingStation.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Falta una radio?'**
+  String get missingStation;
+
+  /// No description provided for @addStationTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Agregar una radio'**
+  String get addStationTitle;
+
+  /// No description provided for @addStationBody.
+  ///
+  /// In es, this message translates to:
+  /// **'Las radios salen de Radio Browser, un catálogo público al que cualquiera puede sumar emisoras.\n\nEn su formulario (en inglés) escribe el nombre, la dirección del stream, el país y las etiquetas, como «news» o «rock»: de ellas sale la categoría. Cuando el catálogo la publique, aparecerá en Auralis al actualizar la lista.'**
+  String get addStationBody;
+
+  /// No description provided for @openRadioBrowser.
+  ///
+  /// In es, this message translates to:
+  /// **'Abrir Radio Browser'**
+  String get openRadioBrowser;
+
+  /// No description provided for @surpriseTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Radio sorpresa'**
+  String get surpriseTitle;
+
+  /// No description provided for @surpriseHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Una al azar de cualquier parte del mundo'**
+  String get surpriseHint;
+
+  /// No description provided for @surpriseFinding.
+  ///
+  /// In es, this message translates to:
+  /// **'Buscando una radio…'**
+  String get surpriseFinding;
+
+  /// No description provided for @surpriseFailed.
+  ///
+  /// In es, this message translates to:
+  /// **'No se encontró ninguna radio. Revisa tu conexión.'**
+  String get surpriseFailed;
+
   /// No description provided for @noResults.
   ///
   /// In es, this message translates to:
@@ -891,6 +957,30 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'País de las radios'**
   String get radioCountry;
+
+  /// No description provided for @yourCountry.
+  ///
+  /// In es, this message translates to:
+  /// **'Tu país'**
+  String get yourCountry;
+
+  /// No description provided for @yourCountryWith.
+  ///
+  /// In es, this message translates to:
+  /// **'Tu país · {country}'**
+  String yourCountryWith(String country);
+
+  /// No description provided for @yourCountryHint.
+  ///
+  /// In es, this message translates to:
+  /// **'La app siempre abre con este país. Cámbialo en Ajustes.'**
+  String get yourCountryHint;
+
+  /// No description provided for @homeCountryHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Auralis siempre abrirá con las radios de este país. Desde Inicio puedes explorar otros sin cambiarlo.'**
+  String get homeCountryHint;
 
   /// No description provided for @countryAutomaticHint.
   ///
@@ -1524,7 +1614,7 @@ abstract class AppLocalizations {
   /// No description provided for @tourCountryBody.
   ///
   /// In es, this message translates to:
-  /// **'Este botón elige de qué país son las radios: el tuyo o cualquier otro del mundo.'**
+  /// **'Este botón elige de qué país son las radios: el tuyo o cualquier otro del mundo. Al abrir la app vuelves siempre al tuyo, que se cambia en Ajustes.'**
   String get tourCountryBody;
 
   /// No description provided for @tourLiveTitle.
@@ -1536,7 +1626,7 @@ abstract class AppLocalizations {
   /// No description provided for @tourLiveBody.
   ///
   /// In es, this message translates to:
-  /// **'Toca una radio para escucharla. Sigue sonando con la pantalla apagada y la controlas desde la notificación.'**
+  /// **'Toca una radio para escucharla. La radio sí sigue sonando aunque bloquees el celular, y la controlas desde la notificación. ¿Te duermes escuchándola? En el reproductor pones el temporizador y se apaga sola.'**
   String get tourLiveBody;
 
   /// No description provided for @tourVoiceTitle.
@@ -1575,6 +1665,60 @@ abstract class AppLocalizations {
   /// **'Tema claro u oscuro, idioma, país, tu cuenta y este manual de usuario, por si quieres verlo otra vez.'**
   String get tourSettingsBody;
 
+  /// No description provided for @tourImportant.
+  ///
+  /// In es, this message translates to:
+  /// **'Importante'**
+  String get tourImportant;
+
+  /// No description provided for @tourLockTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Bloquea con el candado'**
+  String get tourLockTitle;
+
+  /// No description provided for @tourLockBody.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Vas a correr, caminar o guardar el celular en el bolsillo con música? No uses el botón de bloqueo de tu celular: al apagarse la pantalla, YouTube pausa la música. Toca el candado de Auralis, arriba del video: la pantalla se bloquea, nada se toca por accidente y la música sigue sonando. Para desbloquear, mantén presionado el candado. Con la radio no hace falta: suena aunque bloquees el celular.'**
+  String get tourLockBody;
+
+  /// No description provided for @tourLockPhoneLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Botón de bloqueo del celular'**
+  String get tourLockPhoneLabel;
+
+  /// No description provided for @tourLockPhoneResult.
+  ///
+  /// In es, this message translates to:
+  /// **'La música se pausa'**
+  String get tourLockPhoneResult;
+
+  /// No description provided for @tourLockAppLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Candado de Auralis'**
+  String get tourLockAppLabel;
+
+  /// No description provided for @tourLockAppResult.
+  ///
+  /// In es, this message translates to:
+  /// **'La música sigue sonando'**
+  String get tourLockAppResult;
+
+  /// No description provided for @tourFloatingTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Música encima de otras apps'**
+  String get tourFloatingTitle;
+
+  /// No description provided for @tourFloatingBody.
+  ///
+  /// In es, this message translates to:
+  /// **'Si sales de Auralis mientras suena una canción, el video sigue en una ventana flotante: puedes chatear, revisar tus mensajes o navegar sin dejar de escucharla. Desde esa ventana pasas de canción, pausas o bloqueas con el candado.'**
+  String get tourFloatingBody;
+
   /// No description provided for @tourDoneTitle.
   ///
   /// In es, this message translates to:
@@ -1584,13 +1728,13 @@ abstract class AppLocalizations {
   /// No description provided for @tourDoneBody.
   ///
   /// In es, this message translates to:
-  /// **'Con tu cuenta de Google, tus playlists y radios favoritas se guardan en la nube: inicia sesión en otro teléfono y las tendrás listas. Este recorrido está en Ajustes → Manual de usuario.'**
+  /// **'Con tu cuenta de Google, tus playlists y radios favoritas se guardan en la nube: inicia sesión en otro teléfono y las tendrás listas. Y recuerda: para escuchar música con el celular en el bolsillo, usa el candado de Auralis, no el botón de bloqueo. Este recorrido está en Ajustes → Manual de usuario.'**
   String get tourDoneBody;
 
   /// No description provided for @tourDoneBodyNoAccount.
   ///
   /// In es, this message translates to:
-  /// **'Ya conoces lo principal. Este recorrido está en Ajustes → Manual de usuario.'**
+  /// **'Ya conoces lo principal. Recuerda: para escuchar música con el celular en el bolsillo, usa el candado de Auralis, no el botón de bloqueo. Este recorrido está en Ajustes → Manual de usuario.'**
   String get tourDoneBodyNoAccount;
 
   /// No description provided for @welcomeTitle.
@@ -1626,7 +1770,7 @@ abstract class AppLocalizations {
   /// No description provided for @welcomeMusicBody.
   ///
   /// In es, this message translates to:
-  /// **'Mixes con canciones oficiales y playlists propias con lo que busques en YouTube.'**
+  /// **'Mixes con canciones oficiales y playlists propias con lo que busques en YouTube. Con el candado, tu música sigue sonando con el celular en el bolsillo.'**
   String get welcomeMusicBody;
 
   /// No description provided for @welcomeCloudTitle.
@@ -1692,7 +1836,7 @@ abstract class AppLocalizations {
   /// No description provided for @manualCountryBody.
   ///
   /// In es, this message translates to:
-  /// **'En Inicio, el botón con la bandera elige de qué país son las radios. En Buscar, los géneros y las regiones filtran las emisoras; tócalos otra vez para quitarlos.'**
+  /// **'En Inicio, el botón con la bandera te deja explorar las radios de otros países. La app siempre abre con tu país, que eliges en Ajustes. Con «Radio sorpresa» suena una al azar de cualquier parte del mundo. En Buscar, los géneros y las regiones filtran las emisoras; tócalos otra vez para quitarlos.'**
   String get manualCountryBody;
 
   /// No description provided for @manualMusicTitle.
@@ -1758,13 +1902,13 @@ abstract class AppLocalizations {
   /// No description provided for @manualLockTitle.
   ///
   /// In es, this message translates to:
-  /// **'Candado'**
+  /// **'Candado: música en el bolsillo'**
   String get manualLockTitle;
 
   /// No description provided for @manualLockBody.
   ///
   /// In es, this message translates to:
-  /// **'Mientras suena música, el candado bloquea la pantalla para que nada se toque por accidente. Mantén presionado el candado para desbloquear. Respeta el brillo de tu teléfono.'**
+  /// **'Para escuchar música mientras corres, caminas o llevas el celular en el bolsillo, usa el candado de Auralis y no el botón de bloqueo de tu celular: con la pantalla apagada, YouTube pausa la música. El candado está arriba del video, en el reproductor y en la ventana flotante. Bloquea la pantalla para que nada se toque por accidente y la música sigue sonando; la pantalla queda encendida con el brillo de tu celular. Para desbloquear, mantén presionado el candado.'**
   String get manualLockBody;
 
   /// No description provided for @manualAccountTitle.

@@ -54,6 +54,17 @@ Gratis y sin publicidad propia. Úsala sin cuenta o inicia sesión con Google pa
 Aviso: Auralis es un directorio independiente. Los nombres, logos y transmisiones de cada emisora pertenecen a sus respectivos propietarios; la app no está afiliada a ninguna de ellas. La música se reproduce con el reproductor oficial de YouTube y pertenece a sus autores.
 ```
 
+## Notas de la versión `2.0.1 (4)`
+
+```
+<es-419>
+Nuevo: «Radio sorpresa» pone una radio al azar de cualquier parte del mundo.
+Carga todas las radios de cada país, busca en el catálogo completo y agrega las que falten. Ya no se ocultan radios con nombres parecidos, como BBC Radio 1 y 2.
+La app siempre abre con tu país.
+El recorrido inicial explica mejor cómo llevar el celular en el bolsillo con tu música: usa el candado de Auralis, no el botón de bloqueo.
+</es-419>
+```
+
 ## Notas de la versión `2.0.0 (3)`
 
 ```
@@ -73,3 +84,7 @@ Aviso: Auralis es un directorio independiente. Los nombres, logos y transmisione
 ## Política de privacidad
 
 `https://abelreyna.github.io/Auralis/privacidad.html`. La dirección vieja (`/Proyecto-Radio/`) dejó de funcionar al renombrar el repositorio.
+
+## Términos del Servicio
+
+`https://abelreyna.github.io/Auralis/terminos.html`. Play lo pide por cada app si la cuenta se declara comerciante.

@@ -7,6 +7,7 @@ import '../../l10n/l10n.dart';
 import '../../models/station_model.dart';
 import '../../providers/radio_provider.dart';
 import '../../services/audio_handler.dart';
+import '../../services/device_service.dart';
 import '../../services/share_service.dart';
 import '../widgets/add_to_playlist_sheet.dart';
 import '../widgets/glass.dart';
@@ -187,7 +188,15 @@ class _StationInfo extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final glass = context.glass;
+    // De qué país es la radio sorpresa.
+    final country = context.select<RadioProvider, String?>((p) {
+      final code = p.surpriseCountry;
+      return code == null
+          ? null
+          : '${countryFlag(code)} ${p.countryName(code)}';
+    });
     final details = [
+      ?country,
       station.frecuencia,
       station.region,
       genreLabel(context.l10n, station.genero),

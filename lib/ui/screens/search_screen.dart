@@ -18,6 +18,7 @@ import '../widgets/segmented_pill.dart';
 import '../widgets/song_tile.dart';
 import '../widgets/station_card.dart';
 import '../widgets/station_filters.dart';
+import '../widgets/stations_footer.dart';
 
 /// Buscar radios (nombre, frecuencia, región y género) o canciones en YouTube.
 /// El buscador queda arriba y, debajo, siguen a la vista los géneros de radio
@@ -219,6 +220,7 @@ class _RadioResults extends StatelessWidget {
           itemCount: results.length,
           itemBuilder: (context, index) => StationCard(station: results[index]),
         ),
+      const SliverToBoxAdapter(child: StationsFooter()),
     ];
   }
 

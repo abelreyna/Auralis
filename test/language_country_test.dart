@@ -5,6 +5,7 @@ import 'package:auralis/l10n/l10n.dart';
 import 'package:auralis/models/music_mix.dart';
 import 'package:auralis/providers/language_provider.dart';
 import 'package:auralis/providers/radio_provider.dart';
+import 'package:auralis/services/audio_handler.dart';
 import 'package:auralis/services/radio_api_service.dart';
 import 'package:auralis/services/storage_service.dart';
 import 'package:auralis/ui/widgets/voice_search.dart';
@@ -160,6 +161,132 @@ void main() {
       expect(radio.stations.first.nombre, 'KEXP 90.3 FM');
     });
 
+    group('radio sorpresa', () {
+      late FakeRadioPlayer player;
+      RadioProvider surprise({
+        List<Map<String, Object>>? countries = const [
+          {'name': 'Antarctica', 'iso_3166_1': 'DE', 'stationcount': 8},
+        ],
+      }) {
+        player = FakeRadioPlayer();
+        final radio = RadioProvider(
+          api: RadioApiService(
+            storage: storage,
+            client: fakeHttpClient(germanStations: 8, countries: countries),
+          ),
+          storage: storage,
+          player: player,
+          device: device,
+        );
+        addTearDown(radio.dispose);
+        return radio;
+      }
+
+      test('pone una radio de otro país sin cambiar el del usuario', () async {
+        final radio = surprise();
+        await radio.loadStations();
+        expect(await radio.playSurprise(), isTrue);
+        await pumpEventQueue();
+        expect(player.played.single.nombre, startsWith('Sender'));
+        expect(radio.surpriseCountry, 'DE');
+        expect(radio.countryCode, 'PE');
+        expect(radio.isFindingSurprise, isFalse);
+
+        // Al poner otra radio deja de ser la sorpresa.
+        await radio.play(radio.stations.first);
+        expect(radio.surpriseCountry, isNull);
+      });
+
+      test('si la radio no conecta, prueba con otra', () async {
+        final radio = surprise(countries: sampleCountries);
+        await radio.loadStations();
+        player.failNext = true;
+        // México no tiene radios de prueba: se sortea otro país.
+        expect(await radio.playSurprise(), isTrue);
+        await pumpEventQueue();
+        expect(player.played, hasLength(2));
+        expect(radio.status, PlaybackStatus.playing);
+        expect(radio.errorMessage, isNull);
+
+        // Si se corta cuando ya sonaba, se avisa y no salta a otra.
+        player.failNext = true;
+        await player.playStation(radio.currentStation!);
+        await pumpEventQueue();
+        expect(player.played, hasLength(3));
+        expect(radio.status, PlaybackStatus.error);
+      });
+
+      test('si no hay otra para probar, muestra el error', () async {
+        final radio = surprise();
+        await radio.loadStations();
+        player.failNext = true;
+        expect(await radio.playSurprise(), isTrue);
+        await pumpEventQueue();
+        expect(player.played, hasLength(1));
+        expect(radio.status, PlaybackStatus.error);
+        expect(radio.isFindingSurprise, isFalse);
+      });
+
+      test('sin conexión avisa que no encontró ninguna', () async {
+        final radio = surprise(countries: null);
+        expect(await radio.playSurprise(), isFalse);
+        expect(player.played, isEmpty);
+      });
+    });
+
+    test('explorar otro país no cambia el país con que abre la app', () async {
+      final radio = create();
+      await radio.loadStations();
+      await radio.setCountry('PE');
+      await radio.exploreCountry('US');
+      expect(radio.countryCode, 'US');
+      expect(radio.homeCountryCode, 'PE');
+      expect(radio.stations.first.nombre, 'KEXP 90.3 FM');
+
+      // Al abrir la app de nuevo, sale el país del usuario.
+      final reopened = create();
+      await reopened.loadStations();
+      expect(reopened.countryCode, 'PE');
+
+      // Elegir en Ajustes el mismo país también deja de explorar.
+      await radio.setCountry('PE');
+      expect(radio.countryCode, 'PE');
+    });
+
+    test('un país grande se carga por partes, hasta el final', () async {
+      final radio = RadioProvider(
+        api: RadioApiService(
+          storage: storage,
+          client: fakeHttpClient(germanStations: 1203),
+        ),
+        storage: storage,
+        player: FakeRadioPlayer(),
+        device: FakeDeviceService(countryCode: 'DE'),
+      );
+      addTearDown(radio.dispose);
+      await radio.loadStations();
+      expect(radio.stations, hasLength(500));
+      expect(radio.hasMoreStations, isTrue);
+
+      // La búsqueda encuentra una que aún no se descargó.
+      radio.setQuery('Sender 1100');
+      expect(radio.filteredStations, isEmpty);
+      await Future<void>.delayed(const Duration(milliseconds: 800));
+      expect(radio.filteredStations.single.nombre, 'Sender 1100');
+      expect(radio.catalogLoaded, 500);
+      radio.clearFilters();
+
+      expect(await radio.loadMoreStations(), isTrue);
+      expect(radio.catalogLoaded, 1000);
+      expect(radio.hasMoreStations, isTrue);
+      expect(await radio.loadMoreStations(), isTrue);
+      expect(radio.catalogLoaded, 1203);
+      expect(radio.hasMoreStations, isFalse);
+      // Todas, sin repetir la que ya trajo la búsqueda.
+      expect(radio.stations, hasLength(1203));
+      expect(radio.regions, ['Sachsen (SN)']);
+    });
+
     test('sin saber dónde está el teléfono, usa el Perú', () async {
       device.countryCode = null;
       final radio = create();
@@ -222,6 +349,24 @@ void main() {
       expect(cleanRegion('são paulo'), 'São Paulo');
       expect(cleanRegion('Rio de Janeiro'), 'Rio de Janeiro');
       expect(cleanRegion('Av. Siempre Viva 742'), '');
+    });
+
+    test('los estados de Alemania llevan nombre y abreviatura', () {
+      String german(String state) => cleanRegion(state, country: 'DE');
+      expect(german('SN'), 'Sachsen (SN)');
+      expect(german('st'), 'Sachsen-Anhalt (ST)');
+      expect(german('Th'), 'Thüringen (TH)');
+      expect(german('DE-BY'), 'Bayern (BY)');
+      expect(german('NRW'), 'Nordrhein-Westfalen (NW)');
+      // El nombre completo queda en el mismo filtro que su abreviatura.
+      expect(german('Sachsen'), german('SN'));
+      expect(german('Baden-Württemberg'), 'Baden-Württemberg (BW)');
+      // «BA» no es la abreviatura de ningún estado.
+      expect(german('BA'), '');
+      expect(german(''), '');
+      expect(german('Sankt Gallen'), 'Sankt Gallen');
+      // Las mismas letras en otro país no se tocan.
+      expect(cleanRegion('SN', country: 'US'), 'Sn');
     });
   });
 

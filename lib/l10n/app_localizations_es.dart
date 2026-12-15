@@ -115,6 +115,44 @@ class AppLocalizationsEs extends AppLocalizations {
   String get allStations => 'Todas las emisoras';
 
   @override
+  String catalogProgress(int loaded, int total) {
+    return 'Se cargaron $loaded de las $total emisoras del catálogo, empezando por las más escuchadas. Las repetidas se muestran una sola vez.';
+  }
+
+  @override
+  String get loadMoreStations => 'Cargar más radios';
+
+  @override
+  String get loadMoreFailed =>
+      'No se pudieron cargar más radios. Revisa tu conexión.';
+
+  @override
+  String get missingStation => '¿Falta una radio?';
+
+  @override
+  String get addStationTitle => 'Agregar una radio';
+
+  @override
+  String get addStationBody =>
+      'Las radios salen de Radio Browser, un catálogo público al que cualquiera puede sumar emisoras.\n\nEn su formulario (en inglés) escribe el nombre, la dirección del stream, el país y las etiquetas, como «news» o «rock»: de ellas sale la categoría. Cuando el catálogo la publique, aparecerá en Auralis al actualizar la lista.';
+
+  @override
+  String get openRadioBrowser => 'Abrir Radio Browser';
+
+  @override
+  String get surpriseTitle => 'Radio sorpresa';
+
+  @override
+  String get surpriseHint => 'Una al azar de cualquier parte del mundo';
+
+  @override
+  String get surpriseFinding => 'Buscando una radio…';
+
+  @override
+  String get surpriseFailed =>
+      'No se encontró ninguna radio. Revisa tu conexión.';
+
+  @override
   String get noResults => 'Sin resultados';
 
   @override
@@ -455,6 +493,22 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get radioCountry => 'País de las radios';
+
+  @override
+  String get yourCountry => 'Tu país';
+
+  @override
+  String yourCountryWith(String country) {
+    return 'Tu país · $country';
+  }
+
+  @override
+  String get yourCountryHint =>
+      'La app siempre abre con este país. Cámbialo en Ajustes.';
+
+  @override
+  String get homeCountryHint =>
+      'Auralis siempre abrirá con las radios de este país. Desde Inicio puedes explorar otros sin cambiarlo.';
 
   @override
   String get countryAutomaticHint => 'Según la red o el chip de tu teléfono';
@@ -834,14 +888,14 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get tourCountryBody =>
-      'Este botón elige de qué país son las radios: el tuyo o cualquier otro del mundo.';
+      'Este botón elige de qué país son las radios: el tuyo o cualquier otro del mundo. Al abrir la app vuelves siempre al tuyo, que se cambia en Ajustes.';
 
   @override
   String get tourLiveTitle => 'Radios en vivo';
 
   @override
   String get tourLiveBody =>
-      'Toca una radio para escucharla. Sigue sonando con la pantalla apagada y la controlas desde la notificación.';
+      'Toca una radio para escucharla. La radio sí sigue sonando aunque bloquees el celular, y la controlas desde la notificación. ¿Te duermes escuchándola? En el reproductor pones el temporizador y se apaga sola.';
 
   @override
   String get tourVoiceTitle => 'Buscar y por voz';
@@ -865,15 +919,44 @@ class AppLocalizationsEs extends AppLocalizations {
       'Tema claro u oscuro, idioma, país, tu cuenta y este manual de usuario, por si quieres verlo otra vez.';
 
   @override
+  String get tourImportant => 'Importante';
+
+  @override
+  String get tourLockTitle => 'Bloquea con el candado';
+
+  @override
+  String get tourLockBody =>
+      '¿Vas a correr, caminar o guardar el celular en el bolsillo con música? No uses el botón de bloqueo de tu celular: al apagarse la pantalla, YouTube pausa la música. Toca el candado de Auralis, arriba del video: la pantalla se bloquea, nada se toca por accidente y la música sigue sonando. Para desbloquear, mantén presionado el candado. Con la radio no hace falta: suena aunque bloquees el celular.';
+
+  @override
+  String get tourLockPhoneLabel => 'Botón de bloqueo del celular';
+
+  @override
+  String get tourLockPhoneResult => 'La música se pausa';
+
+  @override
+  String get tourLockAppLabel => 'Candado de Auralis';
+
+  @override
+  String get tourLockAppResult => 'La música sigue sonando';
+
+  @override
+  String get tourFloatingTitle => 'Música encima de otras apps';
+
+  @override
+  String get tourFloatingBody =>
+      'Si sales de Auralis mientras suena una canción, el video sigue en una ventana flotante: puedes chatear, revisar tus mensajes o navegar sin dejar de escucharla. Desde esa ventana pasas de canción, pausas o bloqueas con el candado.';
+
+  @override
   String get tourDoneTitle => '¡Todo listo!';
 
   @override
   String get tourDoneBody =>
-      'Con tu cuenta de Google, tus playlists y radios favoritas se guardan en la nube: inicia sesión en otro teléfono y las tendrás listas. Este recorrido está en Ajustes → Manual de usuario.';
+      'Con tu cuenta de Google, tus playlists y radios favoritas se guardan en la nube: inicia sesión en otro teléfono y las tendrás listas. Y recuerda: para escuchar música con el celular en el bolsillo, usa el candado de Auralis, no el botón de bloqueo. Este recorrido está en Ajustes → Manual de usuario.';
 
   @override
   String get tourDoneBodyNoAccount =>
-      'Ya conoces lo principal. Este recorrido está en Ajustes → Manual de usuario.';
+      'Ya conoces lo principal. Recuerda: para escuchar música con el celular en el bolsillo, usa el candado de Auralis, no el botón de bloqueo. Este recorrido está en Ajustes → Manual de usuario.';
 
   @override
   String welcomeTitle(String appName) {
@@ -896,7 +979,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get welcomeMusicBody =>
-      'Mixes con canciones oficiales y playlists propias con lo que busques en YouTube.';
+      'Mixes con canciones oficiales y playlists propias con lo que busques en YouTube. Con el candado, tu música sigue sonando con el celular en el bolsillo.';
 
   @override
   String get welcomeCloudTitle => 'En todos tus teléfonos';
@@ -933,7 +1016,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get manualCountryBody =>
-      'En Inicio, el botón con la bandera elige de qué país son las radios. En Buscar, los géneros y las regiones filtran las emisoras; tócalos otra vez para quitarlos.';
+      'En Inicio, el botón con la bandera te deja explorar las radios de otros países. La app siempre abre con tu país, que eliges en Ajustes. Con «Radio sorpresa» suena una al azar de cualquier parte del mundo. En Buscar, los géneros y las regiones filtran las emisoras; tócalos otra vez para quitarlos.';
 
   @override
   String get manualMusicTitle => 'Música de YouTube';
@@ -971,11 +1054,11 @@ class AppLocalizationsEs extends AppLocalizations {
       'Toca el reproductor de abajo para abrirlo. Desde ahí compartes la radio, la marcas como favorita o pones el temporizador para que se apague sola.';
 
   @override
-  String get manualLockTitle => 'Candado';
+  String get manualLockTitle => 'Candado: música en el bolsillo';
 
   @override
   String get manualLockBody =>
-      'Mientras suena música, el candado bloquea la pantalla para que nada se toque por accidente. Mantén presionado el candado para desbloquear. Respeta el brillo de tu teléfono.';
+      'Para escuchar música mientras corres, caminas o llevas el celular en el bolsillo, usa el candado de Auralis y no el botón de bloqueo de tu celular: con la pantalla apagada, YouTube pausa la música. El candado está arriba del video, en el reproductor y en la ventana flotante. Bloquea la pantalla para que nada se toque por accidente y la música sigue sonando; la pantalla queda encendida con el brillo de tu celular. Para desbloquear, mantén presionado el candado.';
 
   @override
   String get manualAccountTitle => 'Cuenta de Google';

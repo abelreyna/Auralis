@@ -26,13 +26,20 @@ import 'ui/shell/app_shell.dart';
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
+  const device = DeviceService();
   final storage = await StorageService.create();
+  final install = await device.installInfo();
+  if (install != null) {
+    await storage.syncInstall(
+      installedAt: install.installedAt,
+      updated: install.updated,
+    );
+  }
   // El idioma va primero: la notificación del audio ya usa sus textos.
   final language = LanguageProvider(storage: storage);
   // Servicio de audio en segundo plano (notificación y pantalla de bloqueo).
   final audioHandler = await RadioAudioHandler.init();
 
-  const device = DeviceService();
   final radio = RadioProvider(
     api: RadioApiService(storage: storage),
     storage: storage,
@@ -64,6 +71,7 @@ Future<void> main() async {
   // la app (por ejemplo, una emisora compartida por WhatsApp).
   DeepLinkService().listen(radio.handleDeepLink);
   unawaited(radio.loadStations());
+  unawaited(radio.loadCountries());
   unawaited(music.loadMixes());
   // Nombres de los países en el idioma de la app, y de nuevo si cambia.
   unawaited(radio.loadCountryNames(language.languageCode));

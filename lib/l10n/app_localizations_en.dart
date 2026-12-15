@@ -114,6 +114,43 @@ class AppLocalizationsEn extends AppLocalizations {
   String get allStations => 'All stations';
 
   @override
+  String catalogProgress(int loaded, int total) {
+    return 'Loaded $loaded of the $total stations in the catalog, starting with the most played. Duplicates are shown only once.';
+  }
+
+  @override
+  String get loadMoreStations => 'Load more stations';
+
+  @override
+  String get loadMoreFailed =>
+      'Couldn\'t load more stations. Check your connection.';
+
+  @override
+  String get missingStation => 'Missing a station?';
+
+  @override
+  String get addStationTitle => 'Add a station';
+
+  @override
+  String get addStationBody =>
+      'Stations come from Radio Browser, a public catalog that anyone can add stations to.\n\nIn its form, enter the name, the stream address, the country and the tags, such as “news” or “rock”: the category comes from them. Once the catalog publishes it, it will appear in Auralis when you refresh the list.';
+
+  @override
+  String get openRadioBrowser => 'Open Radio Browser';
+
+  @override
+  String get surpriseTitle => 'Surprise station';
+
+  @override
+  String get surpriseHint => 'A random one from anywhere in the world';
+
+  @override
+  String get surpriseFinding => 'Finding a station…';
+
+  @override
+  String get surpriseFailed => 'No station was found. Check your connection.';
+
+  @override
   String get noResults => 'No results';
 
   @override
@@ -449,6 +486,22 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get radioCountry => 'Radio country';
+
+  @override
+  String get yourCountry => 'Your country';
+
+  @override
+  String yourCountryWith(String country) {
+    return 'Your country · $country';
+  }
+
+  @override
+  String get yourCountryHint =>
+      'The app always opens with this country. Change it in Settings.';
+
+  @override
+  String get homeCountryHint =>
+      'Auralis will always open with this country\'s stations. From Home you can explore others without changing it.';
 
   @override
   String get countryAutomaticHint => 'Based on your phone\'s network or SIM';
@@ -826,14 +879,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get tourCountryBody =>
-      'This button chooses which country the stations are from: yours or any other in the world.';
+      'This button chooses which country the stations are from: yours or any other in the world. The app always opens with yours, which you change in Settings.';
 
   @override
   String get tourLiveTitle => 'Live radio';
 
   @override
   String get tourLiveBody =>
-      'Tap a station to listen. It keeps playing with the screen off and you control it from the notification.';
+      'Tap a station to listen. Radio keeps playing even when you lock your phone, and you control it from the notification. Falling asleep to it? Set the sleep timer in the player and it turns off by itself.';
 
   @override
   String get tourVoiceTitle => 'Search and voice';
@@ -857,15 +910,44 @@ class AppLocalizationsEn extends AppLocalizations {
       'Light or dark theme, language, country, your account and this user guide, in case you want to see it again.';
 
   @override
+  String get tourImportant => 'Important';
+
+  @override
+  String get tourLockTitle => 'Lock with the padlock';
+
+  @override
+  String get tourLockBody =>
+      'Going for a run, a walk or putting your phone in your pocket with music on? Don\'t use your phone\'s lock button: when the screen turns off, YouTube pauses the music. Tap the Auralis padlock above the video instead: the screen locks, nothing gets tapped by accident and the music keeps playing. To unlock, press and hold the padlock. Radio doesn\'t need it: it keeps playing even when you lock your phone.';
+
+  @override
+  String get tourLockPhoneLabel => 'Your phone\'s lock button';
+
+  @override
+  String get tourLockPhoneResult => 'Music pauses';
+
+  @override
+  String get tourLockAppLabel => 'Auralis padlock';
+
+  @override
+  String get tourLockAppResult => 'Music keeps playing';
+
+  @override
+  String get tourFloatingTitle => 'Music over other apps';
+
+  @override
+  String get tourFloatingBody =>
+      'If you leave Auralis while a song is playing, the video keeps going in a floating window: chat, check your messages or browse without stopping the music. From that window you can skip songs, pause or lock with the padlock.';
+
+  @override
   String get tourDoneTitle => 'All set!';
 
   @override
   String get tourDoneBody =>
-      'With your Google account, your playlists and favorite stations are saved in the cloud: sign in on another phone and they\'ll be ready. This tour is in Settings → User guide.';
+      'With your Google account, your playlists and favorite stations are saved in the cloud: sign in on another phone and they\'ll be ready. And remember: to listen to music with your phone in your pocket, use the Auralis padlock, not the lock button. This tour is in Settings → User guide.';
 
   @override
   String get tourDoneBodyNoAccount =>
-      'You know the basics. This tour is in Settings → User guide.';
+      'You know the basics. Remember: to listen to music with your phone in your pocket, use the Auralis padlock, not the lock button. This tour is in Settings → User guide.';
 
   @override
   String welcomeTitle(String appName) {
@@ -888,7 +970,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get welcomeMusicBody =>
-      'Mixes of official songs and your own playlists with anything you find on YouTube.';
+      'Mixes of official songs and your own playlists with anything you find on YouTube. With the padlock, your music keeps playing with your phone in your pocket.';
 
   @override
   String get welcomeCloudTitle => 'On all your phones';
@@ -925,7 +1007,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get manualCountryBody =>
-      'On Home, the button with the flag chooses which country the stations are from. In Search, genres and regions filter the stations; tap them again to clear them.';
+      'On Home, the button with the flag lets you explore stations from other countries. The app always opens with your country, which you choose in Settings. “Surprise station” plays a random one from anywhere in the world. In Search, genres and regions filter the stations; tap them again to clear them.';
 
   @override
   String get manualMusicTitle => 'YouTube music';
@@ -963,11 +1045,11 @@ class AppLocalizationsEn extends AppLocalizations {
       'Tap the player at the bottom to open it. From there you share the station, add it to favorites or set the sleep timer so it turns off by itself.';
 
   @override
-  String get manualLockTitle => 'Screen lock';
+  String get manualLockTitle => 'Padlock: music in your pocket';
 
   @override
   String get manualLockBody =>
-      'While music plays, the lock blocks the screen so nothing gets tapped by accident. Press and hold the lock to unlock. It keeps your phone\'s brightness.';
+      'To listen to music while you run, walk or carry your phone in your pocket, use the Auralis padlock instead of your phone\'s lock button: with the screen off, YouTube pauses the music. The padlock is above the video, in the player and in the floating window. It locks the screen so nothing gets tapped by accident and the music keeps playing; the screen stays on at your phone\'s brightness. To unlock, press and hold the padlock.';
 
   @override
   String get manualAccountTitle => 'Google account';

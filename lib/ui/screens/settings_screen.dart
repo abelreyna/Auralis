@@ -14,6 +14,7 @@ import '../shell/shell_controller.dart';
 import '../widgets/account_widgets.dart';
 import '../widgets/country_picker.dart';
 import '../widgets/glass.dart';
+import '../widgets/stations_footer.dart';
 import '../widgets/share_origin.dart';
 import 'manual_screen.dart';
 
@@ -30,7 +31,7 @@ class SettingsScreen extends StatelessWidget {
     final l10n = context.l10n;
 
     final languageName = LanguageProvider.languages[language.languageCode]!;
-    final countryCode = provider.countryCode;
+    final countryCode = provider.homeCountryCode;
     final countryName =
         '${countryFlag(countryCode)} ${provider.countryName(countryCode)}';
 
@@ -100,7 +101,7 @@ class SettingsScreen extends StatelessWidget {
             ),
             _SettingsTile(
               icon: Icons.radio_outlined,
-              title: l10n.radioCountry,
+              title: l10n.yourCountry,
               subtitle: provider.countryChoice == null
                   ? l10n.automaticWith(countryName)
                   : countryName,
@@ -125,6 +126,11 @@ class SettingsScreen extends StatelessWidget {
               title: l10n.userManual,
               onTap: () =>
                   context.read<ShellController>().push(const ManualScreen()),
+            ),
+            _SettingsTile(
+              icon: Icons.add_circle_outline_rounded,
+              title: l10n.addStationTitle,
+              onTap: () => showAddStation(context),
             ),
             _SettingsTile(
               icon: Icons.privacy_tip_outlined,

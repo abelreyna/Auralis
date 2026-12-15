@@ -107,6 +107,10 @@ void main() {
       );
       expect(RadioApiService.nameKey('Radio Exitosa 95.5 f.m'), 'exitosa');
       expect(RadioApiService.nameKey('La Karibeña'), 'karibena');
+      expect(RadioApiService.nameKey('Radio Nacional 620 AM'), 'nacional');
+      // Los números que no son la frecuencia distinguen emisoras.
+      expect(RadioApiService.nameKey('BBC Radio 1'), 'bbc 1');
+      expect(RadioApiService.nameKey('BBC Radio 2'), 'bbc 2');
     });
 
     test('streamKey ignora esquema, parámetros y barra final', () {

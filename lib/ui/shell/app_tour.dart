@@ -29,6 +29,9 @@ class TourStep {
     required this.body,
     this.target,
     this.interactive = false,
+    this.important = false,
+    this.visual,
+    this.since = 1,
   });
 
   /// Sin [target], la tarjeta aparece en el centro (bienvenida y final).
@@ -40,20 +43,45 @@ class TourStep {
   /// Lo señalado se puede tocar durante el paso (por ejemplo, poner una
   /// radio). Si no, los toques sobre la app no hacen nada.
   final bool interactive;
+
+  /// Algo que el usuario no debe pasar por alto: la tarjeta se resalta y
+  /// lleva la etiqueta «Importante».
+  final bool important;
+
+  /// Dibujo que va antes del texto.
+  final Widget? visual;
+
+  /// Versión del recorrido (`AppConstants.tourVersion`) en que se agregó el
+  /// paso.
+  final int since;
 }
 
-/// Los pasos del recorrido por la app, en el idioma de la app.
+/// Los pasos del recorrido por la app, en el idioma de la app. Con
+/// [newerThan], solo los que se agregaron después de esa versión del
+/// recorrido (para quien ya vio uno anterior).
 List<TourStep> appTourSteps(
   BuildContext context, {
   required bool hasAccount,
   required bool signedIn,
+  int newerThan = 0,
 }) {
   final l10n = context.l10n;
-  return [
+  final steps = [
     TourStep(
       icon: Icons.waving_hand_rounded,
       title: l10n.tourWelcomeTitle,
       body: l10n.tourWelcomeBody,
+    ),
+    // YouTube pausa la música si se apaga la pantalla. El candado es la forma
+    // de llevar el celular en el bolsillo con la música sonando, así que es lo
+    // primero que se explica, aunque su botón solo aparezca cuando suena algo.
+    TourStep(
+      since: 2,
+      important: true,
+      icon: Icons.lock_rounded,
+      title: l10n.tourLockTitle,
+      body: l10n.tourLockBody,
+      visual: const _LockComparison(),
     ),
     TourStep(
       target: TourTargets.mode,
@@ -100,10 +128,20 @@ List<TourStep> appTourSteps(
       body: l10n.tourSettingsBody,
     ),
     TourStep(
+      since: 2,
+      icon: Icons.picture_in_picture_alt_rounded,
+      title: l10n.tourFloatingTitle,
+      body: l10n.tourFloatingBody,
+    ),
+    TourStep(
       icon: Icons.cloud_done_rounded,
       title: l10n.tourDoneTitle,
       body: hasAccount ? l10n.tourDoneBody : l10n.tourDoneBodyNoAccount,
     ),
+  ];
+  return [
+    for (final step in steps)
+      if (step.since > newerThan) step,
   ];
 }
 
@@ -350,10 +388,16 @@ class _TourCard extends StatelessWidget {
     final glass = context.glass;
     final l10n = context.l10n;
     final last = index == total - 1;
+    final visual = step.visual;
     return Material(
       color: Theme.of(context).colorScheme.surface,
       elevation: 12,
-      borderRadius: BorderRadius.circular(22),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(22),
+        side: step.important
+            ? BorderSide(color: glass.liveText, width: 2)
+            : BorderSide.none,
+      ),
       child: Padding(
         padding: const EdgeInsets.fromLTRB(18, 16, 12, 10),
         child: Semantics(
@@ -362,6 +406,10 @@ class _TourCard extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
+              if (step.important) ...[
+                const _ImportantLabel(),
+                const SizedBox(height: 10),
+              ],
               Row(
                 children: [
                   DecoratedBox(
@@ -399,9 +447,21 @@ class _TourCard extends StatelessWidget {
               // vista.
               Flexible(
                 child: SingleChildScrollView(
-                  child: Text(
-                    step.body,
-                    style: TextStyle(color: glass.textPrimary, height: 1.35),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      if (visual != null) ...[
+                        visual,
+                        const SizedBox(height: 12),
+                      ],
+                      Text(
+                        step.body,
+                        style: TextStyle(
+                          color: glass.textPrimary,
+                          height: 1.35,
+                        ),
+                      ),
+                    ],
                   ),
                 ),
               ),
@@ -419,6 +479,184 @@ class _TourCard extends StatelessWidget {
                     onPressed: last ? onSkip : onNext,
                   ),
                 ],
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Etiqueta «Importante» de los pasos que no hay que pasar por alto.
+class _ImportantLabel extends StatelessWidget {
+  const _ImportantLabel();
+
+  @override
+  Widget build(BuildContext context) {
+    final color = context.glass.liveText;
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: color.withValues(alpha: 0.12),
+        borderRadius: BorderRadius.circular(999),
+        border: Border.all(color: color.withValues(alpha: 0.6)),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(8, 3, 10, 3),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(Icons.priority_high_rounded, size: 16, color: color),
+            const SizedBox(width: 2),
+            Text(
+              context.l10n.tourImportant,
+              style: TextStyle(
+                color: color,
+                fontSize: 13,
+                fontWeight: FontWeight.w800,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// El botón de bloqueo del celular pausa la música; el candado de la app la
+/// deja sonar. Se dibuja porque el candado solo aparece cuando suena música.
+class _LockComparison extends StatelessWidget {
+  const _LockComparison();
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    return IntrinsicHeight(
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Expanded(
+            child: _LockOption(
+              good: false,
+              icon: Icons.power_settings_new_rounded,
+              label: l10n.tourLockPhoneLabel,
+              result: l10n.tourLockPhoneResult,
+            ),
+          ),
+          const SizedBox(width: 10),
+          Expanded(
+            child: _LockOption(
+              good: true,
+              icon: Icons.lock_outline_rounded,
+              label: l10n.tourLockAppLabel,
+              result: l10n.tourLockAppResult,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _LockOption extends StatelessWidget {
+  const _LockOption({
+    required this.good,
+    required this.icon,
+    required this.label,
+    required this.result,
+  });
+
+  final bool good;
+  final IconData icon;
+  final String label;
+  final String result;
+
+  static const Color _ok = Color(0xFF10B981);
+
+  @override
+  Widget build(BuildContext context) {
+    final glass = context.glass;
+    final accent = good ? AppColors.playlistGradient.first : glass.liveText;
+    final surface = Theme.of(context).colorScheme.surface;
+    return MergeSemantics(
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          color: accent.withValues(alpha: 0.1),
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(
+            color: accent.withValues(alpha: good ? 0.8 : 0.45),
+            width: good ? 1.5 : 1,
+          ),
+        ),
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(8, 12, 8, 12),
+          child: Column(
+            children: [
+              Stack(
+                clipBehavior: Clip.none,
+                children: [
+                  DecoratedBox(
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      gradient: good
+                          ? const LinearGradient(
+                              colors: AppColors.playlistGradient,
+                            )
+                          : null,
+                      color: good
+                          ? null
+                          : glass.textSecondary.withValues(alpha: 0.15),
+                    ),
+                    child: SizedBox.square(
+                      dimension: 48,
+                      child: Icon(
+                        icon,
+                        size: 26,
+                        color: good ? Colors.white : glass.textSecondary,
+                      ),
+                    ),
+                  ),
+                  Positioned(
+                    right: -5,
+                    bottom: -5,
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        color: good ? _ok : AppColors.live,
+                        border: Border.all(color: surface, width: 2),
+                      ),
+                      child: SizedBox.square(
+                        dimension: 24,
+                        child: Icon(
+                          good ? Icons.check_rounded : Icons.close_rounded,
+                          size: 15,
+                          color: Colors.white,
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 10),
+              Text(
+                label,
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  color: glass.textSecondary,
+                  fontSize: 12.5,
+                  height: 1.25,
+                ),
+              ),
+              const SizedBox(height: 4),
+              Text(
+                result,
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  color: good ? glass.textPrimary : glass.liveText,
+                  fontSize: 14,
+                  fontWeight: FontWeight.w800,
+                  height: 1.2,
+                ),
               ),
             ],
           ),

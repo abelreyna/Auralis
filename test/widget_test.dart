@@ -768,7 +768,7 @@ void main() {
       await tester.tap(find.text('Perú'));
       await tester.pumpAndSettle();
       expect(find.text('Elige un país'), findsOneWidget);
-      expect(find.text('Automático · Perú'), findsOneWidget);
+      expect(find.text('Tu país · Perú'), findsOneWidget);
       // Se puede buscar el país.
       await tester.enterText(
         find.descendant(
@@ -783,10 +783,33 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(provider.countryCode, 'US');
-      expect(storage.getRadioCountry(), 'US');
+      // Solo es para explorar: no cambia el país del usuario.
+      expect(storage.getRadioCountry(), isNull);
+      expect(provider.homeCountryCode, 'PE');
       expect(find.text('🇺🇸'), findsOneWidget);
       expect(find.widgetWithText(StationCard, 'KEXP 90.3 FM'), findsOneWidget);
       expect(find.widgetWithText(StationCard, 'RPP Noticias'), findsNothing);
+
+      // «Tu país» vuelve al propio.
+      await tester.tap(find.text('Estados Unidos'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Tu país · Perú'));
+      await tester.pumpAndSettle();
+      expect(provider.countryCode, 'PE');
+    });
+
+    testWidgets('en Ajustes se elige el país con el que abre la app', (
+      tester,
+    ) async {
+      await pumpApp(tester);
+      await openTab(tester, 'Ajustes');
+      await tester.tap(find.text('Tu país'));
+      await tester.pumpAndSettle();
+      expect(find.text('Automático · Perú'), findsOneWidget);
+      await tester.tap(find.text('Estados Unidos'));
+      await tester.pumpAndSettle();
+      expect(provider.countryCode, 'US');
+      expect(storage.getRadioCountry(), 'US');
     });
 
     testWidgets('buscar música deja a la vista los Recomendados y busca por '
@@ -1098,16 +1121,16 @@ void main() {
 
       // El recorrido empieza solo.
       expect(find.text('Te mostramos la app'), findsOneWidget);
-      expect(find.text('1 de 9'), findsOneWidget);
+      expect(find.text('1 de 11'), findsOneWidget);
       await tester.tap(find.text('Siguiente'));
       await tester.pumpAndSettle();
-      expect(find.text('Radios o música'), findsOneWidget);
-      expect(find.text('2 de 9'), findsOneWidget);
+      expect(find.text('Bloquea con el candado'), findsOneWidget);
+      expect(find.text('2 de 11'), findsOneWidget);
 
       // «Omitir» lo cierra y no vuelve a salir.
       await tester.tap(find.text('Omitir'));
       await tester.pumpAndSettle();
-      expect(find.text('Radios o música'), findsNothing);
+      expect(find.text('Bloquea con el candado'), findsNothing);
       expect(storage.getWelcomeSeen(), isTrue);
       expect(storage.getTourSeen(), isTrue);
     });
@@ -1126,6 +1149,7 @@ void main() {
 
       expect(await walkTour(tester), [
         'Te mostramos la app',
+        'Bloquea con el candado',
         'Radios o música',
         'Tu cuenta',
         'País de las radios',
@@ -1133,10 +1157,93 @@ void main() {
         'Buscar y por voz',
         'Favoritos y Mi Mix',
         'Ajustes',
+        'Música encima de otras apps',
         '¡Todo listo!',
       ]);
       expect(find.text('¡Todo listo!'), findsNothing);
       expect(storage.getTourSeen(), isTrue);
+    });
+
+    testWidgets('el candado se explica con su dibujo y como importante', (
+      tester,
+    ) async {
+      await pumpApp(tester, firstLaunch: true, realPhone: true);
+      await tester.tap(find.text('Empezar'));
+      await tester.pumpAndSettle();
+      expect(find.text('Importante'), findsNothing);
+
+      await goToStep(tester, 'Bloquea con el candado');
+      expect(find.text('Importante'), findsOneWidget);
+      expect(find.text('Botón de bloqueo del celular'), findsOneWidget);
+      expect(find.text('La música se pausa'), findsOneWidget);
+      expect(find.text('Candado de Auralis'), findsOneWidget);
+      expect(find.text('La música sigue sonando'), findsOneWidget);
+
+      // El final lo vuelve a recordar.
+      await goToStep(tester, '¡Todo listo!');
+      expect(find.textContaining('usa el candado de Auralis'), findsOneWidget);
+    });
+
+    testWidgets('al actualizar, quien ya vio el recorrido ve solo lo nuevo', (
+      tester,
+    ) async {
+      // Así quedaba guardado en la versión 2.0.0 (3).
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setBool('tour_seen', true);
+      await storage.saveWelcomeSeen();
+      expect(storage.getTourVersion(), 1);
+      expect(storage.getTourSeen(), isFalse);
+
+      await pumpApp(tester, firstLaunch: true, realPhone: true);
+      expect(find.text('Bienvenido a Auralis'), findsNothing);
+      expect(await walkTour(tester), [
+        'Bloquea con el candado',
+        'Música encima de otras apps',
+      ]);
+      expect(storage.getTourSeen(), isTrue);
+      expect(storage.getTourVersion(), AppConstants.tourVersion);
+    });
+
+    testWidgets('al reinstalar con datos restaurados, todo sale otra vez', (
+      tester,
+    ) async {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setStringList('favorite_ids', ['rpp']);
+
+      // La 2.0.0 (3) no guardaba la fecha de instalación. Si solo se
+      // actualizó, se respeta lo que ya vio.
+      await prefs.setBool('tour_seen', true);
+      await storage.saveWelcomeSeen();
+      await storage.syncInstall(installedAt: 100, updated: true);
+      expect(storage.getWelcomeSeen(), isTrue);
+      expect(storage.getTourVersion(), 1);
+
+      // Si se reinstaló, esos datos vienen de la copia de Android.
+      await prefs.remove('installed_at');
+      await storage.syncInstall(installedAt: 200, updated: false);
+      expect(storage.getWelcomeSeen(), isFalse);
+      expect(storage.getTourVersion(), 0);
+
+      // Ya visto en esta instalación: no se repite, ni al actualizar.
+      await storage.saveWelcomeSeen();
+      await storage.saveTourSeen();
+      await storage.syncInstall(installedAt: 200, updated: false);
+      await storage.syncInstall(installedAt: 200, updated: true);
+      expect(storage.getWelcomeSeen(), isTrue);
+      expect(storage.getTourSeen(), isTrue);
+
+      // Otra instalación con la copia de esta: todo sale otra vez y las
+      // favoritas se conservan.
+      await storage.syncInstall(installedAt: 300, updated: false);
+      expect(storage.getFavoriteIds(), ['rpp']);
+      await pumpApp(tester, firstLaunch: true, realPhone: true);
+      expect(find.text('Bienvenido a Auralis'), findsOneWidget);
+      await tester.tap(find.text('Empezar'));
+      await tester.pumpAndSettle();
+      expect((await walkTour(tester)).take(2), [
+        'Te mostramos la app',
+        'Bloquea con el candado',
+      ]);
     });
 
     testWidgets('sin cuenta, la bienvenida solo dice «Empezar»', (
@@ -1165,7 +1272,11 @@ void main() {
         of: find.byType(ManualScreen),
         matching: find.byType(Scrollable),
       );
-      for (final title in ['Radios en vivo', 'Música de YouTube', 'Candado']) {
+      for (final title in [
+        'Radios en vivo',
+        'Música de YouTube',
+        'Candado: música en el bolsillo',
+      ]) {
         await tester.scrollUntilVisible(
           find.text(title),
           200,
@@ -1180,8 +1291,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('Te mostramos la app'), findsOneWidget);
       // Vuelve a Inicio para señalar los botones.
-      await tester.tap(find.text('Siguiente'));
-      await tester.pumpAndSettle();
+      await goToStep(tester, 'Radios o música');
       expect(find.text('Radios o música'), findsOneWidget);
       await tester.tap(find.text('Omitir'));
       await tester.pumpAndSettle();
@@ -1213,6 +1323,7 @@ void main() {
 
       expect(await walkTour(tester), [
         'Te mostramos la app',
+        'Bloquea con el candado',
         'Radios o música',
         'Tu cuenta',
         'País de las radios',
@@ -1220,6 +1331,7 @@ void main() {
         'Buscar y por voz',
         'Favoritos y Mi Mix',
         'Ajustes',
+        'Música encima de otras apps',
         '¡Todo listo!',
       ]);
       expect(storage.getTourSeen(), isTrue);

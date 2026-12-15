@@ -187,11 +187,50 @@ String inferRegion(String state) {
   return '';
 }
 
+/// Estados de Alemania con su abreviatura oficial. En Radio Browser aparecen a
+/// veces con el nombre y a veces solo con la abreviatura («SN»).
+const Map<String, String> _germanStates = {
+  'BB': 'Brandenburg',
+  'BE': 'Berlin',
+  'BW': 'Baden-Württemberg',
+  'BY': 'Bayern',
+  'HB': 'Bremen',
+  'HE': 'Hessen',
+  'HH': 'Hamburg',
+  'MV': 'Mecklenburg-Vorpommern',
+  'NI': 'Niedersachsen',
+  'NW': 'Nordrhein-Westfalen',
+  'RP': 'Rheinland-Pfalz',
+  'SH': 'Schleswig-Holstein',
+  'SL': 'Saarland',
+  'SN': 'Sachsen',
+  'ST': 'Sachsen-Anhalt',
+  'TH': 'Thüringen',
+};
+
+/// Cada estado alemán, por su nombre y por su abreviatura, con el texto que se
+/// muestra: «Sachsen (SN)». Así ambas formas quedan en un solo filtro.
+final Map<String, String> _germanStateLabels = {
+  for (final MapEntry(key: code, value: name) in _germanStates.entries) ...{
+    normalizeText(code): '$name ($code)',
+    normalizeText(name): '$name ($code)',
+  },
+  'nrw': 'Nordrhein-Westfalen (NW)',
+};
+
 /// Región de una emisora de otro país: el campo `state` de Radio Browser
 /// sin espacios de más y, si viene todo en mayúsculas o minúsculas, con
 /// mayúscula inicial. Se descarta si parece una dirección o un texto largo.
-String cleanRegion(String state) {
+/// Los estados de Alemania ([country] «DE») llevan nombre y abreviatura; una
+/// abreviatura desconocida se descarta, porque no le dice nada al usuario.
+String cleanRegion(String state, {String country = ''}) {
   final text = state.trim().replaceAll(RegExp(r'\s+'), ' ');
+  if (country == 'DE') {
+    final code = text.replaceFirst(RegExp('^DE-', caseSensitive: false), '');
+    final label = _germanStateLabels[normalizeText(code)];
+    if (label != null) return label;
+    if (code.length <= 3) return '';
+  }
   if (text.isEmpty || text.length > 30 || RegExp(r'\d').hasMatch(text)) {
     return '';
   }

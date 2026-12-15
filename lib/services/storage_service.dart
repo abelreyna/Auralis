@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../core/constants.dart';
 import '../models/playlist.dart';
 import '../models/song.dart';
 import '../models/station_model.dart';
@@ -33,6 +34,8 @@ class StorageService {
   static const String _kYoutubeCache = 'youtube_cache';
   static const String _kWelcomeSeen = 'welcome_seen';
   static const String _kTourSeen = 'tour_seen';
+  static const String _kTourVersion = 'tour_version';
+  static const String _kInstalledAt = 'installed_at';
 
   // ---------------------------------------------------------------------------
   // Favoritos
@@ -73,13 +76,42 @@ class StorageService {
   // Bienvenida y recorrido de la primera vez
   // ---------------------------------------------------------------------------
 
+  /// Android guarda una copia de estos datos y los restaura al reinstalar la
+  /// app o al cambiar de teléfono. Las favoritas y playlists deben volver, pero
+  /// la bienvenida y el recorrido se muestran otra vez en cada instalación.
+  ///
+  /// [installedAt] es la fecha de esta instalación y [updated] dice si después
+  /// se actualizó. Hasta la versión 2.0.0 (3) no se guardaba la fecha: si falta
+  /// y la app no se ha actualizado, los datos vienen de la copia.
+  Future<void> syncInstall({
+    required int installedAt,
+    required bool updated,
+  }) async {
+    final saved = _prefs.getInt(_kInstalledAt);
+    if (saved == installedAt) return;
+    if (saved != null || !updated) {
+      await _prefs.remove(_kWelcomeSeen);
+      await _prefs.remove(_kTourSeen);
+      await _prefs.remove(_kTourVersion);
+    }
+    await _prefs.setInt(_kInstalledAt, installedAt);
+  }
+
   bool getWelcomeSeen() => _prefs.getBool(_kWelcomeSeen) ?? false;
 
   Future<void> saveWelcomeSeen() => _prefs.setBool(_kWelcomeSeen, true);
 
-  bool getTourSeen() => _prefs.getBool(_kTourSeen) ?? false;
+  /// Versión del recorrido que ya vio el usuario, o 0 si nunca lo vio. La
+  /// versión 2.0.0 (3) solo guardaba que lo había visto: eso es la versión 1.
+  int getTourVersion() =>
+      _prefs.getInt(_kTourVersion) ??
+      ((_prefs.getBool(_kTourSeen) ?? false) ? 1 : 0);
 
-  Future<void> saveTourSeen() => _prefs.setBool(_kTourSeen, true);
+  /// Ya vio el recorrido actual.
+  bool getTourSeen() => getTourVersion() >= AppConstants.tourVersion;
+
+  Future<void> saveTourSeen() =>
+      _prefs.setInt(_kTourVersion, AppConstants.tourVersion);
 
   // ---------------------------------------------------------------------------
   // Tema

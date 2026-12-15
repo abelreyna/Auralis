@@ -70,15 +70,20 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
       );
       await _onboarding.markWelcomeSeen();
     }
-    if (mounted && !_onboarding.tourSeen) await _runTour();
+    // Quien vio un recorrido anterior (antes de actualizar la app) ve solo
+    // los pasos nuevos.
+    if (mounted && !_onboarding.tourSeen) {
+      await _runTour(newerThan: _onboarding.tourVersionSeen);
+    }
   }
 
   void _onOnboardingChanged() {
     if (_onboarding.tourRequested && !_touring) unawaited(_runTour());
   }
 
-  /// Recorrido guiado: empieza en Inicio con las radios a la vista.
-  Future<void> _runTour() async {
+  /// Recorrido guiado: empieza en Inicio con las radios a la vista. Con
+  /// [newerThan], solo los pasos agregados después de esa versión.
+  Future<void> _runTour({int newerThan = 0}) async {
     if (_touring || !mounted) return;
     setState(() => _touring = true);
     _onboarding.tourStarted();
@@ -95,6 +100,7 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
         context,
         hasAccount: account.isAvailable,
         signedIn: account.isSignedIn,
+        newerThan: newerThan,
       ),
       controller: _tour,
     );

@@ -19,32 +19,59 @@ class ManualScreen extends StatelessWidget {
       (a) => a.isAvailable,
     );
     final sections = [
-      (Icons.radio_rounded, l10n.manualRadiosTitle, l10n.manualRadiosBody),
-      (Icons.public_rounded, l10n.manualCountryTitle, l10n.manualCountryBody),
-      (Icons.music_note_rounded, l10n.manualMusicTitle, l10n.manualMusicBody),
-      (Icons.mic_rounded, l10n.manualSearchTitle, l10n.manualSearchBody),
-      (
-        Icons.favorite_rounded,
-        l10n.manualFavoritesTitle,
-        l10n.manualFavoritesBody,
+      _ManualSection(
+        icon: Icons.radio_rounded,
+        title: l10n.manualRadiosTitle,
+        body: l10n.manualRadiosBody,
       ),
-      (
-        Icons.queue_music_rounded,
-        l10n.manualPlaylistsTitle,
-        l10n.manualPlaylistsBody,
+      _ManualSection(
+        icon: Icons.public_rounded,
+        title: l10n.manualCountryTitle,
+        body: l10n.manualCountryBody,
       ),
-      (Icons.bedtime_rounded, l10n.manualPlayerTitle, l10n.manualPlayerBody),
-      (Icons.lock_rounded, l10n.manualLockTitle, l10n.manualLockBody),
+      _ManualSection(
+        icon: Icons.music_note_rounded,
+        title: l10n.manualMusicTitle,
+        body: l10n.manualMusicBody,
+      ),
+      // Justo después de la música y resaltado: es lo que más se confunde
+      // (el botón de bloqueo del celular pausa la música).
+      _ManualSection(
+        icon: Icons.lock_rounded,
+        title: l10n.manualLockTitle,
+        body: l10n.manualLockBody,
+        highlight: true,
+      ),
+      _ManualSection(
+        icon: Icons.mic_rounded,
+        title: l10n.manualSearchTitle,
+        body: l10n.manualSearchBody,
+      ),
+      _ManualSection(
+        icon: Icons.favorite_rounded,
+        title: l10n.manualFavoritesTitle,
+        body: l10n.manualFavoritesBody,
+      ),
+      _ManualSection(
+        icon: Icons.queue_music_rounded,
+        title: l10n.manualPlaylistsTitle,
+        body: l10n.manualPlaylistsBody,
+      ),
+      _ManualSection(
+        icon: Icons.bedtime_rounded,
+        title: l10n.manualPlayerTitle,
+        body: l10n.manualPlayerBody,
+      ),
       if (hasAccount)
-        (
-          Icons.cloud_sync_rounded,
-          l10n.manualAccountTitle,
-          l10n.manualAccountBody,
+        _ManualSection(
+          icon: Icons.cloud_sync_rounded,
+          title: l10n.manualAccountTitle,
+          body: l10n.manualAccountBody,
         ),
-      (
-        Icons.settings_rounded,
-        l10n.manualSettingsTitle,
-        l10n.manualSettingsBody,
+      _ManualSection(
+        icon: Icons.settings_rounded,
+        title: l10n.manualSettingsTitle,
+        body: l10n.manualSettingsBody,
       ),
     ];
 
@@ -85,8 +112,7 @@ class ManualScreen extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 8),
-            for (final (icon, title, body) in sections)
-              _ManualSection(icon: icon, title: title, body: body),
+            ...sections,
           ],
         ),
       ),
@@ -99,11 +125,15 @@ class _ManualSection extends StatelessWidget {
     required this.icon,
     required this.title,
     required this.body,
+    this.highlight = false,
   });
 
   final IconData icon;
   final String title;
   final String body;
+
+  /// Con brillo de neón, para que no se pase por alto.
+  final bool highlight;
 
   @override
   Widget build(BuildContext context) {
@@ -111,6 +141,8 @@ class _ManualSection extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.only(top: 12),
       child: GlassPanel(
+        glow: highlight ? AppColors.playlistGradient.last : null,
+        glowStrength: 0.6,
         child: Padding(
           padding: const EdgeInsets.all(16),
           child: Row(
