@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../core/constants.dart';
+import '../core/security.dart';
 import '../core/text_utils.dart';
 import '../l10n/l10n.dart';
 import '../models/radio_country.dart';
@@ -175,9 +176,13 @@ class RadioProvider extends ChangeNotifier {
   List<Station> get featuredStations =>
       _stations.where((station) => station.esDestacada).toList();
 
+  List<Station>? _liveStations;
+
   /// Emisoras de «Radios en Vivo»: destacadas, favoritas, el resto del
   /// catálogo curado y, si faltan, las más escuchadas del país, sin repetir.
-  List<Station> get liveStations {
+  List<Station> get liveStations => _liveStations ??= _pickLiveStations();
+
+  List<Station> _pickLiveStations() {
     final seen = <String>{};
     return [
       ...featuredStations,
@@ -189,38 +194,73 @@ class RadioProvider extends ChangeNotifier {
 
   static const int liveStationsLimit = 18;
 
-  /// Descarga las radios del país actual. Si se cambia de país a mitad de la
-  /// descarga, gana la última.
-  Future<void> loadStations() async {
+  /// Muestra las radios del país actual. Si ya se habían descargado aparecen
+  /// al instante desde la caché, y solo se busca en internet si esa copia es
+  /// de hace horas. Si se cambia de país a mitad de la carga, gana la última.
+  Future<void> loadStations() => _loadStations();
+
+  /// Descarga las radios de nuevo (al deslizar la lista hacia abajo).
+  Future<void> refreshStations() => _loadStations(useCache: false);
+
+  Future<void> _loadStations({bool useCache = true}) async {
     final request = ++_loadRequest;
     _isLoading = true;
     _isLoadingMore = false;
     notifyListeners();
+    StationCatalog? shown;
     try {
       if (_countryChoice == null) _detectedCountry ??= await _device.country();
+      if (useCache) {
+        final cached = await _api.cachedCatalog(countryCode);
+        if (request != _loadRequest) return;
+        if (cached != null) {
+          shown = cached.catalog;
+          _showCatalog(shown);
+          _isLoading = false;
+          notifyListeners();
+          await _playPending();
+          if (cached.isFresh || request != _loadRequest) return;
+        }
+      }
       final catalog = await _api.loadCatalog(countryCode: countryCode);
       if (request != _loadRequest) return;
-      _radioBrowserAvailable = catalog.radioBrowserAvailable;
-      _catalogLoaded = catalog.received;
-      _hasMoreStations = catalog.hasMore;
-      _setStations(catalog.stations);
+      // Con la copia en pantalla, no se cambia por una lista incompleta ni
+      // se quitan las radios que el usuario cargó mientras tanto.
+      final keepShown =
+          shown != null &&
+          (!catalog.radioBrowserAvailable ||
+              _isLoadingMore ||
+              _catalogLoaded > shown.received);
+      if (!keepShown) _showCatalog(catalog);
     } finally {
       if (request == _loadRequest) {
         _isLoading = false;
         notifyListeners();
       }
     }
-    if (request != _loadRequest) return;
+    if (request == _loadRequest) await _playPending();
+  }
+
+  void _showCatalog(StationCatalog catalog) {
+    _radioBrowserAvailable = catalog.radioBrowserAvailable;
+    _catalogLoaded = catalog.received;
+    _hasMoreStations = catalog.hasMore;
+    _setStations(catalog.stations);
+  }
+
+  /// Reproduce la emisora del enlace con el que se abrió la app, si había.
+  Future<void> _playPending() async {
     final pending = _pendingStationId;
-    if (pending != null) {
-      _pendingStationId = null;
-      await playStationById(pending);
-    }
+    if (pending == null) return;
+    _pendingStationId = null;
+    await playStationById(pending);
   }
 
   void _setStations(List<Station> stations) {
     _stations = stations;
     _byId = {for (final station in stations) station.id: station};
+    _liveStations = null;
+    _filtered = null;
     _refreshFilterOptions();
   }
 
@@ -289,9 +329,32 @@ class RadioProvider extends ChangeNotifier {
   bool get hasActiveFilters =>
       _query.isNotEmpty || _region != null || _genre != null;
 
+  /// El último filtrado: la pantalla lo pide en cada cambio (por ejemplo, al
+  /// llegar el nombre de una canción) y casi siempre es el mismo.
+  ({String query, String? region, String? genre, List<Station> stations})?
+  _filtered;
+
   /// Emisoras que cumplen la búsqueda y los filtros activos.
   List<Station> get filteredStations {
     if (!hasActiveFilters) return _stations;
+    final saved = _filtered;
+    if (saved != null &&
+        saved.query == _query &&
+        saved.region == _region &&
+        saved.genre == _genre) {
+      return saved.stations;
+    }
+    final stations = _filterStations();
+    _filtered = (
+      query: _query,
+      region: _region,
+      genre: _genre,
+      stations: stations,
+    );
+    return stations;
+  }
+
+  List<Station> _filterStations() {
     final terms = normalizeText(_query)
         .split(RegExp(r'\s+'))
         .where((term) => term.isNotEmpty)
@@ -304,7 +367,7 @@ class RadioProvider extends ChangeNotifier {
   }
 
   void setQuery(String value) {
-    final trimmed = value.trim();
+    final trimmed = cleanExternalText(value, maxLength: 60);
     if (trimmed == _query) return;
     _query = trimmed;
     notifyListeners();
@@ -549,16 +612,20 @@ class RadioProvider extends ChangeNotifier {
     for (final id in _favoriteIds) ?(_byId[id] ?? _favoriteSnapshots[id]),
   ];
 
-  bool isFavorite(Station station) => _favoriteIds.contains(station.id);
+  bool isFavorite(Station station) =>
+      _favoriteSnapshots.containsKey(station.id) ||
+      _favoriteIds.contains(station.id);
 
   Future<void> toggleFavorite(Station station) async {
     if (isFavorite(station)) {
       _favoriteIds.remove(station.id);
       _favoriteSnapshots.remove(station.id);
     } else {
+      if (_favoriteIds.length >= AppConstants.maxFavorites) return;
       _favoriteIds.add(station.id);
       _favoriteSnapshots[station.id] = station;
     }
+    _liveStations = null;
     notifyListeners();
     onLibraryChanged?.call();
     await _storage.saveFavorites(favoriteStations);
@@ -576,6 +643,7 @@ class RadioProvider extends ChangeNotifier {
     _favoriteSnapshots
       ..clear()
       ..addAll({for (final station in favorites) station.id: station});
+    _liveStations = null;
     notifyListeners();
     await _storage.saveFavorites(favoriteStations);
   }
@@ -628,6 +696,7 @@ class RadioProvider extends ChangeNotifier {
   }
 
   Future<void> playStationById(String id) async {
+    if (!isValidStationId(id)) return;
     if (_current?.id == id && _status != PlaybackStatus.error) return;
     final station =
         _byId[id] ??

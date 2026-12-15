@@ -3,6 +3,8 @@ import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
 
+import '../core/constants.dart';
+import '../core/validators.dart';
 import '../models/account.dart';
 import '../services/account_service.dart';
 import 'music_provider.dart';
@@ -11,15 +13,21 @@ import 'radio_provider.dart';
 enum SyncStatus {
   /// Sin sesión.
   off,
+
+  /// Falta confirmar el correo: todavía no se guardan las playlists en la nube.
+  unverified,
   syncing,
   synced,
 
   /// No se pudo sincronizar (por ejemplo, sin internet). Se reintenta con el
   /// siguiente cambio.
   error,
+
+  /// La biblioteca es más grande de lo que cabe en la cuenta.
+  full,
 }
 
-/// Cuenta de Google: inicio de sesión, perfil y sincronización de las
+/// Cuenta de Google o de correo: inicio de sesión, perfil y sincronización de las
 /// playlists y las radios favoritas con la nube.
 ///
 /// Al iniciar sesión se juntan los datos de la cuenta con los del teléfono
@@ -105,17 +113,28 @@ class AccountProvider extends ChangeNotifier {
     _userSubscription = service.userChanges.listen(_onUserChanged);
   }
 
+  /// Datos escritos en el registro, hasta que se guardan en la cuenta.
+  UserProfile? _newProfile;
+
   void _onUserChanged(AccountUser? user) {
     if (user == _user) return;
+    final sameAccount = user != null && user.uid == _user?.uid;
     _stopSync();
     _user = user;
+    if (sameAccount) {
+      // Se confirmó el correo: el perfil es el mismo y ya se puede
+      // sincronizar.
+      notifyListeners();
+      unawaited(_startSync(user, _session));
+      return;
+    }
     _setProfile(const UserProfile());
     if (user == null) {
       _syncStatus = SyncStatus.off;
       notifyListeners();
       return;
     }
-    _setProfile(UserProfile.fromGoogleName(user.displayName));
+    _setProfile(_newProfile ?? UserProfile.fromGoogleName(user.displayName));
     notifyListeners();
     unawaited(_startSync(user, _session));
   }
@@ -150,6 +169,105 @@ class AccountProvider extends ChangeNotifier {
     }
   }
 
+  /// Crea una cuenta con correo. Los datos llegan ya comprobados por el
+  /// formulario ([Validators]); aquí se comprueban otra vez.
+  Future<void> register({
+    required String firstName,
+    required String lastName,
+    required String email,
+    required int age,
+    required String password,
+  }) async {
+    final service = _service;
+    if (service == null || _busy) return;
+    final profile = _checkedProfile(firstName, lastName, age);
+    final address = Validators.cleanEmail(email);
+    final passwordError = Validators.newPassword(
+      password,
+      personal: [profile.firstName, profile.lastName, address],
+    );
+    if (Validators.email(address) != null || passwordError != null) {
+      throw ArgumentError('Datos de registro no válidos');
+    }
+    _setBusy(true);
+    _newProfile = profile;
+    try {
+      final user = await service.registerWithEmail(
+        email: address,
+        password: password,
+        displayName: profile.fullName,
+      );
+      _verificationSentAt = DateTime.now();
+      _onUserChanged(user);
+    } finally {
+      _newProfile = null;
+      _setBusy(false);
+    }
+  }
+
+  Future<void> signInWithEmail({
+    required String email,
+    required String password,
+  }) async {
+    final service = _service;
+    if (service == null || _busy) return;
+    _setBusy(true);
+    try {
+      _onUserChanged(
+        await service.signInWithEmail(
+          email: Validators.cleanEmail(email),
+          password: password,
+        ),
+      );
+    } finally {
+      _setBusy(false);
+    }
+  }
+
+  Future<void> sendPasswordReset(String email) async =>
+      _service?.sendPasswordReset(Validators.cleanEmail(email));
+
+  /// Hay sesión, pero falta confirmar el correo.
+  bool get needsVerification => !(_user?.emailVerified ?? true);
+
+  static const Duration resendDelay = Duration(seconds: 60);
+  DateTime? _verificationSentAt;
+
+  /// Cuánto falta para poder pedir otra vez el mensaje de confirmación.
+  Duration get resendWait {
+    final sent = _verificationSentAt;
+    if (sent == null) return Duration.zero;
+    final left = resendDelay - DateTime.now().difference(sent);
+    return left.isNegative ? Duration.zero : left;
+  }
+
+  Future<void> resendVerification() async {
+    if (!needsVerification || resendWait > Duration.zero) return;
+    await _service?.sendEmailVerification();
+    _verificationSentAt = DateTime.now();
+    notifyListeners();
+  }
+
+  /// Mira si ya se confirmó el correo. Devuelve `true` si es así.
+  Future<bool> checkVerification() async {
+    if (!needsVerification) return isSignedIn;
+    final user = await _service?.reloadUser();
+    if (user == null || user.uid != _user?.uid) return false;
+    _onUserChanged(user);
+    return !needsVerification;
+  }
+
+  static UserProfile _checkedProfile(String first, String last, int? age) {
+    final firstName = Validators.cleanName(first);
+    final lastName = Validators.cleanName(last);
+    if (Validators.name(firstName) != null ||
+        Validators.name(lastName) != null ||
+        (age != null && Validators.age('$age') != null)) {
+      throw ArgumentError('Datos del perfil no válidos');
+    }
+    return UserProfile(firstName: firstName, lastName: lastName, age: age);
+  }
+
   /// Cierra la sesión. Con [clearDevice] también quita las playlists y las
   /// favoritas de este teléfono (siguen en la cuenta).
   Future<void> signOut({bool clearDevice = false}) async {
@@ -172,14 +290,14 @@ class AccountProvider extends ChangeNotifier {
   }
 
   /// Borra la cuenta y todo lo guardado en la nube. Lo del teléfono se queda.
-  Future<void> deleteAccount() async {
+  Future<void> deleteAccount({String? password}) async {
     final service = _service;
     if (service == null || !isSignedIn) return;
     _setBusy(true);
     try {
       // Sin sincronizar, para que nada vuelva a crear los datos borrados.
       _stopSync();
-      await service.deleteAccount();
+      await service.deleteAccount(password: password);
       _onUserChanged(null);
     } on Object {
       // Si no se pudo borrar, la sesión sigue abierta y sincronizando.
@@ -200,27 +318,33 @@ class AccountProvider extends ChangeNotifier {
   // Perfil
   // ---------------------------------------------------------------------------
 
-  Future<void> updateName({
+  Future<void> updateProfile({
     required String firstName,
     required String lastName,
-  }) => _saveProfile(
-    _profile.copyWith(firstName: _clean(firstName), lastName: _clean(lastName)),
-  );
+    int? age,
+  }) async {
+    final checked = _checkedProfile(firstName, lastName, age);
+    await _saveProfile(
+      _profile.copyWith(
+        firstName: checked.firstName,
+        lastName: checked.lastName,
+        age: checked.age,
+      ),
+    );
+  }
 
   /// Usa una foto propia (JPEG pequeño) en lugar de la de Google.
-  Future<void> setCustomPhoto(Uint8List jpeg) =>
-      _saveProfile(_profile.copyWith(customPhoto: () => base64Encode(jpeg)));
+  Future<void> setCustomPhoto(Uint8List jpeg) async {
+    final photo = base64Encode(jpeg);
+    if (photo.length > UserProfile.maxPhotoLength) {
+      throw ArgumentError('La foto es demasiado grande');
+    }
+    await _saveProfile(_profile.copyWith(customPhoto: () => photo));
+  }
 
   /// Vuelve a la foto de la cuenta de Google.
   Future<void> useGooglePhoto() =>
       _saveProfile(_profile.copyWith(customPhoto: () => null));
-
-  static String _clean(String name) {
-    final trimmed = name.trim().replaceAll(RegExp(r'\s+'), ' ');
-    return trimmed.length > UserProfile.maxNameLength
-        ? trimmed.substring(0, UserProfile.maxNameLength).trim()
-        : trimmed;
-  }
 
   Future<void> _saveProfile(UserProfile profile) async {
     final service = _service;
@@ -266,6 +390,13 @@ class AccountProvider extends ChangeNotifier {
       } else {
         _setProfile(saved);
       }
+      if (!user.emailVerified) {
+        _syncStatus = SyncStatus.unverified;
+        notifyListeners();
+        // Quizá se confirmó con la app cerrada.
+        unawaited(checkVerification().catchError((Object _) => false));
+        return;
+      }
 
       // Las playlists y favoritas: se juntan las de la nube con las de aquí.
       final cloud = await service.loadLibrary(user.uid);
@@ -275,6 +406,7 @@ class AccountProvider extends ChangeNotifier {
           ? local
           : CloudLibrary.merge(cloud: cloud, local: local);
       final data = merged.encode();
+      _checkSize(data);
       if (data != local.encode()) await _applyLibrary(merged);
       _syncedData = data;
       _merged = true;
@@ -331,6 +463,12 @@ class AccountProvider extends ChangeNotifier {
     final library = _localLibrary;
     final data = library.encode();
     if (data == _syncedData) return;
+    try {
+      _checkSize(data);
+    } on _LibraryTooLarge catch (error) {
+      _onSyncError(error, session);
+      return;
+    }
     // Antes de subir: así el aviso de Firestore con este mismo cambio no se
     // toma como uno de otro teléfono.
     _syncedData = data;
@@ -342,6 +480,14 @@ class AccountProvider extends ChangeNotifier {
       _markSynced();
     } on Object catch (error) {
       _onSyncError(error, session);
+    }
+  }
+
+  static void _checkSize(String data) {
+    // Un carácter puede ocupar varios bytes: solo se cuentan si está cerca.
+    if (data.length * 3 > AppConstants.maxLibraryBytes &&
+        utf8.encode(data).length > AppConstants.maxLibraryBytes) {
+      throw const _LibraryTooLarge();
     }
   }
 
@@ -359,7 +505,9 @@ class AccountProvider extends ChangeNotifier {
   void _onSyncError(Object error, int session) {
     if (session != _session) return;
     debugPrint('No se pudo sincronizar la cuenta: $error');
-    _syncStatus = SyncStatus.error;
+    _syncStatus = error is _LibraryTooLarge
+        ? SyncStatus.full
+        : SyncStatus.error;
     notifyListeners();
   }
 
@@ -386,4 +534,11 @@ class AccountProvider extends ChangeNotifier {
     unawaited(_userSubscription?.cancel());
     super.dispose();
   }
+}
+
+class _LibraryTooLarge implements Exception {
+  const _LibraryTooLarge();
+
+  @override
+  String toString() => 'la biblioteca no cabe en la cuenta';
 }

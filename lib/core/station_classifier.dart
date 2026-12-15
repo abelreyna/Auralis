@@ -224,14 +224,14 @@ final Map<String, String> _germanStateLabels = {
 /// Los estados de Alemania ([country] «DE») llevan nombre y abreviatura; una
 /// abreviatura desconocida se descarta, porque no le dice nada al usuario.
 String cleanRegion(String state, {String country = ''}) {
-  final text = state.trim().replaceAll(RegExp(r'\s+'), ' ');
+  final text = state.trim().replaceAll(_spaces, ' ');
   if (country == 'DE') {
-    final code = text.replaceFirst(RegExp('^DE-', caseSensitive: false), '');
+    final code = text.replaceFirst(_germanPrefix, '');
     final label = _germanStateLabels[normalizeText(code)];
     if (label != null) return label;
     if (code.length <= 3) return '';
   }
-  if (text.isEmpty || text.length > 30 || RegExp(r'\d').hasMatch(text)) {
+  if (text.isEmpty || text.length > 30 || _digit.hasMatch(text)) {
     return '';
   }
   if (text != text.toUpperCase() && text != text.toLowerCase()) return text;
@@ -245,6 +245,9 @@ String cleanRegion(String state, {String country = ''}) {
       .join(' ');
 }
 
+final RegExp _spaces = RegExp(r'\s+');
+final RegExp _digit = RegExp(r'\d');
+final RegExp _germanPrefix = RegExp('^DE-', caseSensitive: false);
 final RegExp _frequencyPattern = RegExp(
   r'(\d{2,4}(?:[.,]\d)?)\s*(fm|am)\b',
   caseSensitive: false,

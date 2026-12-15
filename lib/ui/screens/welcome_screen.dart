@@ -69,6 +69,8 @@ class WelcomeScreen extends StatelessWidget {
                   const SizedBox(height: 24),
                   if (askSignIn) ...[
                     GoogleSignInButton(onSignedIn: close),
+                    const SizedBox(height: 10),
+                    EmailSignInButton(onSignedIn: close),
                     const SizedBox(height: 8),
                     TextButton(onPressed: close, child: Text(l10n.notNow)),
                   ] else

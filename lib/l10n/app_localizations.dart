@@ -1356,7 +1356,7 @@ abstract class AppLocalizations {
   /// No description provided for @accountBenefits.
   ///
   /// In es, this message translates to:
-  /// **'Inicia sesión con Google y tus playlists y radios favoritas se guardan en tu cuenta. Entra desde otro teléfono y las tendrás listas.'**
+  /// **'Inicia sesión y tus playlists y radios favoritas se guardan en tu cuenta. Entra desde otro teléfono y las tendrás listas.'**
   String get accountBenefits;
 
   /// No description provided for @syncSynced.
@@ -1530,7 +1530,7 @@ abstract class AppLocalizations {
   /// No description provided for @accountDataNote.
   ///
   /// In es, this message translates to:
-  /// **'Guardamos tu nombre, correo, foto, playlists y radios favoritas solo para sincronizarlos entre tus teléfonos. Puedes eliminar tu cuenta cuando quieras.'**
+  /// **'Guardamos tu nombre, edad, correo, foto, playlists y radios favoritas solo para tu cuenta y para sincronizarlos entre tus teléfonos. Puedes eliminar tu cuenta cuando quieras.'**
   String get accountDataNote;
 
   /// No description provided for @accountPhoto.
@@ -1596,13 +1596,13 @@ abstract class AppLocalizations {
   /// No description provided for @tourAccountBody.
   ///
   /// In es, this message translates to:
-  /// **'Tu foto: aquí cambias tu foto y tu nombre, y ves que tus playlists y favoritas están guardadas en tu cuenta de Google.'**
+  /// **'Tu foto: aquí cambias tu foto y tu nombre, y ves que tus playlists y favoritas están guardadas en tu cuenta.'**
   String get tourAccountBody;
 
   /// No description provided for @tourAccountSignedOutBody.
   ///
   /// In es, this message translates to:
-  /// **'Aquí inicias sesión con Google para guardar tus playlists y favoritas en tu cuenta y tenerlas en cualquier teléfono.'**
+  /// **'Aquí inicias sesión con Google o con tu correo para guardar tus playlists y favoritas en tu cuenta y tenerlas en cualquier teléfono.'**
   String get tourAccountSignedOutBody;
 
   /// No description provided for @tourCountryTitle.
@@ -1914,13 +1914,13 @@ abstract class AppLocalizations {
   /// No description provided for @manualAccountTitle.
   ///
   /// In es, this message translates to:
-  /// **'Cuenta de Google'**
+  /// **'Tu cuenta'**
   String get manualAccountTitle;
 
   /// No description provided for @manualAccountBody.
   ///
   /// In es, this message translates to:
-  /// **'Inicia sesión con Google para guardar tus playlists y radios favoritas en tu cuenta. En otro teléfono, entra con la misma cuenta y las tendrás listas. En Mi cuenta cambias tu foto y tu nombre, cierras sesión o eliminas la cuenta.'**
+  /// **'Inicia sesión con Google o crea una cuenta con tu correo para guardar tus playlists y radios favoritas. En otro teléfono, entra con la misma cuenta y las tendrás listas. En Mi cuenta cambias tu foto, tu nombre y tu edad, cierras sesión o eliminas la cuenta.'**
   String get manualAccountBody;
 
   /// No description provided for @manualSettingsTitle.
@@ -1934,6 +1934,276 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Tema claro u oscuro, idioma, país de las radios, compartir la app, política de privacidad y Acerca de, con el contacto de soporte.'**
   String get manualSettingsBody;
+
+  /// No description provided for @youtubeTooManySearches.
+  ///
+  /// In es, this message translates to:
+  /// **'Ya hiciste muchas búsquedas nuevas hoy. Las que ya hiciste, tus playlists y los mixes siguen funcionando; mañana puedes buscar más.'**
+  String get youtubeTooManySearches;
+
+  /// No description provided for @signIn.
+  ///
+  /// In es, this message translates to:
+  /// **'Iniciar sesión'**
+  String get signIn;
+
+  /// No description provided for @signUp.
+  ///
+  /// In es, this message translates to:
+  /// **'Crear cuenta'**
+  String get signUp;
+
+  /// No description provided for @continueWithEmail.
+  ///
+  /// In es, this message translates to:
+  /// **'Continuar con correo'**
+  String get continueWithEmail;
+
+  /// No description provided for @signUpSubtitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Completa tus datos. Te enviaremos un correo para confirmar que es tuyo.'**
+  String get signUpSubtitle;
+
+  /// No description provided for @signInSubtitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Entra con el correo y la contraseña de tu cuenta de Auralis.'**
+  String get signInSubtitle;
+
+  /// No description provided for @age.
+  ///
+  /// In es, this message translates to:
+  /// **'Edad'**
+  String get age;
+
+  /// No description provided for @password.
+  ///
+  /// In es, this message translates to:
+  /// **'Contraseña'**
+  String get password;
+
+  /// No description provided for @confirmPassword.
+  ///
+  /// In es, this message translates to:
+  /// **'Repite la contraseña'**
+  String get confirmPassword;
+
+  /// No description provided for @passwordHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Al menos 10 caracteres, con letras y números'**
+  String get passwordHint;
+
+  /// No description provided for @showPassword.
+  ///
+  /// In es, this message translates to:
+  /// **'Mostrar contraseña'**
+  String get showPassword;
+
+  /// No description provided for @hidePassword.
+  ///
+  /// In es, this message translates to:
+  /// **'Ocultar contraseña'**
+  String get hidePassword;
+
+  /// No description provided for @forgotPassword.
+  ///
+  /// In es, this message translates to:
+  /// **'Olvidé mi contraseña'**
+  String get forgotPassword;
+
+  /// No description provided for @passwordResetSent.
+  ///
+  /// In es, this message translates to:
+  /// **'Si hay una cuenta con ese correo, te llegará un mensaje para cambiar la contraseña. Revisa también el correo no deseado.'**
+  String get passwordResetSent;
+
+  /// No description provided for @haveAccount.
+  ///
+  /// In es, this message translates to:
+  /// **'Ya tengo cuenta'**
+  String get haveAccount;
+
+  /// No description provided for @noAccountYet.
+  ///
+  /// In es, this message translates to:
+  /// **'Todavía no tengo cuenta'**
+  String get noAccountYet;
+
+  /// No description provided for @signUpLegal.
+  ///
+  /// In es, this message translates to:
+  /// **'Al crear la cuenta aceptas los Términos del Servicio y la Política de privacidad.'**
+  String get signUpLegal;
+
+  /// No description provided for @termsOfService.
+  ///
+  /// In es, this message translates to:
+  /// **'Términos del Servicio'**
+  String get termsOfService;
+
+  /// No description provided for @fieldRequired.
+  ///
+  /// In es, this message translates to:
+  /// **'Completa este campo'**
+  String get fieldRequired;
+
+  /// No description provided for @fieldNameTooShort.
+  ///
+  /// In es, this message translates to:
+  /// **'Escribe al menos 2 letras'**
+  String get fieldNameTooShort;
+
+  /// No description provided for @fieldNameTooLong.
+  ///
+  /// In es, this message translates to:
+  /// **'Máximo 40 letras'**
+  String get fieldNameTooLong;
+
+  /// No description provided for @fieldNameInvalid.
+  ///
+  /// In es, this message translates to:
+  /// **'Usa solo letras, sin números ni símbolos'**
+  String get fieldNameInvalid;
+
+  /// No description provided for @fieldEmailInvalid.
+  ///
+  /// In es, this message translates to:
+  /// **'Escribe un correo válido, como nombre@correo.com'**
+  String get fieldEmailInvalid;
+
+  /// No description provided for @fieldAgeInvalid.
+  ///
+  /// In es, this message translates to:
+  /// **'Escribe tu edad en años, solo con números'**
+  String get fieldAgeInvalid;
+
+  /// No description provided for @fieldAgeTooYoung.
+  ///
+  /// In es, this message translates to:
+  /// **'Debes tener al menos 13 años'**
+  String get fieldAgeTooYoung;
+
+  /// No description provided for @fieldPasswordTooShort.
+  ///
+  /// In es, this message translates to:
+  /// **'Usa al menos 10 caracteres'**
+  String get fieldPasswordTooShort;
+
+  /// No description provided for @fieldPasswordTooLong.
+  ///
+  /// In es, this message translates to:
+  /// **'Máximo 128 caracteres'**
+  String get fieldPasswordTooLong;
+
+  /// No description provided for @fieldPasswordNeedsBoth.
+  ///
+  /// In es, this message translates to:
+  /// **'Combina letras y números'**
+  String get fieldPasswordNeedsBoth;
+
+  /// No description provided for @fieldPasswordTooEasy.
+  ///
+  /// In es, this message translates to:
+  /// **'Es fácil de adivinar. No uses tu nombre, tu correo ni series como 12345'**
+  String get fieldPasswordTooEasy;
+
+  /// No description provided for @fieldPasswordsDiffer.
+  ///
+  /// In es, this message translates to:
+  /// **'Las contraseñas no son iguales'**
+  String get fieldPasswordsDiffer;
+
+  /// No description provided for @wrongCredentials.
+  ///
+  /// In es, this message translates to:
+  /// **'El correo o la contraseña no son correctos.'**
+  String get wrongCredentials;
+
+  /// No description provided for @emailInUse.
+  ///
+  /// In es, this message translates to:
+  /// **'No se pudo crear la cuenta con ese correo. Si ya tienes una, inicia sesión o usa Google.'**
+  String get emailInUse;
+
+  /// No description provided for @weakPassword.
+  ///
+  /// In es, this message translates to:
+  /// **'Elige una contraseña más difícil de adivinar.'**
+  String get weakPassword;
+
+  /// No description provided for @tooManyAttempts.
+  ///
+  /// In es, this message translates to:
+  /// **'Demasiados intentos. Espera unos minutos y vuelve a probar.'**
+  String get tooManyAttempts;
+
+  /// No description provided for @emailSignInUnavailable.
+  ///
+  /// In es, this message translates to:
+  /// **'El registro con correo todavía no está disponible. Usa Google mientras tanto.'**
+  String get emailSignInUnavailable;
+
+  /// No description provided for @verifyEmailTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Confirma tu correo'**
+  String get verifyEmailTitle;
+
+  /// No description provided for @verifyEmailBody.
+  ///
+  /// In es, this message translates to:
+  /// **'Abre el enlace que te enviamos. Hasta entonces, tus playlists y favoritas se quedan solo en este teléfono.'**
+  String get verifyEmailBody;
+
+  /// No description provided for @verifyEmailDone.
+  ///
+  /// In es, this message translates to:
+  /// **'Ya lo confirmé'**
+  String get verifyEmailDone;
+
+  /// No description provided for @verifyEmailResend.
+  ///
+  /// In es, this message translates to:
+  /// **'Enviar otra vez'**
+  String get verifyEmailResend;
+
+  /// No description provided for @verifyEmailSent.
+  ///
+  /// In es, this message translates to:
+  /// **'Te enviamos otro correo. Revisa también el correo no deseado.'**
+  String get verifyEmailSent;
+
+  /// No description provided for @verifyEmailWait.
+  ///
+  /// In es, this message translates to:
+  /// **'Espera un minuto antes de pedir otro correo.'**
+  String get verifyEmailWait;
+
+  /// No description provided for @verifyEmailPending.
+  ///
+  /// In es, this message translates to:
+  /// **'Todavía no está confirmado. Abre el enlace del correo y vuelve a probar.'**
+  String get verifyEmailPending;
+
+  /// No description provided for @verifyEmailConfirmed.
+  ///
+  /// In es, this message translates to:
+  /// **'Correo confirmado. Tus playlists y favoritas ya se guardan en tu cuenta.'**
+  String get verifyEmailConfirmed;
+
+  /// No description provided for @syncFull.
+  ///
+  /// In es, this message translates to:
+  /// **'Tu biblioteca es muy grande para la cuenta. Quita algunas canciones o playlists para volver a sincronizar.'**
+  String get syncFull;
+
+  /// No description provided for @deleteAccountPassword.
+  ///
+  /// In es, this message translates to:
+  /// **'Escribe tu contraseña para confirmar'**
+  String get deleteAccountPassword;
 }
 
 class _AppLocalizationsDelegate

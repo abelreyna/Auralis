@@ -1,4 +1,6 @@
+import '../core/security.dart';
 import '../core/station_classifier.dart';
+import '../core/station_keys.dart';
 import '../core/text_utils.dart';
 
 /// Origen de una emisora dentro del catálogo híbrido.
@@ -26,7 +28,8 @@ class Station {
     Map<String, dynamic> json, {
     StationSource source = StationSource.curated,
   }) {
-    String read(String key) => (json[key] ?? '').toString().trim();
+    String read(String key) => cleanExternalText((json[key] ?? '').toString());
+    String readUrl(String key) => (json[key] ?? '').toString().trim();
     final genero = read('genero');
     return Station(
       id: read('id'),
@@ -34,8 +37,8 @@ class Station {
       frecuencia: read('frecuencia'),
       region: read('region'),
       genero: genero.isEmpty ? genreVariado : genero,
-      urlStream: read('url_stream'),
-      urlLogo: read('url_logo'),
+      urlStream: readUrl('url_stream'),
+      urlLogo: _logo(readUrl('url_logo')),
       esDestacada: json['es_destacada'] == true,
       source: source,
     );
@@ -44,9 +47,11 @@ class Station {
   /// Convierte un registro de Radio Browser API al modelo propio, deduciendo
   /// región, género y frecuencia a partir de sus datos libres.
   factory Station.fromRadioBrowser(Map<String, dynamic> json) {
-    String read(String key) => (json[key] ?? '').toString().trim();
+    String read(String key, {int maxLength = 120}) =>
+        cleanExternalText((json[key] ?? '').toString(), maxLength: maxLength);
+    String readUrl(String key) => (json[key] ?? '').toString().trim();
     final name = read('name');
-    final resolved = read('url_resolved');
+    final resolved = readUrl('url_resolved');
     final country = read('countrycode').toUpperCase();
     return Station(
       id: 'rb_${read('stationuuid')}',
@@ -57,12 +62,16 @@ class Station {
       region: country.isEmpty || country == 'PE'
           ? inferRegion(read('state'))
           : cleanRegion(read('state'), country: country),
-      genero: inferGenre(read('tags'), name),
-      urlStream: resolved.isNotEmpty ? resolved : read('url'),
-      urlLogo: read('favicon'),
+      genero: inferGenre(read('tags', maxLength: 400), name),
+      urlStream: resolved.isNotEmpty ? resolved : readUrl('url'),
+      urlLogo: _logo(readUrl('favicon')),
       source: StationSource.radioBrowser,
     );
   }
+
+  /// Un logo con una dirección rara no impide escuchar la emisora: se muestran
+  /// sus iniciales.
+  static String _logo(String url) => isPublicWebUrl(url) ? url : '';
 
   final String id;
   final String nombre;
@@ -79,15 +88,26 @@ class Station {
     '$nombre $frecuencia $region $genero',
   );
 
+  /// Claves para reconocer emisoras repetidas (`station_keys.dart`).
+  late final String nameKey = stationNameKey(nombre);
+  late final String streamKey = stationStreamKey(urlStream);
+
+  /// Calcula ya los textos de arriba. Se llama en segundo plano, al leer el
+  /// catálogo, para que buscar y unir listas sea inmediato.
+  void prepare() {
+    searchKey;
+    nameKey;
+    streamKey;
+  }
+
   /// Línea secundaria que se muestra bajo el nombre ("89.7 FM · Lima").
   String get subtitle =>
       [frecuencia, region].where((part) => part.isNotEmpty).join(' · ');
 
-  /// Una emisora sin identificador, nombre o URL reproducible se descarta.
+  /// Una emisora sin identificador, nombre o URL reproducible se descarta. La
+  /// dirección debe ser de internet, no de la red de la casa.
   bool get isValid =>
-      id.isNotEmpty &&
-      nombre.isNotEmpty &&
-      (urlStream.startsWith('http://') || urlStream.startsWith('https://'));
+      isValidStationId(id) && nombre.isNotEmpty && isPublicWebUrl(urlStream);
 
   Map<String, dynamic> toJson() => {
     'id': id,

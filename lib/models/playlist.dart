@@ -1,3 +1,4 @@
+import '../core/security.dart';
 import 'song.dart';
 
 /// Playlist creada por el usuario. Se guarda solo en el teléfono.
@@ -8,7 +9,10 @@ class Playlist {
     final songs = json['canciones'];
     return Playlist(
       id: (json['id'] ?? '').toString(),
-      name: (json['nombre'] ?? '').toString(),
+      name: cleanExternalText(
+        (json['nombre'] ?? '').toString(),
+        maxLength: maxNameLength,
+      ),
       songs: songs is List
           ? songs
                 .whereType<Map<String, dynamic>>()
@@ -18,6 +22,8 @@ class Playlist {
           : const [],
     );
   }
+
+  static const int maxNameLength = 60;
 
   final String id;
   final String name;

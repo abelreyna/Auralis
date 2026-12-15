@@ -1,3 +1,5 @@
+import '../core/security.dart';
+
 /// Canción de YouTube tal como la guarda la app (búsquedas, playlists e
 /// historial). Solo se guarda el ID del video y los datos para mostrarla.
 class Song {
@@ -13,8 +15,11 @@ class Song {
     final seconds = json['duracion_s'];
     return Song(
       videoId: (json['id'] ?? '').toString(),
-      title: (json['titulo'] ?? '').toString(),
-      artist: (json['artista'] ?? '').toString(),
+      title: cleanExternalText(
+        (json['titulo'] ?? '').toString(),
+        maxLength: 200,
+      ),
+      artist: cleanExternalText((json['artista'] ?? '').toString()),
       thumbnailUrl: (json['miniatura'] ?? '').toString(),
       duration: seconds is int ? Duration(seconds: seconds) : null,
     );
@@ -28,10 +33,11 @@ class Song {
   final String thumbnailUrl;
   final Duration? duration;
 
-  bool get isValid => videoId.isNotEmpty && title.isNotEmpty;
+  bool get isValid => isValidYoutubeId(videoId) && title.isNotEmpty;
 
-  /// Miniatura del video; si YouTube no la envió se usa la de siempre.
-  String get thumbnail => thumbnailUrl.isNotEmpty
+  /// Miniatura del video, siempre de los servidores de YouTube; si no la
+  /// envió se usa la de siempre.
+  String get thumbnail => isYoutubeImageUrl(thumbnailUrl)
       ? thumbnailUrl
       : 'https://i.ytimg.com/vi/$videoId/hqdefault.jpg';
 

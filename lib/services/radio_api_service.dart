@@ -1,12 +1,15 @@
 import 'dart:convert';
+import 'dart:isolate';
 
 import 'package:flutter/services.dart';
 import 'package:http/http.dart' as http;
 
 import '../core/constants.dart';
-import '../core/text_utils.dart';
+import '../core/security.dart';
+import '../core/station_keys.dart';
 import '../models/radio_country.dart';
 import '../models/station_model.dart';
+import 'cache_store.dart';
 import 'remote_json_loader.dart';
 import 'storage_service.dart';
 
@@ -41,6 +44,61 @@ class StationCatalog {
 /// siguiente parte.
 typedef StationPage = ({List<Station> stations, int received, bool hasMore});
 
+/// Los catálogos se leen en segundo plano a partir de este tamaño (en bytes),
+/// para que la pantalla no se trabe mientras tanto.
+const int _backgroundThreshold = 64 * 1024;
+
+/// Lee una respuesta de Radio Browser. También devuelve el texto ya reducido
+/// que se guarda en la caché (solo lo que usa la app: unas 4 veces menos).
+(StationPage, String) _decodePage(Uint8List bytes, int limit) {
+  final body = utf8.decode(bytes);
+  final received = (jsonDecode(body) as List<dynamic>).length;
+  final stations = RadioApiService.parseRadioBrowserJson(body);
+  for (final station in stations) {
+    station.prepare();
+  }
+  final page = (
+    stations: stations,
+    received: received,
+    hasMore: received >= limit,
+  );
+  return (
+    page,
+    jsonEncode({
+      'r': received,
+      'm': page.hasMore,
+      's': [for (final station in stations) station.toJson()],
+    }),
+  );
+}
+
+/// Lee una parte guardada en la caché; `null` si está dañada.
+StationPage? _decodeCachedPage(String body) {
+  try {
+    if (jsonDecode(body) case {
+      'r': final int received,
+      'm': final bool hasMore,
+      's': final List<dynamic> list,
+    }) {
+      final stations = list
+          .whereType<Map<String, dynamic>>()
+          .map(
+            (json) =>
+                Station.fromJson(json, source: StationSource.radioBrowser),
+          )
+          .where((station) => station.isValid)
+          .toList();
+      for (final station in stations) {
+        station.prepare();
+      }
+      return (stations: stations, received: received, hasMore: hasMore);
+    }
+  } on FormatException {
+    // Se descarga otra vez.
+  }
+  return null;
+}
+
 /// Servicio híbrido: combina el JSON curado de GitHub (radios del Perú) con
 /// las emisoras de Radio Browser API del país elegido.
 class RadioApiService {
@@ -58,9 +116,68 @@ class RadioApiService {
   final AssetBundle _bundle;
   final DateTime Function() _clock;
 
+  CacheStore get _cache => _storage.cache;
+
+  /// El último servidor que respondió va primero: si uno está caído no se
+  /// vuelve a esperar por él en cada petición.
+  final List<String> _hosts = [...AppConstants.radioBrowserHosts];
+
+  void _preferHost(String host) {
+    if (_hosts.first == host) return;
+    _hosts
+      ..remove(host)
+      ..insert(0, host);
+  }
+
   static const Map<String, String> _headers = {
     'User-Agent': AppConstants.userAgent,
   };
+
+  /// Catálogo guardado de un país, sin usar internet, y si todavía es
+  /// reciente. `null` si nunca se descargó.
+  Future<({StationCatalog catalog, bool isFresh})?> cachedCatalog(
+    String countryCode,
+  ) async {
+    final page = await _cachedPage(_pageKey(countryCode, 0));
+    if (page == null || page.$1.stations.isEmpty) return null;
+    var curated = const <Station>[];
+    var isFresh = page.$2;
+    if (countryCode == AppConstants.curatedCountryCode) {
+      final entry = await _cache.read(AppConstants.curatedCacheKey);
+      if (entry == null) return null;
+      curated = parseCuratedJson(entry.body);
+      if (curated.isEmpty) return null;
+      isFresh =
+          isFresh && entry.isFresh(_clock(), AppConstants.catalogCacheTtl);
+    }
+    return (
+      catalog: StationCatalog(
+        stations: mergeStations(curated, page.$1.stations),
+        received: page.$1.received,
+        hasMore: page.$1.hasMore,
+        curatedFromNetwork: false,
+        radioBrowserAvailable: true,
+      ),
+      isFresh: isFresh,
+    );
+  }
+
+  static String _pageKey(String countryCode, int offset) =>
+      'radios:1:$countryCode:$offset';
+
+  /// Una parte guardada y si todavía es reciente.
+  Future<(StationPage, bool)?> _cachedPage(
+    String key, [
+    Duration ttl = AppConstants.catalogCacheTtl,
+  ]) async {
+    final entry = await _cache.read(key);
+    if (entry == null) return null;
+    final body = entry.body;
+    final page = body.length > _backgroundThreshold
+        ? await Isolate.run(() => _decodeCachedPage(body))
+        : _decodeCachedPage(body);
+    return page == null ? null : (page, entry.isFresh(_clock(), ttl));
+  }
 
   /// Descarga ambos catálogos en paralelo y los une. El curado solo se usa
   /// con las radios del Perú ([AppConstants.curatedCountryCode]).
@@ -89,8 +206,9 @@ class RadioApiService {
     bundle: _bundle,
     url: AppConstants.curatedJsonUrl,
     assetPath: AppConstants.curatedAssetPath,
-    cached: _storage.getCuratedCache(),
-    saveCache: _storage.saveCuratedCache,
+    cache: _cache,
+    cacheKey: AppConstants.curatedCacheKey,
+    clock: _clock,
     parse: parseCuratedJson,
     isUsable: (stations) => stations.isNotEmpty,
   );
@@ -100,19 +218,32 @@ class RadioApiService {
   Future<StationPage?> fetchRadioBrowserPage(
     String countryCode, {
     int offset = 0,
-  }) => _searchStations(countryCode, AppConstants.radioBrowserLimit, {
-    if (offset > 0) 'offset': '$offset',
-  });
+  }) async {
+    final key = _pageKey(countryCode, offset);
+    if (offset > 0) {
+      final cached = await _cachedPage(key);
+      if (cached != null && cached.$2) return cached.$1;
+    }
+    return _searchStations(countryCode, AppConstants.radioBrowserLimit, {
+      if (offset > 0) 'offset': '$offset',
+    }, cacheKey: key);
+  }
 
   /// Busca por nombre en todo el catálogo de un país, también entre las
   /// emisoras que aún no se descargaron.
   Future<List<Station>> searchByName(String countryCode, String name) async {
+    final query = cleanExternalText(name, maxLength: 60);
+    if (query.isEmpty) return const [];
+    final key = 'busqueda:1:$countryCode:${query.toLowerCase()}';
+    final cached = await _cachedPage(key, AppConstants.stationSearchCacheTtl);
+    if (cached != null && cached.$2) return cached.$1.stations;
     final page = await _searchStations(
       countryCode,
       AppConstants.radioBrowserSearchLimit,
-      {'name': name},
+      {'name': query},
+      cacheKey: key,
     );
-    return page?.stations ?? const [];
+    return (page ?? cached?.$1)?.stations ?? const [];
   }
 
   /// Algunas emisoras de un país, al azar.
@@ -124,9 +255,10 @@ class RadioApiService {
   Future<StationPage?> _searchStations(
     String countryCode,
     int limit,
-    Map<String, String> extra,
-  ) async {
-    for (final host in AppConstants.radioBrowserHosts) {
+    Map<String, String> extra, {
+    String? cacheKey,
+  }) async {
+    for (final host in [..._hosts]) {
       try {
         final uri = Uri.https(host, '/json/stations/search', {
           'countrycode': countryCode,
@@ -140,13 +272,15 @@ class RadioApiService {
             .get(uri, headers: _headers)
             .timeout(AppConstants.networkTimeout);
         if (response.statusCode == 200) {
-          final body = utf8.decode(response.bodyBytes);
-          final received = (jsonDecode(body) as List<dynamic>).length;
-          return (
-            stations: parseRadioBrowserJson(body),
-            received: received,
-            hasMore: received >= limit,
-          );
+          final bytes = response.bodyBytes;
+          final (page, encoded) = bytes.length > _backgroundThreshold
+              ? await Isolate.run(() => _decodePage(bytes, limit))
+              : _decodePage(bytes, limit);
+          _preferHost(host);
+          if (cacheKey != null && page.received > 0) {
+            await _cache.write(cacheKey, encoded, savedAt: _clock());
+          }
+          return page;
         }
       } catch (_) {
         // Se prueba con el siguiente servidor espejo.
@@ -158,12 +292,12 @@ class RadioApiService {
   /// Países con radios en Radio Browser, de más a menos radios. Se guardan una
   /// semana; sin conexión se usa la última lista guardada (o una vacía).
   Future<List<RadioCountry>> fetchCountries() async {
-    final cache = _readCountriesCache();
+    final cache = await _readCountriesCache();
     if (cache != null &&
         _clock().difference(cache.$1) < AppConstants.countriesCacheTtl) {
       return cache.$2;
     }
-    for (final host in AppConstants.radioBrowserHosts) {
+    for (final host in [..._hosts]) {
       try {
         final uri = Uri.https(host, '/json/countries', {
           'hidebroken': 'true',
@@ -176,11 +310,11 @@ class RadioApiService {
         if (response.statusCode != 200) continue;
         final countries = parseCountriesJson(utf8.decode(response.bodyBytes));
         if (countries.isEmpty) continue;
-        await _storage.saveCountriesCache(
-          jsonEncode({
-            'saved': _clock().millisecondsSinceEpoch,
-            'countries': [for (final country in countries) country.toJson()],
-          }),
+        _preferHost(host);
+        await _cache.write(
+          AppConstants.countriesCacheKey,
+          jsonEncode([for (final country in countries) country.toJson()]),
+          savedAt: _clock(),
         );
         return countries;
       } catch (_) {
@@ -190,18 +324,16 @@ class RadioApiService {
     return cache?.$2 ?? const [];
   }
 
-  (DateTime, List<RadioCountry>)? _readCountriesCache() {
-    final raw = _storage.getCountriesCache();
-    if (raw == null) return null;
+  Future<(DateTime, List<RadioCountry>)?> _readCountriesCache() async {
+    final entry = await _cache.read(AppConstants.countriesCacheKey);
+    if (entry == null) return null;
     try {
-      final json = jsonDecode(raw) as Map<String, dynamic>;
-      final countries = (json['countries'] as List<dynamic>)
+      final countries = (jsonDecode(entry.body) as List<dynamic>)
           .whereType<Map<String, dynamic>>()
           .map(RadioCountry.fromJson)
           .where((country) => country.isValid)
           .toList();
-      final saved = DateTime.fromMillisecondsSinceEpoch(json['saved'] as int);
-      return countries.isEmpty ? null : (saved, countries);
+      return countries.isEmpty ? null : (entry.savedAt, countries);
     } catch (_) {
       return null;
     }
@@ -246,9 +378,12 @@ class RadioApiService {
   /// Se usa cuando un enlace compartido apunta a una emisora que no está en
   /// la lista descargada.
   Future<Station?> fetchRadioBrowserStation(String stationId) async {
-    if (!stationId.startsWith('rb_')) return null;
+    // El id viene de un enlace que puede escribir cualquiera.
+    if (!stationId.startsWith('rb_') || !isValidStationId(stationId)) {
+      return null;
+    }
     final uuid = stationId.substring(3);
-    for (final host in AppConstants.radioBrowserHosts) {
+    for (final host in [..._hosts]) {
       try {
         final uri = Uri.https(host, '/json/stations/byuuid/$uuid');
         final response = await _client
@@ -308,8 +443,8 @@ class RadioApiService {
 
     bool isDuplicate(Station station) {
       if (seenIds.contains(station.id)) return true;
-      if (seenStreams.contains(streamKey(station.urlStream))) return true;
-      final name = nameKey(station.nombre);
+      if (seenStreams.contains(station.streamKey)) return true;
+      final name = station.nameKey;
       final regions = seenNames[name];
       if (name.isEmpty || regions == null) return false;
       return station.region.isEmpty ||
@@ -320,8 +455,8 @@ class RadioApiService {
     void add(Station station) {
       result.add(station);
       seenIds.add(station.id);
-      seenStreams.add(streamKey(station.urlStream));
-      final name = nameKey(station.nombre);
+      seenStreams.add(station.streamKey);
+      final name = station.nameKey;
       if (name.isNotEmpty) {
         seenNames.putIfAbsent(name, () => <String>{}).add(station.region);
       }
@@ -331,58 +466,13 @@ class RadioApiService {
       if (!seenIds.contains(station.id)) add(station);
     }
     for (final station in automated) {
+      // Ningún país llega a tantas: es un tope por si un servidor fallara.
+      if (result.length >= AppConstants.maxStationsInMemory) break;
       if (!isDuplicate(station)) add(station);
     }
     return result;
   }
 
-  /// Clave de comparación de una URL de stream: sin esquema, parámetros ni
-  /// barra final.
-  static String streamKey(String url) {
-    final uri = Uri.tryParse(url.trim());
-    if (uri == null) return url.trim().toLowerCase();
-    var path = uri.path;
-    while (path.endsWith('/') || path.endsWith(';')) {
-      path = path.substring(0, path.length - 1);
-    }
-    final port = uri.hasPort ? ':${uri.port}' : '';
-    return '${uri.host.toLowerCase()}$port$path';
-  }
-
-  static const Set<String> _nameStopWords = {
-    'radio',
-    'fm',
-    'am',
-    'f',
-    'm',
-    'la',
-    'el',
-    'lima',
-    'peru',
-    'en',
-    'vivo',
-    'online',
-    'de',
-    'stereo',
-    'estereo',
-  };
-
-  /// Frecuencias dentro de un nombre ya normalizado: "94.3", "620 am",
-  /// "fm 95".
-  static final RegExp _frequencyInName = RegExp(
-    r'\b\d{2,4}[.,]\d{1,2}\b'
-    r'|\b\d{2,4}\s*(?=(?:fm|am|mhz|khz)\b)'
-    r'|\b(?:fm|am)\s*\d{2,4}\b',
-  );
-
-  /// Clave de comparación de un nombre: sin tildes, frecuencia, signos ni
-  /// palabras genéricas ("Radio Corazón (94.3 FM Lima)" → "corazon"). Los
-  /// demás números se conservan: "BBC Radio 1" y "BBC Radio 2" son distintas.
-  static String nameKey(String name) {
-    return normalizeText(name)
-        .replaceAll(_frequencyInName, ' ')
-        .split(RegExp(r'[^a-z0-9]+'))
-        .where((word) => word.isNotEmpty && !_nameStopWords.contains(word))
-        .join(' ');
-  }
+  static String streamKey(String url) => stationStreamKey(url);
+  static String nameKey(String name) => stationNameKey(name);
 }

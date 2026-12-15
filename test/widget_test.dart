@@ -14,6 +14,7 @@ import 'package:auralis/services/account_service.dart';
 import 'package:auralis/services/radio_api_service.dart';
 import 'package:auralis/services/share_service.dart';
 import 'package:auralis/services/storage_service.dart';
+import 'package:auralis/ui/screens/email_account_screen.dart';
 import 'package:auralis/ui/screens/manual_screen.dart';
 import 'package:auralis/ui/screens/mix_screen.dart';
 import 'package:auralis/ui/screens/welcome_screen.dart';
@@ -956,9 +957,12 @@ void main() {
       expect(find.text('Mi cuenta'), findsOneWidget);
       expect(find.text('Miembro desde noviembre de 2026'), findsOneWidget);
       expect(find.text('Sincronizado'), findsOneWidget);
-      await tester.enterText(find.widgetWithText(TextField, 'Nombre'), 'Anita');
       await tester.enterText(
-        find.widgetWithText(TextField, 'Apellido'),
+        find.widgetWithText(TextFormField, 'Nombre'),
+        'Anita',
+      );
+      await tester.enterText(
+        find.widgetWithText(TextFormField, 'Apellido'),
         'Quispe',
       );
       await tester.pump();
@@ -984,7 +988,7 @@ void main() {
     ) async {
       final cloud = FakeAccountService()..nextUser = null;
       await pumpApp(tester, accountService: cloud);
-      await tester.tap(find.byTooltip('Continuar con Google'));
+      await tester.tap(find.byTooltip('Iniciar sesión'));
       await tester.pumpAndSettle();
       expect(find.text('Tu música, en todos tus teléfonos'), findsOneWidget);
 
@@ -1004,6 +1008,111 @@ void main() {
       // La hoja se cierra y el botón ya muestra la foto.
       expect(find.text('Tu música, en todos tus teléfonos'), findsNothing);
       expect(find.byTooltip('Mi cuenta'), findsOneWidget);
+    });
+
+    testWidgets('crear una cuenta con correo valida cada campo', (
+      tester,
+    ) async {
+      final cloud = FakeAccountService();
+      await pumpApp(tester, accountService: cloud);
+      await tester.tap(find.byTooltip('Iniciar sesión'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Continuar con correo'));
+      await tester.pumpAndSettle();
+
+      Finder field(String key) => find.byKey(ValueKey(key));
+      Future<void> submit() async {
+        final button = find.widgetWithText(GradientButton, 'Crear cuenta');
+        await tester.ensureVisible(button);
+        await tester.pumpAndSettle();
+        await tester.tap(button);
+        await tester.pumpAndSettle();
+      }
+
+      await submit();
+      expect(find.text('Completa este campo'), findsNWidgets(6));
+
+      await tester.enterText(field('nombre'), 'Ana123');
+      await tester.enterText(field('apellido'), 'Quispe');
+      await tester.enterText(field('edad'), 'ab9');
+      await tester.enterText(field('correo'), 'ana@correo');
+      await tester.enterText(field('clave-true'), 'corta1');
+      await tester.enterText(field('confirmar'), 'otra');
+      await submit();
+      expect(
+        find.text('Usa solo letras, sin números ni símbolos'),
+        findsOneWidget,
+      );
+      expect(find.text('Debes tener al menos 13 años'), findsOneWidget);
+      expect(
+        find.text('Escribe un correo válido, como nombre@correo.com'),
+        findsOneWidget,
+      );
+      expect(find.text('Usa al menos 10 caracteres'), findsOneWidget);
+      expect(find.text('Las contraseñas no son iguales'), findsOneWidget);
+      expect(cloud.passwords, isEmpty);
+
+      await tester.enterText(field('nombre'), 'Ana');
+      await tester.enterText(field('edad'), '28');
+      await tester.enterText(field('correo'), 'ana@example.com');
+      await tester.enterText(field('clave-true'), 'lluvia7verde');
+      await tester.enterText(field('confirmar'), 'lluvia7verde');
+      await submit();
+      expect(account.isSignedIn, isTrue);
+      expect(cloud.profiles.values.single.age, 28);
+      expect(find.byType(EmailAccountScreen), findsNothing);
+
+      // «Mi cuenta» recuerda que falta confirmar el correo.
+      await tester.tap(find.byTooltip('Mi cuenta'));
+      await tester.pumpAndSettle();
+      expect(find.text('Enviar otra vez'), findsOneWidget);
+      cloud.emailConfirmed = true;
+      await tester.tap(find.text('Ya lo confirmé'));
+      await tester.pumpAndSettle();
+      expect(find.text('Enviar otra vez'), findsNothing);
+      expect(account.syncStatus, SyncStatus.synced);
+    });
+
+    testWidgets('entrar con correo: contraseña incorrecta y olvidada', (
+      tester,
+    ) async {
+      final cloud = FakeAccountService()..emailConfirmed = true;
+      cloud.passwords['ana@example.com'] = 'lluvia7verde';
+      await pumpApp(tester, accountService: cloud);
+      await tester.tap(find.byTooltip('Iniciar sesión'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Continuar con correo'));
+      await tester.pumpAndSettle();
+      await tester.ensureVisible(find.text('Ya tengo cuenta'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Ya tengo cuenta'));
+      await tester.pumpAndSettle();
+
+      await tester.enterText(
+        find.byKey(const ValueKey('correo')),
+        'ana@example.com',
+      );
+      await tester.enterText(
+        find.byKey(const ValueKey('clave-false')),
+        'equivocada',
+      );
+      await tester.tap(find.widgetWithText(GradientButton, 'Iniciar sesión'));
+      await tester.pumpAndSettle();
+      expect(
+        find.text('El correo o la contraseña no son correctos.'),
+        findsOneWidget,
+      );
+      await tester.tap(find.text('Olvidé mi contraseña'));
+      await tester.pumpAndSettle();
+      expect(cloud.resets, ['ana@example.com']);
+
+      await tester.enterText(
+        find.byKey(const ValueKey('clave-false')),
+        'lluvia7verde',
+      );
+      await tester.tap(find.widgetWithText(GradientButton, 'Iniciar sesión'));
+      await tester.pumpAndSettle();
+      expect(account.isSignedIn, isTrue);
     });
 
     testWidgets('eliminar la cuenta pide confirmación', (tester) async {

@@ -1,9 +1,11 @@
 import 'dart:convert';
 
+import '../core/security.dart';
+import '../core/validators.dart';
 import 'playlist.dart';
 import 'station_model.dart';
 
-/// Cuenta de Google con la que se inició sesión.
+/// Cuenta (de Google o de correo) con la que se inició sesión.
 class AccountUser {
   const AccountUser({
     required this.uid,
@@ -11,6 +13,8 @@ class AccountUser {
     this.displayName,
     this.photoUrl,
     this.createdAt,
+    this.emailVerified = true,
+    this.usesPassword = false,
   });
 
   final String uid;
@@ -23,18 +27,29 @@ class AccountUser {
   /// Cuándo se creó la cuenta en Auralis («Miembro desde»).
   final DateTime? createdAt;
 
-  @override
-  bool operator ==(Object other) => other is AccountUser && other.uid == uid;
+  /// El usuario demostró que el correo es suyo. Hasta entonces no se
+  /// sincroniza nada. Las cuentas de Google ya vienen comprobadas.
+  final bool emailVerified;
+
+  /// Se registró con correo y contraseña.
+  final bool usesPassword;
 
   @override
-  int get hashCode => uid.hashCode;
+  bool operator ==(Object other) =>
+      other is AccountUser &&
+      other.uid == uid &&
+      other.emailVerified == emailVerified;
+
+  @override
+  int get hashCode => Object.hash(uid, emailVerified);
 }
 
-/// Perfil que el usuario puede editar: nombre, apellido y foto.
+/// Perfil que el usuario puede editar: nombre, apellido, edad y foto.
 class UserProfile {
   const UserProfile({
     this.firstName = '',
     this.lastName = '',
+    this.age,
     this.customPhoto,
   });
 
@@ -44,25 +59,42 @@ class UserProfile {
     final parts = (displayName ?? '').trim().split(RegExp(r'\s+'))
       ..removeWhere((part) => part.isEmpty);
     if (parts.isEmpty) return const UserProfile();
+    String cut(String text) =>
+        cleanExternalText(text, maxLength: Validators.maxNameLength);
     return UserProfile(
-      firstName: parts.first,
-      lastName: parts.skip(1).join(' '),
+      firstName: cut(parts.first),
+      lastName: cut(parts.skip(1).join(' ')),
     );
   }
 
   factory UserProfile.fromJson(Map<String, dynamic> json) {
     final photo = json['customPhoto'];
+    final age = json['age'];
+    String name(String key) => cleanExternalText(
+      (json[key] ?? '').toString(),
+      maxLength: Validators.maxNameLength,
+    );
     return UserProfile(
-      firstName: (json['firstName'] ?? '').toString(),
-      lastName: (json['lastName'] ?? '').toString(),
-      customPhoto: photo is String && photo.isNotEmpty ? photo : null,
+      firstName: name('firstName'),
+      lastName: name('lastName'),
+      age: age is int && age >= Validators.minAge && age <= Validators.maxAge
+          ? age
+          : null,
+      customPhoto:
+          photo is String && photo.isNotEmpty && photo.length <= maxPhotoLength
+          ? photo
+          : null,
     );
   }
 
-  static const int maxNameLength = 40;
+  /// Tamaño máximo de la foto propia, en caracteres de base64 (unos 300 KB).
+  static const int maxPhotoLength = 400 * 1000;
 
   final String firstName;
   final String lastName;
+
+  /// Edad en años. `null` si no la dio (cuentas de Google).
+  final int? age;
 
   /// Foto elegida por el usuario, en JPEG pequeño codificado en base64. Si no
   /// hay, se usa la de Google.
@@ -73,16 +105,19 @@ class UserProfile {
   UserProfile copyWith({
     String? firstName,
     String? lastName,
+    int? age,
     String? Function()? customPhoto,
   }) => UserProfile(
     firstName: firstName ?? this.firstName,
     lastName: lastName ?? this.lastName,
+    age: age ?? this.age,
     customPhoto: customPhoto == null ? this.customPhoto : customPhoto(),
   );
 
   Map<String, dynamic> toJson() => {
     'firstName': firstName,
     'lastName': lastName,
+    'age': ?age,
     'customPhoto': customPhoto,
   };
 }

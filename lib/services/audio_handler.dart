@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 import 'package:just_audio/just_audio.dart';
 
 import '../core/constants.dart';
+import '../core/security.dart';
 import '../l10n/l10n.dart';
 import '../models/station_model.dart';
 
@@ -317,7 +318,8 @@ class RadioAudioHandler extends BaseAudioHandler implements RadioPlayer {
   /// envían, por ejemplo, "GRPP-OXIGENO" en lugar de la canción).
   @visibleForTesting
   static String? cleanIcyTitle(String? raw, String? stationName) {
-    final title = raw?.trim() ?? '';
+    // Lo escribe la emisora: puede traer cualquier cosa.
+    final title = cleanExternalText(raw ?? '', maxLength: 150);
     if (title.isEmpty || title == '-' || title.length < 3) return null;
     if (!title.contains(' ')) return null;
     final lower = title.toLowerCase();

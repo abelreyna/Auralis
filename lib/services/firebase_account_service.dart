@@ -1,11 +1,13 @@
 import 'dart:async';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_app_check/firebase_app_check.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/foundation.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 
+import '../l10n/l10n.dart';
 import '../models/account.dart';
 import 'account_service.dart';
 
@@ -25,6 +27,11 @@ abstract final class FirebaseConfig {
     'GOOGLE_WEB_CLIENT_ID',
   );
 
+  /// Firebase App Check: demuestra a Firebase y al servidor propio que las
+  /// peticiones salen de la app instalada desde Google Play, no de un programa
+  /// que la imita. Se activa cuando la app ya está registrada en la consola.
+  static const bool appCheck = bool.fromEnvironment('FIREBASE_APP_CHECK');
+
   static bool get isConfigured => [
     apiKey,
     appId,
@@ -34,9 +41,9 @@ abstract final class FirebaseConfig {
   ].every((value) => value.isNotEmpty);
 }
 
-/// Cuenta de Google con Firebase Authentication y datos en Cloud Firestore:
+/// Cuenta de Google o de correo con Firebase Authentication y datos en Cloud Firestore:
 ///
-/// - `users/{uid}`: perfil (nombre, apellido, correo y foto).
+/// - `users/{uid}`: perfil (nombre, apellido, edad, correo y foto).
 /// - `users/{uid}/library/main`: playlists y radios favoritas.
 ///
 /// Las reglas de `firestore.rules` solo dejan a cada usuario leer y escribir
@@ -57,6 +64,15 @@ class FirebaseAccountService implements AccountService {
           projectId: FirebaseConfig.projectId,
         ),
       );
+      if (FirebaseConfig.appCheck) {
+        // Si falla, las cuentas siguen: solo faltará la prueba de origen.
+        try {
+          await FirebaseAppCheck.instance.activate();
+          _appCheckActive = true;
+        } on Object catch (error) {
+          debugPrint('App Check no se pudo activar: $error');
+        }
+      }
       await GoogleSignIn.instance.initialize(
         serverClientId: FirebaseConfig.webClientId,
       );
@@ -66,6 +82,19 @@ class FirebaseAccountService implements AccountService {
       );
     } on Object catch (error, stack) {
       debugPrint('Firebase no se pudo iniciar: $error\n$stack');
+      return null;
+    }
+  }
+
+  static bool _appCheckActive = false;
+
+  /// Prueba de App Check para el servidor propio, o `null` si no está activo.
+  static Future<String?> appCheckToken() async {
+    if (!_appCheckActive) return null;
+    try {
+      return await FirebaseAppCheck.instance.getToken();
+    } on Object catch (error) {
+      debugPrint('Sin prueba de App Check: $error');
       return null;
     }
   }
@@ -97,6 +126,12 @@ class FirebaseAccountService implements AccountService {
       displayName: user.displayName ?? google?.displayName,
       photoUrl: _largerPhoto(user.photoURL ?? google?.photoURL),
       createdAt: user.metadata.creationTime,
+      emailVerified: user.emailVerified || google != null,
+      usesPassword:
+          google == null &&
+          user.providerData.any(
+            (info) => info.providerId == EmailAuthProvider.PROVIDER_ID,
+          ),
     );
   }
 
@@ -154,6 +189,109 @@ class FirebaseAccountService implements AccountService {
         _ => AccountError.unknown,
       }, error);
 
+  /// Errores de las cuentas con correo. «No existe» y «contraseña incorrecta»
+  /// dan el mismo aviso, para no revelar qué correos tienen cuenta.
+  AccountException _emailError(FirebaseAuthException error) =>
+      AccountException(switch (error.code.toLowerCase()) {
+        'network-request-failed' => AccountError.network,
+        'operation-not-allowed' ||
+        'app-not-authorized' => AccountError.configuration,
+        'wrong-password' ||
+        'user-not-found' ||
+        'invalid-credential' ||
+        'invalid-login-credentials' ||
+        'invalid-email' ||
+        'user-disabled' ||
+        'user-mismatch' => AccountError.wrongCredentials,
+        'email-already-in-use' => AccountError.emailInUse,
+        'weak-password' ||
+        'password-does-not-meet-requirements' => AccountError.weakPassword,
+        'too-many-requests' => AccountError.tooManyAttempts,
+        _ => AccountError.unknown,
+      }, error.code);
+
+  /// Los mensajes de Firebase llegan en el idioma de la app.
+  Future<void> _useAppLanguage() =>
+      _auth.setLanguageCode(appStrings.localeName);
+
+  @override
+  Future<AccountUser> registerWithEmail({
+    required String email,
+    required String password,
+    required String displayName,
+  }) async {
+    try {
+      final result = await _auth.createUserWithEmailAndPassword(
+        email: email,
+        password: password,
+      );
+      final user = result.user!;
+      try {
+        await user.updateDisplayName(displayName);
+        await _useAppLanguage();
+        await user.sendEmailVerification();
+      } on FirebaseAuthException catch (error) {
+        // La cuenta ya existe: el mensaje se puede pedir otra vez desde «Mi
+        // cuenta».
+        debugPrint('No se envió la confirmación: ${error.code}');
+      }
+      return _toAccountUser(_auth.currentUser ?? user)!;
+    } on FirebaseAuthException catch (error) {
+      throw _emailError(error);
+    }
+  }
+
+  @override
+  Future<AccountUser> signInWithEmail({
+    required String email,
+    required String password,
+  }) async {
+    try {
+      final result = await _auth.signInWithEmailAndPassword(
+        email: email,
+        password: password,
+      );
+      return _toAccountUser(result.user)!;
+    } on FirebaseAuthException catch (error) {
+      throw _emailError(error);
+    }
+  }
+
+  @override
+  Future<void> sendEmailVerification() async {
+    try {
+      await _useAppLanguage();
+      await _auth.currentUser?.sendEmailVerification();
+    } on FirebaseAuthException catch (error) {
+      throw _emailError(error);
+    }
+  }
+
+  @override
+  Future<void> sendPasswordReset(String email) async {
+    try {
+      await _useAppLanguage();
+      await _auth.sendPasswordResetEmail(email: email);
+    } on FirebaseAuthException catch (error) {
+      if (error.code == 'user-not-found') return;
+      throw _emailError(error);
+    }
+  }
+
+  @override
+  Future<AccountUser?> reloadUser() async {
+    try {
+      await _auth.currentUser?.reload();
+      final user = _auth.currentUser;
+      // Las reglas de Firestore miran el token: hay que pedir uno nuevo, que
+      // ya diga que el correo está confirmado.
+      if (user != null && user.emailVerified) await user.getIdToken(true);
+      return _toAccountUser(user);
+    } on FirebaseAuthException catch (error) {
+      throw _emailError(error);
+    }
+  }
+
   @override
   Future<void> signOut() async {
     await _auth.signOut();
@@ -165,31 +303,47 @@ class FirebaseAccountService implements AccountService {
   }
 
   @override
-  Future<void> deleteAccount() async {
+  Future<void> deleteAccount({String? password}) async {
     final user = _auth.currentUser;
     if (user == null) return;
+    final account = _toAccountUser(user)!;
+    // Primero la identidad: si no se confirma, no se borra nada. También evita
+    // que alguien con el teléfono desbloqueado elimine la cuenta.
+    if (account.usesPassword) {
+      try {
+        await user.reauthenticateWithCredential(
+          EmailAuthProvider.credential(
+            email: account.email,
+            password: password ?? '',
+          ),
+        );
+      } on FirebaseAuthException catch (error) {
+        throw _emailError(error);
+      }
+    } else {
+      final credential = await _googleCredential();
+      if (credential == null) {
+        throw const AccountException(AccountError.cancelled);
+      }
+      try {
+        await user.reauthenticateWithCredential(credential);
+      } on FirebaseAuthException catch (error) {
+        throw error.code == 'user-mismatch'
+            ? AccountException(AccountError.wrongCredentials, error.code)
+            : _authError(error);
+      }
+    }
     try {
-      // Primero los datos (las reglas exigen la sesión abierta) y luego la
-      // cuenta.
+      // Los datos antes que la cuenta: las reglas exigen la sesión abierta.
       await _libraryDoc(user.uid).delete();
       await _profileDoc(user.uid).delete();
-      try {
-        await user.delete();
-      } on FirebaseAuthException catch (error) {
-        if (error.code != 'requires-recent-login') rethrow;
-        // Google pide confirmar la cuenta si la sesión es antigua.
-        final credential = await _googleCredential();
-        if (credential == null) {
-          throw AccountException(AccountError.unknown, error);
-        }
-        await user.reauthenticateWithCredential(credential);
-        await user.delete();
-      }
+      await user.delete();
     } on FirebaseAuthException catch (error) {
       throw _authError(error);
     } on FirebaseException catch (error) {
       throw _firestoreError(error);
     }
+    if (account.usesPassword) return;
     try {
       await GoogleSignIn.instance.disconnect();
     } on Object catch (error) {

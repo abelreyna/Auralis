@@ -153,6 +153,10 @@ void main() {
       final reopened = create();
       await reopened.loadStations();
       expect(reopened.countryCode, 'PE');
+      // Sus radios salen de la caché, sin volver a pedirlas.
+      expect(requested, isEmpty);
+      expect(reopened.stations.map((s) => s.id), contains('pe_moda_lima'));
+      await reopened.refreshStations();
       expect(requested, ['PE']);
 
       await radio.setCountry(null);

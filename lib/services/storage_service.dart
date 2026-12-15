@@ -7,31 +7,47 @@ import '../core/constants.dart';
 import '../models/playlist.dart';
 import '../models/song.dart';
 import '../models/station_model.dart';
+import 'cache_store.dart';
 
 /// Lectura y escritura de Favoritos, playlists y preferencias en la memoria
 /// del dispositivo. No requiere inicio de sesión.
 class StorageService {
-  StorageService(this._prefs);
+  StorageService(this._prefs, {CacheStore? cache})
+    : cache = cache ?? MemoryCacheStore();
 
-  static Future<StorageService> create() async =>
-      StorageService(await SharedPreferences.getInstance());
+  static Future<StorageService> create({CacheStore? cache}) async {
+    final prefs = await SharedPreferences.getInstance();
+    // Hasta la 2.0.1 las respuestas de internet se guardaban aquí, y había que
+    // leerlas todas al abrir la app.
+    for (final key in _oldCaches) {
+      if (prefs.containsKey(key)) await prefs.remove(key);
+    }
+    return StorageService(prefs, cache: cache);
+  }
 
   final SharedPreferences _prefs;
+
+  /// Respuestas de internet guardadas (catálogos, búsquedas).
+  final CacheStore cache;
+
+  static const List<String> _oldCaches = [
+    'curated_catalog_cache',
+    'countries_cache',
+    'music_catalog_cache',
+    'youtube_cache',
+  ];
 
   static const String _kFavoriteIds = 'favorite_ids';
   static const String _kFavoriteSnapshots = 'favorite_snapshots';
   static const String _kThemeMode = 'theme_mode';
   static const String _kLanguage = 'language';
   static const String _kRadioCountry = 'radio_country';
-  static const String _kCuratedCache = 'curated_catalog_cache';
-  static const String _kCountriesCache = 'countries_cache';
-  static const String _kMusicCatalogCache = 'music_catalog_cache';
   static const String _kPlaylists = 'playlists';
   static const String _kRecentSongs = 'recent_songs';
   static const String _kRecentSearches = 'recent_searches';
   static const String _kRecentStations = 'recent_stations';
   static const String _kUnplayableSongs = 'unplayable_songs';
-  static const String _kYoutubeCache = 'youtube_cache';
+  static const String _kYoutubeSearches = 'youtube_searches';
   static const String _kWelcomeSeen = 'welcome_seen';
   static const String _kTourSeen = 'tour_seen';
   static const String _kTourVersion = 'tour_version';
@@ -147,26 +163,19 @@ class StorageService {
       : _prefs.setString(_kRadioCountry, code);
 
   // ---------------------------------------------------------------------------
-  // Caché del catálogo curado
+  // Búsquedas de YouTube hechas hoy
   // ---------------------------------------------------------------------------
 
-  /// Último `radios_peru.json` descargado correctamente desde GitHub.
-  String? getCuratedCache() => _prefs.getString(_kCuratedCache);
+  /// Búsquedas nuevas que se hicieron en [day] («2026-12-15»).
+  int getYoutubeSearches(String day) {
+    final saved = _prefs.getStringList(_kYoutubeSearches);
+    return saved != null && saved.length == 2 && saved.first == day
+        ? int.tryParse(saved.last) ?? 0
+        : 0;
+  }
 
-  Future<void> saveCuratedCache(String json) =>
-      _prefs.setString(_kCuratedCache, json);
-
-  /// Lista de países de Radio Browser y cuándo se descargó.
-  String? getCountriesCache() => _prefs.getString(_kCountriesCache);
-
-  Future<void> saveCountriesCache(String json) =>
-      _prefs.setString(_kCountriesCache, json);
-
-  /// Último `musica_peru.json` descargado correctamente desde GitHub.
-  String? getMusicCatalogCache() => _prefs.getString(_kMusicCatalogCache);
-
-  Future<void> saveMusicCatalogCache(String json) =>
-      _prefs.setString(_kMusicCatalogCache, json);
+  Future<void> saveYoutubeSearches(String day, int count) =>
+      _prefs.setStringList(_kYoutubeSearches, [day, '$count']);
 
   // ---------------------------------------------------------------------------
   // Música: playlists, historial y búsquedas
@@ -218,12 +227,6 @@ class StorageService {
 
   Future<void> saveUnplayableSongs(List<String> videoIds) =>
       _prefs.setStringList(_kUnplayableSongs, videoIds);
-
-  /// Respuestas guardadas de la API de YouTube (para ahorrar cupo).
-  String? getYoutubeCache() => _prefs.getString(_kYoutubeCache);
-
-  Future<void> saveYoutubeCache(String json) =>
-      _prefs.setString(_kYoutubeCache, json);
 
   List<T> _readList<T>(
     String key,

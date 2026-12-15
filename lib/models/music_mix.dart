@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:ui';
 
+import '../core/security.dart';
 import '../l10n/l10n.dart';
 
 /// Mix recomendado de `musica_peru.json`: una categoría de música (cumbia,
@@ -30,7 +31,7 @@ class MusicMix {
     final ids = <String>[];
     void addId(Object? value) {
       final id = (value ?? '').toString().trim();
-      if (id.isNotEmpty && !ids.contains(id)) ids.add(id);
+      if (isValidYoutubeId(id) && !ids.contains(id)) ids.add(id);
     }
 
     final sources = json['fuentes'];

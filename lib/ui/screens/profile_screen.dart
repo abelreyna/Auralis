@@ -4,14 +4,17 @@ import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/theme.dart';
+import '../../core/validators.dart';
 import '../../l10n/l10n.dart';
 import '../../providers/account_provider.dart';
 import '../../providers/music_provider.dart';
 import '../../providers/radio_provider.dart';
+import '../../services/account_service.dart';
+import '../widgets/account_fields.dart';
 import '../widgets/account_widgets.dart';
 import '../widgets/glass.dart';
 
-/// Perfil de la cuenta de Google: foto, nombre y apellido editables, correo,
+/// Perfil de la cuenta: foto, nombre, apellido y edad editables, correo,
 /// estado de la sincronización, cerrar sesión y eliminar la cuenta.
 class ProfileScreen extends StatefulWidget {
   const ProfileScreen({super.key});
@@ -28,6 +31,12 @@ class _ProfileScreenState extends State<ProfileScreen> {
   late final TextEditingController _lastName = TextEditingController(
     text: _account.profile.lastName,
   );
+  late final TextEditingController _age = TextEditingController(
+    text: _ageText(_account.profile.age),
+  );
+  final GlobalKey<FormState> _form = GlobalKey<FormState>();
+
+  static String _ageText(int? age) => age == null ? '' : '$age';
 
   /// Lo que se escribió todavía no se guardó.
   bool _edited = false;
@@ -45,6 +54,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
     _account.removeListener(_onAccountChanged);
     _firstName.dispose();
     _lastName.dispose();
+    _age.dispose();
     super.dispose();
   }
 
@@ -65,6 +75,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
       }
       if (_lastName.text != profile.lastName) {
         _lastName.text = profile.lastName;
+      }
+      if (_age.text != _ageText(profile.age)) {
+        _age.text = _ageText(profile.age);
       }
     }
   }
@@ -114,44 +127,55 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   style: TextStyle(color: glass.textSecondary, fontSize: 13),
                 ),
               ),
+            if (account.needsVerification) const _VerifyEmailPanel(),
             SectionHeader(l10n.profile),
             GlassPanel(
               child: Padding(
                 padding: const EdgeInsets.all(16),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    _NameField(
-                      controller: _firstName,
-                      label: l10n.firstName,
-                      onChanged: _onNameChanged,
-                    ),
-                    const SizedBox(height: 12),
-                    _NameField(
-                      controller: _lastName,
-                      label: l10n.lastName,
-                      onChanged: _onNameChanged,
-                    ),
-                    const SizedBox(height: 12),
-                    TextFormField(
-                      initialValue: user.email,
-                      enabled: false,
-                      decoration: InputDecoration(
-                        labelText: l10n.email,
-                        prefixIcon: const Icon(Icons.mail_outline_rounded),
-                        border: const OutlineInputBorder(),
+                child: Form(
+                  key: _form,
+                  autovalidateMode: AutovalidateMode.onUserInteraction,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      NameField(
+                        controller: _firstName,
+                        label: l10n.firstName,
+                        onChanged: _onNameChanged,
                       ),
-                    ),
-                    const SizedBox(height: 16),
-                    Align(
-                      alignment: Alignment.centerRight,
-                      child: GradientButton(
-                        icon: Icons.check_rounded,
-                        label: l10n.save,
-                        onPressed: _edited && !_saving ? _saveName : null,
+                      const SizedBox(height: 12),
+                      NameField(
+                        controller: _lastName,
+                        label: l10n.lastName,
+                        onChanged: _onNameChanged,
                       ),
-                    ),
-                  ],
+                      const SizedBox(height: 12),
+                      AgeField(
+                        controller: _age,
+                        optional: account.profile.age == null,
+                        onChanged: _onNameChanged,
+                      ),
+                      const SizedBox(height: 12),
+                      TextFormField(
+                        initialValue: user.email,
+                        enabled: false,
+                        decoration: InputDecoration(
+                          labelText: l10n.email,
+                          prefixIcon: const Icon(Icons.mail_outline_rounded),
+                          border: const OutlineInputBorder(),
+                        ),
+                      ),
+                      const SizedBox(height: 16),
+                      Align(
+                        alignment: Alignment.centerRight,
+                        child: GradientButton(
+                          icon: Icons.check_rounded,
+                          label: l10n.save,
+                          onPressed: _edited && !_saving ? _saveName : null,
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
               ),
             ),
@@ -195,19 +219,22 @@ class _ProfileScreenState extends State<ProfileScreen> {
     final profile = _account.profile;
     final edited =
         _firstName.text.trim() != profile.firstName ||
-        _lastName.text.trim() != profile.lastName;
+        _lastName.text.trim() != profile.lastName ||
+        _age.text != _ageText(profile.age);
     if (edited != _edited) setState(() => _edited = edited);
   }
 
   Future<void> _saveName() async {
+    if (!_form.currentState!.validate()) return;
     final messenger = ScaffoldMessenger.of(context);
     final l10n = context.l10n;
     FocusScope.of(context).unfocus();
     setState(() => _saving = true);
     try {
-      await _account.updateName(
+      await _account.updateProfile(
         firstName: _firstName.text,
         lastName: _lastName.text,
+        age: int.tryParse(_age.text),
       );
       if (!mounted) return;
       _firstName.text = _account.profile.firstName;
@@ -327,38 +354,102 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
   Future<void> _deleteAccount() async {
     final l10n = context.l10n;
-    final confirmed = await showDialog<bool>(
+    // Las cuentas de correo confirman con su contraseña; las de Google, con
+    // el selector de cuentas.
+    final usesPassword = _account.user?.usesPassword ?? false;
+    final typed = await showDialog<String>(
       context: context,
       useRootNavigator: true,
-      builder: (dialogContext) => AlertDialog(
-        icon: const Icon(Icons.warning_amber_rounded),
-        title: Text(l10n.deleteAccountTitle),
-        content: Text(l10n.deleteAccountMessage),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(dialogContext).pop(false),
-            child: Text(l10n.cancel),
-          ),
-          FilledButton(
-            style: FilledButton.styleFrom(backgroundColor: AppColors.live),
-            onPressed: () => Navigator.of(dialogContext).pop(true),
-            child: Text(l10n.deleteAccount),
-          ),
-        ],
-      ),
+      builder: (_) => _DeleteAccountDialog(usesPassword: usesPassword),
     );
-    if (confirmed != true || !mounted) return;
+    if (typed == null || !mounted) return;
     final messenger = ScaffoldMessenger.of(context);
     try {
-      await _account.deleteAccount();
+      await _account.deleteAccount(password: usesPassword ? typed : null);
       messenger
         ..hideCurrentSnackBar()
         ..showSnackBar(SnackBar(content: Text(l10n.accountDeleted)));
+    } on AccountException catch (error) {
+      if (error.reason == AccountError.cancelled) return;
+      messenger
+        ..hideCurrentSnackBar()
+        ..showSnackBar(
+          SnackBar(content: Text(accountErrorText(l10n, error.reason))),
+        );
     } on Object {
       messenger
         ..hideCurrentSnackBar()
         ..showSnackBar(SnackBar(content: Text(l10n.accountActionFailed)));
     }
+  }
+}
+
+/// Confirma que se quiere borrar la cuenta. Se cierra con la contraseña (vacía
+/// en las cuentas de Google) o con `null` si se cancela.
+class _DeleteAccountDialog extends StatefulWidget {
+  const _DeleteAccountDialog({required this.usesPassword});
+
+  final bool usesPassword;
+
+  @override
+  State<_DeleteAccountDialog> createState() => _DeleteAccountDialogState();
+}
+
+class _DeleteAccountDialogState extends State<_DeleteAccountDialog> {
+  final TextEditingController _password = TextEditingController();
+  final GlobalKey<FormState> _form = GlobalKey<FormState>();
+
+  @override
+  void dispose() {
+    _password.dispose();
+    super.dispose();
+  }
+
+  void _confirm() {
+    if (_form.currentState!.validate()) {
+      Navigator.of(context).pop(_password.text);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    return AlertDialog(
+      icon: const Icon(Icons.warning_amber_rounded),
+      title: Text(l10n.deleteAccountTitle),
+      scrollable: true,
+      content: Form(
+        key: _form,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(l10n.deleteAccountMessage),
+            if (widget.usesPassword) ...[
+              const SizedBox(height: 16),
+              PasswordField(
+                controller: _password,
+                label: l10n.deleteAccountPassword,
+                last: true,
+                onSubmitted: _confirm,
+                validator: (value) =>
+                    value.isEmpty ? FieldError.required : null,
+              ),
+            ],
+          ],
+        ),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(),
+          child: Text(l10n.cancel),
+        ),
+        FilledButton(
+          style: FilledButton.styleFrom(backgroundColor: AppColors.live),
+          onPressed: _confirm,
+          child: Text(l10n.deleteAccount),
+        ),
+      ],
+    );
   }
 }
 
@@ -418,30 +509,119 @@ class _PhotoButton extends StatelessWidget {
   }
 }
 
-class _NameField extends StatelessWidget {
-  const _NameField({
-    required this.controller,
-    required this.label,
-    required this.onChanged,
-  });
+/// Aviso de que falta confirmar el correo. Al volver a la app desde el correo
+/// se comprueba solo.
+class _VerifyEmailPanel extends StatefulWidget {
+  const _VerifyEmailPanel();
 
-  final TextEditingController controller;
-  final String label;
-  final VoidCallback onChanged;
+  @override
+  State<_VerifyEmailPanel> createState() => _VerifyEmailPanelState();
+}
+
+class _VerifyEmailPanelState extends State<_VerifyEmailPanel> {
+  late final AppLifecycleListener _lifecycle = AppLifecycleListener(
+    onResume: () => _check(quiet: true),
+  );
+  bool _working = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _lifecycle;
+  }
+
+  @override
+  void dispose() {
+    _lifecycle.dispose();
+    super.dispose();
+  }
+
+  void _show(ScaffoldMessengerState messenger, String text) => messenger
+    ..hideCurrentSnackBar()
+    ..showSnackBar(SnackBar(content: Text(text)));
+
+  Future<void> _check({bool quiet = false}) async {
+    if (_working) return;
+    final account = context.read<AccountProvider>();
+    final messenger = ScaffoldMessenger.of(context);
+    final l10n = context.l10n;
+    setState(() => _working = true);
+    try {
+      final confirmed = await account.checkVerification();
+      if (confirmed) {
+        _show(messenger, l10n.verifyEmailConfirmed);
+      } else if (!quiet) {
+        _show(messenger, l10n.verifyEmailPending);
+      }
+    } on Object {
+      if (!quiet) _show(messenger, l10n.accountActionFailed);
+    } finally {
+      if (mounted) setState(() => _working = false);
+    }
+  }
+
+  Future<void> _resend() async {
+    final account = context.read<AccountProvider>();
+    final messenger = ScaffoldMessenger.of(context);
+    final l10n = context.l10n;
+    if (account.resendWait > Duration.zero) {
+      _show(messenger, l10n.verifyEmailWait);
+      return;
+    }
+    setState(() => _working = true);
+    try {
+      await account.resendVerification();
+      _show(messenger, l10n.verifyEmailSent);
+    } on AccountException catch (error) {
+      _show(messenger, accountErrorText(l10n, error.reason));
+    } finally {
+      if (mounted) setState(() => _working = false);
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
-    return TextField(
-      controller: controller,
-      maxLength: 40,
-      textCapitalization: TextCapitalization.words,
-      textInputAction: TextInputAction.next,
-      onChanged: (_) => onChanged(),
-      decoration: InputDecoration(
-        labelText: label,
-        prefixIcon: const Icon(Icons.badge_outlined),
-        border: const OutlineInputBorder(),
-        counterText: '',
+    final l10n = context.l10n;
+    final glass = context.glass;
+    return Padding(
+      padding: const EdgeInsets.only(top: 16),
+      child: GlassPanel(
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text(
+                l10n.verifyEmailTitle,
+                style: TextStyle(
+                  color: glass.textPrimary,
+                  fontSize: 17,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+              const SizedBox(height: 4),
+              Text(
+                l10n.verifyEmailBody,
+                style: TextStyle(color: glass.textSecondary),
+              ),
+              const SizedBox(height: 8),
+              Wrap(
+                alignment: WrapAlignment.end,
+                spacing: 8,
+                children: [
+                  TextButton(
+                    onPressed: _working ? null : _resend,
+                    child: Text(l10n.verifyEmailResend),
+                  ),
+                  FilledButton(
+                    onPressed: _working ? null : _check,
+                    child: Text(l10n.verifyEmailDone),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }
@@ -474,6 +654,16 @@ class _SyncPanel extends StatelessWidget {
         Icons.cloud_sync_rounded,
         glass.textSecondary,
         l10n.syncSyncing,
+      ),
+      SyncStatus.unverified => (
+        Icons.mark_email_unread_outlined,
+        glass.textSecondary,
+        l10n.verifyEmailTitle,
+      ),
+      SyncStatus.full => (
+        Icons.cloud_off_rounded,
+        glass.liveText,
+        l10n.syncFull,
       ),
       SyncStatus.error => (
         Icons.cloud_off_rounded,

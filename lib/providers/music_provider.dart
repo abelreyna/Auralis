@@ -4,6 +4,7 @@ import 'dart:math';
 import 'package:flutter/foundation.dart';
 
 import '../core/constants.dart';
+import '../core/security.dart';
 import '../core/text_utils.dart';
 import '../l10n/l10n.dart';
 import '../models/music_mix.dart';
@@ -213,7 +214,7 @@ class MusicProvider extends ChangeNotifier {
   bool get canSearch => _youtube.isConfigured;
 
   Future<void> search(String value) async {
-    final query = value.trim();
+    final query = cleanExternalText(value, maxLength: 100);
     if (query.isEmpty) return;
     _query = query;
     _isSearching = true;
@@ -273,10 +274,20 @@ class MusicProvider extends ChangeNotifier {
     return null;
   }
 
+  static String _cleanName(String name) =>
+      cleanExternalText(name, maxLength: Playlist.maxNameLength);
+
   Future<Playlist> createPlaylist(String name, {Song? firstSong}) async {
+    final clean = _cleanName(name);
+    // Más que suficientes: pasado el tope se agrega a la última.
+    if (_playlists.length >= AppConstants.maxPlaylists) {
+      final last = _playlists.last;
+      if (firstSong != null) await addToPlaylist(last.id, firstSong);
+      return last;
+    }
     final playlist = Playlist(
       id: 'pl_${DateTime.now().microsecondsSinceEpoch}',
-      name: name.trim().isEmpty ? appStrings.defaultPlaylistName : name.trim(),
+      name: clean.isEmpty ? appStrings.defaultPlaylistName : clean,
       songs: [?firstSong],
     );
     _playlists = [..._playlists, playlist];
@@ -285,7 +296,7 @@ class MusicProvider extends ChangeNotifier {
   }
 
   Future<void> renamePlaylist(String id, String name) async {
-    final trimmed = name.trim();
+    final trimmed = _cleanName(name);
     if (trimmed.isEmpty) return;
     await _updatePlaylist(id, (playlist) => playlist.copyWith(name: trimmed));
   }
@@ -298,7 +309,11 @@ class MusicProvider extends ChangeNotifier {
   /// Devuelve `false` si la canción ya estaba en la playlist.
   Future<bool> addToPlaylist(String id, Song song) async {
     final playlist = playlistById(id);
-    if (playlist == null || playlist.contains(song)) return false;
+    if (playlist == null ||
+        playlist.contains(song) ||
+        playlist.songs.length >= AppConstants.maxSongsPerPlaylist) {
+      return false;
+    }
     await _updatePlaylist(
       id,
       (playlist) => playlist.copyWith(songs: [...playlist.songs, song]),

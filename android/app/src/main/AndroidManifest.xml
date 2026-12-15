@@ -13,8 +13,12 @@
         android:label="Auralis"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher"
-        android:usesCleartextTraffic="true">
-        <!-- usesCleartextTraffic: muchas emisoras peruanas transmiten solo por http:// -->
+        android:usesCleartextTraffic="true"
+        android:networkSecurityConfig="@xml/network_security_config"
+        android:fullBackupContent="@xml/backup_rules"
+        android:dataExtractionRules="@xml/data_extraction_rules">
+        <!-- Muchas emisoras transmiten solo por http://. Los servidores de la
+             app exigen HTTPS (network_security_config). -->
         <activity
             android:name=".MainActivity"
             android:exported="true"
