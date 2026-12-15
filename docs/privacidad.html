@@ -50,14 +50,14 @@
     <img src="icon.png" alt="">
     <div>
       <h1>Política de privacidad</h1>
-      <div class="muted">Auralis (antes Radios Perú Mix) · Actualizada el 30 de noviembre de 2026</div>
+      <div class="muted">Auralis (antes Radios Perú Mix) · Actualizada el 15 de diciembre de 2026</div>
     </div>
   </header>
 
   <p class="card">
     <strong>En resumen:</strong> puedes usar Auralis sin cuenta, y entonces tus favoritas y
-    playlists se guardan solo en tu teléfono. Si decides iniciar sesión con Google, guardamos
-    tu nombre, tu correo, tu foto, tus playlists y tus radios favoritas en la nube de Google
+    playlists se guardan solo en tu teléfono. Si decides crear una cuenta (con Google o con
+    tu correo), guardamos tu nombre, tu edad si nos la das, tu correo, tu foto, tus playlists y tus radios favoritas en la nube de Google
     (Firebase) solo para tenerlos en todos tus teléfonos. No vendemos ni compartimos tus
     datos, no usamos analítica ni publicidad propia, y puedes eliminar tu cuenta y sus
     datos cuando quieras (<a href="#eliminar-cuenta">sección 4</a>). La música se escucha
@@ -74,18 +74,19 @@
     <a href="mailto:abel.reynago@gmail.com">abel.reynago@gmail.com</a>.
   </p>
 
-  <h2>2. Cuenta de Google (opcional)</h2>
+  <h2>2. Tu cuenta (opcional)</h2>
   <p>
-    Iniciar sesión es opcional: toda la app funciona sin cuenta. Si tocas «Continuar con
-    Google», la app usa el inicio de sesión de Google y Firebase Authentication para
-    identificarte, y Cloud Firestore para guardar tus datos. Ambos son servicios de
+    Iniciar sesión es opcional: toda la app funciona sin cuenta. Puedes entrar con tu cuenta
+    de Google o crear una con tu correo y una contraseña. La app usa el inicio de sesión de
+    Google y Firebase Authentication para identificarte, y Cloud Firestore para guardar tus datos. Ambos son servicios de
     Google LLC; los datos se guardan en servidores de Google en Santiago de Chile
     (región southamerica-west1).
   </p>
   <table>
     <tr><th>Dato</th><th>Para qué</th></tr>
     <tr>
-      <td>Nombre y correo de tu cuenta de Google, y un identificador de usuario de Firebase</td>
+      <td>Tu nombre y tu correo (los de tu cuenta de Google o los que escribas al registrarte), y
+        un identificador de usuario de Firebase</td>
       <td>Iniciar sesión, mostrar tu perfil y saber qué datos son tuyos.</td>
     </tr>
     <tr>
@@ -95,6 +96,16 @@
     <tr>
       <td>Nombre y apellido que escribas en tu perfil</td>
       <td>Mostrarlos en la app.</td>
+    </tr>
+    <tr>
+      <td>Tu edad en años. La pedimos al registrarte con correo; si entras con Google es
+        opcional</td>
+      <td>Comprobar que tienes al menos 13 años. Solo la ves tú, en tu perfil.</td>
+    </tr>
+    <tr>
+      <td>Tu contraseña, si te registras con correo</td>
+      <td>Entrar a tu cuenta. Firebase la guarda cifrada de forma que nadie, tampoco
+        nosotros, puede leerla.</td>
     </tr>
     <tr>
       <td>Tus playlists (nombre y, de cada canción, el título, el canal, la miniatura, la
@@ -115,6 +126,16 @@
     YouTube, a tu Gmail, a tu Drive ni a tus contactos.
   </p>
   <p>
+    Si te registras con correo, te enviamos un mensaje para confirmar que es tuyo. Hasta que
+    lo confirmes solo se guarda tu perfil: tus playlists y favoritas se quedan en tu
+    teléfono.
+  </p>
+  <p>
+    Para evitar abusos, la app puede usar Firebase App Check y Google Play Integrity, que
+    comprueban que es la app original instalada desde Google Play. Para eso Google recibe
+    datos técnicos de la app y del teléfono.
+  </p>
+  <p>
     Si cierras sesión, los datos siguen guardados en tu cuenta para cuando vuelvas, y la
     app te pregunta si también los quita de ese teléfono.
   </p>
@@ -131,7 +152,9 @@
       app cargue más rápido y funcione con mala conexión.</li>
   </ul>
   <p>
-    Esta información no sale de tu dispositivo, salvo lo indicado en la sección 2. Se borra
+    No recibimos esta información, salvo lo indicado en la sección 2. Si tienes activada la
+    copia de seguridad de Android, tu teléfono puede guardar tus ajustes, favoritas y
+    playlists en tu cuenta de Google; puedes desactivarla en los ajustes de Android. Se borra
     si desinstalas la app o si borras sus datos desde los ajustes de Android.
   </p>
 
@@ -142,12 +165,12 @@
   </p>
   <ol>
     <li><strong>Desde la app:</strong> Ajustes → tu nombre (Mi cuenta) → <em>Eliminar
-      cuenta</em> → confirma. Se borran al instante tu perfil, tu foto, tus playlists y tus
+      cuenta</em> → confirma con tu cuenta de Google o tu contraseña. Se borran al instante tu perfil, tu foto, tus playlists y tus
       favoritas guardadas en la nube, y tu cuenta de Auralis. Lo que está en tu teléfono se
       queda hasta que desinstales la app o borres sus datos.</li>
     <li><strong>Sin la app:</strong> escribe a
       <a href="mailto:abel.reynago@gmail.com?subject=Eliminar%20cuenta%20de%20Auralis">abel.reynago@gmail.com</a>
-      con el asunto «Eliminar cuenta de Auralis» desde el correo de tu cuenta de Google.
+      con el asunto «Eliminar cuenta de Auralis» desde el correo de tu cuenta.
       Borraremos la cuenta y todos sus datos en un máximo de 30 días y te avisaremos.</li>
   </ol>
   <p>
@@ -167,7 +190,10 @@
     <li><strong>Los servidores de cada emisora</strong> y los sitios que alojan sus
       logos, cuando escuchas una radio o ves su logo.</li>
     <li><strong>YouTube</strong> (Google), para buscar y escuchar música (sección 6).</li>
-    <li><strong>Firebase</strong> (Google), solo si inicias sesión (sección 2).</li>
+    <li><strong>Firebase</strong> (Google), para tu cuenta si inicias sesión y para comprobar
+      que la app es la original (sección 2).</li>
+    <li><strong>Cloudflare</strong>, donde está el servidor de Auralis por el que puede pasar
+      la búsqueda de música (sección 6).</li>
   </ul>
   <p>
     Como ocurre con cualquier conexión a internet, estos servicios reciben datos técnicos
@@ -195,8 +221,10 @@
   <ul>
     <li><strong>Al buscar:</strong> la app envía a la API de datos de YouTube el texto que
       escribiste, el código del país de las radios y el idioma de la app, junto con la
-      identificación de la app (su nombre de paquete y la huella de su firma). No envía tu
-      nombre, tu correo ni tu cuenta.</li>
+      identificación de la app (su nombre de paquete y la huella de su firma). La búsqueda
+      puede pasar antes por un servidor de Auralis en Cloudflare, que guarda los resultados
+      hasta 30 días para no repetirla y, por un día, una cuenta de las búsquedas de cada
+      conexión sin guardar su dirección IP. No envía tu nombre, tu correo ni tu cuenta.</li>
     <li><strong>Al escuchar:</strong> el video se reproduce dentro de la app con el
       reproductor de YouTube. YouTube puede guardar cookies o tecnologías parecidas en el
       reproductor, registrar lo que se reproduce y mostrar anuncios, según sus propias

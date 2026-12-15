@@ -61,3 +61,9 @@ youtube_api.json
 # Datos de Firebase de la app (ver firebase_config.example.json)
 firebase_config.json
 android/app/google-services.json
+
+# Pruebas de las reglas y servidor
+node_modules/
+.wrangler/
+.dev.vars
+*-debug.log

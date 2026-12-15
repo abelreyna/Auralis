@@ -3,7 +3,7 @@ description: "Auralis: radios del Perú en vivo y música de YouTube en playlist
 publish_to: 'none'
 
 # versionName+versionCode (Android) / CFBundleShortVersionString+CFBundleVersion (iOS)
-version: 2.0.1+4
+version: 2.1.0+5
 
 environment:
   sdk: ^3.14.0
@@ -42,6 +42,8 @@ dependencies:
   cloud_firestore: ^7.2.0
   google_sign_in: ^7.2.0
   image_picker: ^1.2.4
+  path_provider: ^2.1.6
+  firebase_app_check: 0.5.3
 
 dev_dependencies:
   flutter_test:

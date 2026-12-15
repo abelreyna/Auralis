@@ -6,6 +6,7 @@ import '../../core/theme.dart';
 import '../../l10n/l10n.dart';
 import '../../providers/account_provider.dart';
 import '../../services/account_service.dart';
+import '../screens/email_account_screen.dart';
 import '../screens/profile_screen.dart';
 import '../shell/shell_controller.dart';
 import 'glass.dart';
@@ -67,7 +68,7 @@ class AccountButton extends StatelessWidget {
     return IconButton(
       tooltip: account.isSignedIn
           ? context.l10n.myAccount
-          : context.l10n.signInWithGoogle,
+          : context.l10n.signIn,
       onPressed: () => openAccount(context),
       icon: account.isSignedIn
           ? const AccountAvatar(radius: 15)
@@ -90,7 +91,7 @@ Future<void> openAccount(BuildContext context) async {
   }
 }
 
-/// Hoja con los beneficios de la cuenta y «Continuar con Google».
+/// Hoja con los beneficios de la cuenta y las formas de iniciar sesión.
 Future<void> showSignInSheet(BuildContext context) {
   return showModalBottomSheet<void>(
     context: context,
@@ -109,6 +110,19 @@ Future<void> showSignInSheet(BuildContext context) {
   );
 }
 
+/// Aviso de cada error de la cuenta.
+String accountErrorText(AppLocalizations l10n, AccountError error) =>
+    switch (error) {
+      AccountError.network => l10n.signInNetworkError,
+      AccountError.configuration => l10n.signInConfigError,
+      AccountError.wrongCredentials => l10n.wrongCredentials,
+      AccountError.emailInUse => l10n.emailInUse,
+      AccountError.weakPassword => l10n.weakPassword,
+      AccountError.tooManyAttempts => l10n.tooManyAttempts,
+      AccountError.cancelled ||
+      AccountError.unknown => l10n.accountActionFailed,
+    };
+
 /// Inicia sesión con Google y avisa cómo terminó. Devuelve `true` si se
 /// inició.
 Future<bool> signInWithGoogle(BuildContext context) async {
@@ -126,13 +140,7 @@ Future<bool> signInWithGoogle(BuildContext context) async {
     return signedIn;
   } on AccountException catch (error) {
     messenger.showSnackBar(
-      SnackBar(
-        content: Text(switch (error.reason) {
-          AccountError.network => l10n.signInNetworkError,
-          AccountError.configuration => l10n.signInConfigError,
-          AccountError.unknown => l10n.accountActionFailed,
-        }),
-      ),
+      SnackBar(content: Text(accountErrorText(l10n, error.reason))),
     );
     return false;
   } on Object {
@@ -180,6 +188,45 @@ class GoogleSignInButton extends StatelessWidget {
   }
 }
 
+/// Botón «Continuar con correo»: crear una cuenta o entrar con ella.
+class EmailSignInButton extends StatelessWidget {
+  const EmailSignInButton({super.key, this.onSignedIn});
+
+  final VoidCallback? onSignedIn;
+
+  @override
+  Widget build(BuildContext context) {
+    final busy = context.select<AccountProvider, bool>((a) => a.busy);
+    final glass = context.glass;
+    return SizedBox(
+      width: double.infinity,
+      child: OutlinedButton.icon(
+        style: OutlinedButton.styleFrom(
+          foregroundColor: glass.textPrimary,
+          padding: const EdgeInsets.symmetric(vertical: 14),
+          shape: const StadiumBorder(),
+        ),
+        onPressed: busy
+            ? null
+            : () async {
+                final signedIn =
+                    await Navigator.of(context, rootNavigator: true).push<bool>(
+                      MaterialPageRoute(
+                        builder: (_) => const EmailAccountScreen(),
+                      ),
+                    );
+                if (signedIn ?? false) onSignedIn?.call();
+              },
+        icon: const Icon(Icons.mail_outline_rounded),
+        label: Text(
+          context.l10n.continueWithEmail,
+          style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 15),
+        ),
+      ),
+    );
+  }
+}
+
 /// La «G» de Google en sus cuatro colores.
 class _GoogleMark extends StatelessWidget {
   const _GoogleMark();
@@ -206,7 +253,7 @@ class _GoogleMark extends StatelessWidget {
   }
 }
 
-/// Invitación a iniciar sesión: beneficios y «Continuar con Google».
+/// Invitación a iniciar sesión: beneficios, y Google o correo.
 class SignInCard extends StatelessWidget {
   const SignInCard({super.key, this.onSignedIn, this.framed = true});
 
@@ -252,6 +299,8 @@ class SignInCard extends StatelessWidget {
           ),
           const SizedBox(height: 16),
           GoogleSignInButton(onSignedIn: onSignedIn),
+          const SizedBox(height: 10),
+          EmailSignInButton(onSignedIn: onSignedIn),
         ],
       ),
     );

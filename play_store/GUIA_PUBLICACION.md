@@ -265,12 +265,12 @@ La cuenta es **opcional**: toda la app funciona sin iniciar sesión. Con «Conti
 
 En Google Cloud (proyecto `auralis-7a283`) → **APIs y servicios → Credenciales → Android key (auto created by Firebase)**:
 - **Restricciones de aplicaciones → Apps para Android:** `com.radiosperumix.app` con las huellas SHA-1 de la tabla.
-- **Restricciones de API:** Identity Toolkit API, Token Service API, Cloud Firestore API y Firebase Installations API.
+- **Restricciones de API:** Identity Toolkit API, Token Service API, Cloud Firestore API, Firebase Installations API y Firebase App Check API.
 
 ### 3. Compilar
 
 ```
-flutter build appbundle --release --dart-define-from-file=youtube_api.json --dart-define-from-file=firebase_config.json
+flutter build appbundle --release --dart-define-from-file=youtube_api.json --dart-define-from-file=firebase_config.json --obfuscate --split-debug-info=build/simbolos
 ```
 
 ### 4. 🔒 Cambios en «Contenido de la app»
@@ -327,9 +327,18 @@ Súbelo a YouTube como «No listado» y pega el enlace en **Contenido de la apli
 1. Sube el número de versión en `pubspec.yaml`, por ejemplo `version: 2.0.1+4`. El número después de `+` siempre debe aumentar. En Play, el nombre de la versión se escribe `2.0.1 (4)`.
 2. Genera el paquete con la clave de YouTube y la configuración de Firebase:
    ```
-   flutter build appbundle --release --dart-define-from-file=youtube_api.json --dart-define-from-file=firebase_config.json
+   flutter build appbundle --release --dart-define-from-file=youtube_api.json --dart-define-from-file=firebase_config.json --obfuscate --split-debug-info=build/simbolos
    ```
 3. Sube `build/app/outputs/bundle/release/app-release.aab` en Play Console.
+
+## Versión 2.1.0 (5): velocidad, registro con correo y seguridad
+
+Antes de enviarla a revisión:
+
+1. Sigue los pasos de [SEGURIDAD.md](SEGURIDAD.md), en orden.
+2. Lleva a `main` la política de privacidad y los Términos nuevos.
+3. En **Seguridad de los datos** agrega **Información personal → Otra información** (la edad): recopilada, no compartida, opcional, encriptada en tránsito; Funcionalidad de la app y Administración de la cuenta. En los métodos de creación de cuenta marca también **nombre de usuario y contraseña**.
+4. En **Acceso a la app** aclara que también se puede entrar con correo y contraseña, y que todo funciona sin cuenta.
 
 ## Riesgos a tener en cuenta
 

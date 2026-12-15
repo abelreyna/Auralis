@@ -591,10 +591,69 @@ class FakeAccountService implements AccountService {
     _users.add(null);
   }
 
+  /// Contraseña de cada correo registrado.
+  final Map<String, String> passwords = {};
+  bool emailConfirmed = false;
+  int verificationsSent = 0;
+  final List<String> resets = [];
+
+  AccountUser _emailUser(String email) => AccountUser(
+    uid: 'uid-$email',
+    email: email,
+    emailVerified: emailConfirmed,
+    usesPassword: true,
+  );
+
   @override
-  Future<void> deleteAccount() async {
+  Future<AccountUser> registerWithEmail({
+    required String email,
+    required String password,
+    required String displayName,
+  }) async {
+    if (signInError case final error?) throw error;
+    if (passwords.containsKey(email)) {
+      throw const AccountException(AccountError.emailInUse);
+    }
+    passwords[email] = password;
+    verificationsSent++;
+    // Como Firebase: avisa de la cuenta nueva antes de tener el nombre.
+    _users.add(_emailUser(email));
+    await Future<void>.delayed(Duration.zero);
+    return _current = _emailUser(email);
+  }
+
+  @override
+  Future<AccountUser> signInWithEmail({
+    required String email,
+    required String password,
+  }) async {
+    if (passwords[email] != password) {
+      throw const AccountException(AccountError.wrongCredentials);
+    }
+    return _current = _emailUser(email);
+  }
+
+  @override
+  Future<void> sendEmailVerification() async => verificationsSent++;
+
+  @override
+  Future<void> sendPasswordReset(String email) async => resets.add(email);
+
+  @override
+  Future<AccountUser?> reloadUser() async {
+    final user = _current;
+    return user == null || !user.usesPassword
+        ? user
+        : _current = _emailUser(user.email);
+  }
+
+  @override
+  Future<void> deleteAccount({String? password}) async {
     final user = _current;
     if (user == null) return;
+    if (user.usesPassword && passwords[user.email] != password) {
+      throw const AccountException(AccountError.wrongCredentials);
+    }
     profiles.remove(user.uid);
     libraries.remove(user.uid);
     _current = null;

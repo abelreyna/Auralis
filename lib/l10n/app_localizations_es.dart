@@ -725,7 +725,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get accountBenefits =>
-      'Inicia sesión con Google y tus playlists y radios favoritas se guardan en tu cuenta. Entra desde otro teléfono y las tendrás listas.';
+      'Inicia sesión y tus playlists y radios favoritas se guardan en tu cuenta. Entra desde otro teléfono y las tendrás listas.';
 
   @override
   String get syncSynced => 'Sincronizado';
@@ -839,7 +839,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get accountDataNote =>
-      'Guardamos tu nombre, correo, foto, playlists y radios favoritas solo para sincronizarlos entre tus teléfonos. Puedes eliminar tu cuenta cuando quieras.';
+      'Guardamos tu nombre, edad, correo, foto, playlists y radios favoritas solo para tu cuenta y para sincronizarlos entre tus teléfonos. Puedes eliminar tu cuenta cuando quieras.';
 
   @override
   String get accountPhoto => 'Foto de perfil';
@@ -877,11 +877,11 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get tourAccountBody =>
-      'Tu foto: aquí cambias tu foto y tu nombre, y ves que tus playlists y favoritas están guardadas en tu cuenta de Google.';
+      'Tu foto: aquí cambias tu foto y tu nombre, y ves que tus playlists y favoritas están guardadas en tu cuenta.';
 
   @override
   String get tourAccountSignedOutBody =>
-      'Aquí inicias sesión con Google para guardar tus playlists y favoritas en tu cuenta y tenerlas en cualquier teléfono.';
+      'Aquí inicias sesión con Google o con tu correo para guardar tus playlists y favoritas en tu cuenta y tenerlas en cualquier teléfono.';
 
   @override
   String get tourCountryTitle => 'País de las radios';
@@ -1061,11 +1061,11 @@ class AppLocalizationsEs extends AppLocalizations {
       'Para escuchar música mientras corres, caminas o llevas el celular en el bolsillo, usa el candado de Auralis y no el botón de bloqueo de tu celular: con la pantalla apagada, YouTube pausa la música. El candado está arriba del video, en el reproductor y en la ventana flotante. Bloquea la pantalla para que nada se toque por accidente y la música sigue sonando; la pantalla queda encendida con el brillo de tu celular. Para desbloquear, mantén presionado el candado.';
 
   @override
-  String get manualAccountTitle => 'Cuenta de Google';
+  String get manualAccountTitle => 'Tu cuenta';
 
   @override
   String get manualAccountBody =>
-      'Inicia sesión con Google para guardar tus playlists y radios favoritas en tu cuenta. En otro teléfono, entra con la misma cuenta y las tendrás listas. En Mi cuenta cambias tu foto y tu nombre, cierras sesión o eliminas la cuenta.';
+      'Inicia sesión con Google o crea una cuenta con tu correo para guardar tus playlists y radios favoritas. En otro teléfono, entra con la misma cuenta y las tendrás listas. En Mi cuenta cambias tu foto, tu nombre y tu edad, cierras sesión o eliminas la cuenta.';
 
   @override
   String get manualSettingsTitle => 'Ajustes';
@@ -1073,4 +1073,154 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get manualSettingsBody =>
       'Tema claro u oscuro, idioma, país de las radios, compartir la app, política de privacidad y Acerca de, con el contacto de soporte.';
+
+  @override
+  String get youtubeTooManySearches =>
+      'Ya hiciste muchas búsquedas nuevas hoy. Las que ya hiciste, tus playlists y los mixes siguen funcionando; mañana puedes buscar más.';
+
+  @override
+  String get signIn => 'Iniciar sesión';
+
+  @override
+  String get signUp => 'Crear cuenta';
+
+  @override
+  String get continueWithEmail => 'Continuar con correo';
+
+  @override
+  String get signUpSubtitle =>
+      'Completa tus datos. Te enviaremos un correo para confirmar que es tuyo.';
+
+  @override
+  String get signInSubtitle =>
+      'Entra con el correo y la contraseña de tu cuenta de Auralis.';
+
+  @override
+  String get age => 'Edad';
+
+  @override
+  String get password => 'Contraseña';
+
+  @override
+  String get confirmPassword => 'Repite la contraseña';
+
+  @override
+  String get passwordHint => 'Al menos 10 caracteres, con letras y números';
+
+  @override
+  String get showPassword => 'Mostrar contraseña';
+
+  @override
+  String get hidePassword => 'Ocultar contraseña';
+
+  @override
+  String get forgotPassword => 'Olvidé mi contraseña';
+
+  @override
+  String get passwordResetSent =>
+      'Si hay una cuenta con ese correo, te llegará un mensaje para cambiar la contraseña. Revisa también el correo no deseado.';
+
+  @override
+  String get haveAccount => 'Ya tengo cuenta';
+
+  @override
+  String get noAccountYet => 'Todavía no tengo cuenta';
+
+  @override
+  String get signUpLegal =>
+      'Al crear la cuenta aceptas los Términos del Servicio y la Política de privacidad.';
+
+  @override
+  String get termsOfService => 'Términos del Servicio';
+
+  @override
+  String get fieldRequired => 'Completa este campo';
+
+  @override
+  String get fieldNameTooShort => 'Escribe al menos 2 letras';
+
+  @override
+  String get fieldNameTooLong => 'Máximo 40 letras';
+
+  @override
+  String get fieldNameInvalid => 'Usa solo letras, sin números ni símbolos';
+
+  @override
+  String get fieldEmailInvalid =>
+      'Escribe un correo válido, como nombre@correo.com';
+
+  @override
+  String get fieldAgeInvalid => 'Escribe tu edad en años, solo con números';
+
+  @override
+  String get fieldAgeTooYoung => 'Debes tener al menos 13 años';
+
+  @override
+  String get fieldPasswordTooShort => 'Usa al menos 10 caracteres';
+
+  @override
+  String get fieldPasswordTooLong => 'Máximo 128 caracteres';
+
+  @override
+  String get fieldPasswordNeedsBoth => 'Combina letras y números';
+
+  @override
+  String get fieldPasswordTooEasy =>
+      'Es fácil de adivinar. No uses tu nombre, tu correo ni series como 12345';
+
+  @override
+  String get fieldPasswordsDiffer => 'Las contraseñas no son iguales';
+
+  @override
+  String get wrongCredentials => 'El correo o la contraseña no son correctos.';
+
+  @override
+  String get emailInUse =>
+      'No se pudo crear la cuenta con ese correo. Si ya tienes una, inicia sesión o usa Google.';
+
+  @override
+  String get weakPassword => 'Elige una contraseña más difícil de adivinar.';
+
+  @override
+  String get tooManyAttempts =>
+      'Demasiados intentos. Espera unos minutos y vuelve a probar.';
+
+  @override
+  String get emailSignInUnavailable =>
+      'El registro con correo todavía no está disponible. Usa Google mientras tanto.';
+
+  @override
+  String get verifyEmailTitle => 'Confirma tu correo';
+
+  @override
+  String get verifyEmailBody =>
+      'Abre el enlace que te enviamos. Hasta entonces, tus playlists y favoritas se quedan solo en este teléfono.';
+
+  @override
+  String get verifyEmailDone => 'Ya lo confirmé';
+
+  @override
+  String get verifyEmailResend => 'Enviar otra vez';
+
+  @override
+  String get verifyEmailSent =>
+      'Te enviamos otro correo. Revisa también el correo no deseado.';
+
+  @override
+  String get verifyEmailWait => 'Espera un minuto antes de pedir otro correo.';
+
+  @override
+  String get verifyEmailPending =>
+      'Todavía no está confirmado. Abre el enlace del correo y vuelve a probar.';
+
+  @override
+  String get verifyEmailConfirmed =>
+      'Correo confirmado. Tus playlists y favoritas ya se guardan en tu cuenta.';
+
+  @override
+  String get syncFull =>
+      'Tu biblioteca es muy grande para la cuenta. Quita algunas canciones o playlists para volver a sincronizar.';
+
+  @override
+  String get deleteAccountPassword => 'Escribe tu contraseña para confirmar';
 }

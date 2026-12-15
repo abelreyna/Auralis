@@ -191,7 +191,7 @@ void main() {
     await account.signIn();
     await settle();
 
-    await account.updateName(firstName: '  Anita  ', lastName: 'Quispe');
+    await account.updateProfile(firstName: '  Anita  ', lastName: 'Quispe');
     expect(account.displayName, 'Anita Quispe');
     expect(cloud.profiles['uid-ana']!.firstName, 'Anita');
 
@@ -254,5 +254,111 @@ void main() {
     expect(cloud.profiles, isEmpty);
     // Lo del teléfono se queda.
     expect(music.playlists, hasLength(1));
+  });
+
+  group('cuenta con correo', () {
+    Future<void> register() => account.register(
+      firstName: ' Ana  María ',
+      lastName: 'Quispe',
+      email: ' Ana@Example.com ',
+      age: 28,
+      password: 'lluvia7verde',
+    );
+
+    test('guarda el perfil completo y espera la confirmación', () async {
+      await music.createPlaylist('Fiesta', firstSong: _songA);
+      await register();
+      await settle();
+      const uid = 'uid-ana@example.com';
+      expect(account.isSignedIn, isTrue);
+      expect(account.needsVerification, isTrue);
+      expect(account.syncStatus, SyncStatus.unverified);
+      final saved = cloud.profiles[uid]!;
+      expect(
+        (saved.firstName, saved.lastName, saved.age),
+        ('Ana María', 'Quispe', 28),
+      );
+      // Nada de la biblioteca sube hasta confirmar el correo.
+      expect(cloud.libraries, isEmpty);
+      await music.createPlaylist('Otra', firstSong: _songB);
+      await settle();
+      expect(cloud.libraries, isEmpty);
+
+      expect(await account.checkVerification(), isFalse);
+      cloud.emailConfirmed = true;
+      expect(await account.checkVerification(), isTrue);
+      await settle();
+      expect(account.syncStatus, SyncStatus.synced);
+      expect(
+        CloudLibrary.decode(cloud.libraries[uid])!.playlists,
+        hasLength(2),
+      );
+      expect(account.profile.age, 28);
+    });
+
+    test('un dato falso no llega al servidor', () async {
+      Future<void> attempt({
+        String firstName = 'Ana',
+        String email = 'ana@example.com',
+        int age = 28,
+        String password = 'lluvia7verde',
+      }) => account.register(
+        firstName: firstName,
+        lastName: 'Quispe',
+        email: email,
+        age: age,
+        password: password,
+      );
+      await expectLater(attempt(firstName: '123'), throwsArgumentError);
+      await expectLater(attempt(email: 'ana'), throwsArgumentError);
+      await expectLater(attempt(age: 5), throwsArgumentError);
+      await expectLater(attempt(password: 'quispe12345'), throwsArgumentError);
+      expect(cloud.passwords, isEmpty);
+      expect(account.busy, isFalse);
+    });
+
+    test('el mensaje de confirmación no se puede pedir sin parar', () async {
+      await register();
+      for (var i = 0; i < 20; i++) {
+        await account.resendVerification();
+      }
+      expect(cloud.verificationsSent, 1);
+    });
+
+    test('para eliminarla hace falta la contraseña', () async {
+      cloud.emailConfirmed = true;
+      await register();
+      await settle();
+      await expectLater(
+        account.deleteAccount(password: 'otra'),
+        throwsA(isA<AccountException>()),
+      );
+      expect(account.isSignedIn, isTrue);
+      expect(cloud.profiles, isNotEmpty);
+      await account.deleteAccount(password: 'lluvia7verde');
+      expect(account.isSignedIn, isFalse);
+      expect(cloud.profiles, isEmpty);
+    });
+  });
+
+  test('una biblioteca que no cabe en la cuenta no se sube', () async {
+    await account.signIn();
+    await settle();
+    final uploads = cloud.libraryUploads;
+    await music.replacePlaylists([
+      for (var p = 0; p < 20; p++)
+        Playlist(
+          id: 'p$p',
+          name: 'P$p',
+          songs: [
+            for (var i = 0; i < 1000; i++)
+              Song(videoId: 'v${p}_$i', title: 'Canción $i', artist: 'Artista'),
+          ],
+        ),
+    ]);
+    music.onLibraryChanged!();
+    await settle();
+    expect(account.syncStatus, SyncStatus.full);
+    expect(cloud.libraryUploads, uploads);
   });
 }

@@ -1,0 +1,32 @@
+# Servidor de Auralis
+
+Busca canciones en YouTube para la app. La clave de YouTube queda aquí, como secreto: no va dentro de la app, de donde cualquiera podría sacarla.
+
+Qué hace:
+
+- **Caché para todos:** si 5000 personas buscan lo mismo, se gasta una sola búsqueda. Dura 7 días (3 en los mixes).
+- **Límites:** 60 peticiones por minuto y 100 consultas nuevas al día por conexión, y un tope diario de unidades de YouTube para todos (`DAILY_UNITS`).
+- **Solo la app:** comprueba Firebase App Check. Sin esa prueba responde 401.
+- Solo acepta dos consultas (`/v1/search` y `/v1/playlist`), con datos comprobados. No sirve para pedir otra cosa con la clave.
+- No guarda quién buscó ni su dirección IP.
+
+Pruebas, que incluyen ataques simulados: `npm test`.
+
+## Publicarlo (gratis, en Cloudflare)
+
+1. Crea una cuenta en <https://dash.cloudflare.com/sign-up>. El plan gratuito alcanza: 100 000 peticiones al día.
+2. En [`wrangler.jsonc`](wrangler.jsonc) escribe `FIREBASE_PROJECT_NUMBER` (Firebase → Configuración del proyecto → Número del proyecto) y `FIREBASE_APP_ID` (la misma que `FIREBASE_APP_ID` de `firebase_config.json`).
+3. Crea una **clave nueva** de YouTube en Google Cloud → APIs y servicios → Credenciales, y restríngela a **YouTube Data API v3**. La de la app no sirve: está limitada a Android.
+4. En esta carpeta:
+   ```
+   npx wrangler login
+   ```
+   ```
+   npx wrangler deploy
+   ```
+   ```
+   npx wrangler secret put YOUTUBE_API_KEY
+   ```
+   El último pide la clave: pégala ahí, no en un archivo.
+5. Copia la dirección que muestra (`https://auralis.….workers.dev`) en `YOUTUBE_PROXY_URL` de `youtube_api.json`, deja `YOUTUBE_API_KEY` vacía y compila la app.
+6. Cuando casi nadie use las versiones 2.0.x, borra la clave vieja en Google Cloud.

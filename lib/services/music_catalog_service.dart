@@ -13,12 +13,14 @@ class MusicCatalogService {
     required this._storage,
     http.Client? client,
     AssetBundle? bundle,
+    this._clock = DateTime.now,
   }) : _client = client ?? http.Client(),
        _bundle = bundle ?? rootBundle;
 
   final StorageService _storage;
   final http.Client _client;
   final AssetBundle _bundle;
+  final DateTime Function() _clock;
 
   Future<List<MusicMix>> loadMixes() async {
     final (mixes, _) = await loadJsonWithFallback(
@@ -26,8 +28,10 @@ class MusicCatalogService {
       bundle: _bundle,
       url: AppConstants.musicCatalogUrl,
       assetPath: AppConstants.musicCatalogAssetPath,
-      cached: _storage.getMusicCatalogCache(),
-      saveCache: _storage.saveMusicCatalogCache,
+      cache: _storage.cache,
+      cacheKey: AppConstants.musicCatalogCacheKey,
+      freshFor: AppConstants.catalogCacheTtl,
+      clock: _clock,
       parse: parseMixesJson,
       isUsable: (mixes) => mixes.isNotEmpty,
     );

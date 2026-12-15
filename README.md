@@ -21,7 +21,8 @@ La especificación completa está en [documentacion_proyecto_radio.md](documenta
 - **Búsqueda por voz:** el micrófono de cada buscador abre el reconocimiento de voz del teléfono; lo dicho se escribe y se busca solo. Mientras se habla, la radio o la música se pausan. La app no graba audio ni pide el permiso de micrófono.
 - **Inicio y Buscar sin repetirse:** Inicio es para escuchar (Radios en Vivo y todas las emisoras del país). Buscar es para encontrar: el buscador, los géneros de radio (tarjetas con el brillo de cada género), las regiones y las radios escuchadas hace poco. Buscar está solo en la barra de abajo.
 - **Mis favoritos:** en modo Radios, la tercera pestaña es «Favoritos» con las radios guardadas con el corazón; en modo Música es «Mi Mix».
-- **Cuenta de Google (opcional, Firebase):**
+- **Cuenta (opcional, Firebase), con Google o con correo:**
+  - El registro con correo pide nombre, apellido, edad, correo y contraseña; cada campo se comprueba (`lib/core/validators.dart`) y hay que confirmar el correo para sincronizar.
   - «Continuar con Google» guarda las playlists y las radios favoritas en la nube y las sincroniza entre teléfonos. Al iniciar sesión se juntan las de la cuenta con las del teléfono sin perder nada; después cada cambio se sube a los pocos segundos y los de otros teléfonos llegan solos.
   - **Mi cuenta:** foto de Google o una de la galería (selector de fotos de Android, sin permisos), nombre y apellido editables, correo, «Miembro desde», estado de la sincronización, cerrar sesión (con la opción de quitar los datos del teléfono) y eliminar la cuenta.
   - Sin `firebase_config.json` al compilar, la app funciona igual pero sin cuenta.
@@ -60,10 +61,10 @@ flutter run --dart-define-from-file=youtube_api.json --dart-define-from-file=fir
 
 Ninguno de los dos archivos **se sube a GitHub**:
 
-- `youtube_api.json` guarda la clave de la API de YouTube. Cópialo de [`youtube_api.example.json`](youtube_api.example.json); los pasos para crear la clave están en la [guía de publicación](play_store/GUIA_PUBLICACION.md). Sin clave, la app funciona, pero la búsqueda de música muestra «Búsqueda no disponible».
-- `firebase_config.json` guarda los datos del proyecto de Firebase (`auralis-7a283`) para la cuenta de Google. Cópialo de [`firebase_config.example.json`](firebase_config.example.json) y llénalo con los valores de la consola de Firebase (Configuración del proyecto → app de Android) y el ID de cliente web de OAuth. Sin él, la app funciona sin cuenta.
+- `youtube_api.json` guarda la clave de la API de YouTube o, mejor, la dirección del servidor propio ([`server/`](server/README.md)) en `YOUTUBE_PROXY_URL`: así la clave no va dentro de la app. Cópialo de [`youtube_api.example.json`](youtube_api.example.json); los pasos para crear la clave están en la [guía de publicación](play_store/GUIA_PUBLICACION.md). Sin clave, la app funciona, pero la búsqueda de música muestra «Búsqueda no disponible».
+- `firebase_config.json` guarda los datos del proyecto de Firebase (`auralis-7a283`) para las cuentas. Con `"FIREBASE_APP_CHECK": "true"` activa App Check (ver [seguridad](play_store/SEGURIDAD.md)). Cópialo de [`firebase_config.example.json`](firebase_config.example.json) y llénalo con los valores de la consola de Firebase (Configuración del proyecto → app de Android) y el ID de cliente web de OAuth. Sin él, la app funciona sin cuenta.
 
-Las reglas de seguridad de Firestore están en [`firestore.rules`](firestore.rules): cada usuario solo lee y escribe `users/{uid}` (perfil) y `users/{uid}/library/main` (playlists y favoritas). Si cambian, publícalas en la consola de Firebase → Firestore → Reglas.
+Las reglas de seguridad de Firestore están en [`firestore.rules`](firestore.rules): cada usuario solo lee y escribe `users/{uid}` (perfil) y `users/{uid}/library/main` (playlists y favoritas). Si cambian, publícalas en la consola de Firebase → Firestore → Reglas. Sus pruebas: `npm install` y `npm test` en `tool/reglas` (necesita Java).
 
 Pruebas y análisis estático:
 
@@ -147,7 +148,7 @@ Sin clave de YouTube, sin cupo o sin conexión con la API, el mix suena igual: u
 - **Firma:** `tool/crear_clave_subida.ps1` crea la clave de subida en `C:\Users\ADMIN\keys\` y escribe `android/key.properties`. Ninguno de los dos se sube a GitHub. Sin `key.properties`, la versión de release se firma con la clave de depuración.
 - **Paquete para Play:**
   ```bash
-  flutter build appbundle --release --dart-define-from-file=youtube_api.json --dart-define-from-file=firebase_config.json
+  flutter build appbundle --release --dart-define-from-file=youtube_api.json --dart-define-from-file=firebase_config.json --obfuscate --split-debug-info=build/simbolos
   ```
   El archivo queda en `build/app/outputs/bundle/release/app-release.aab`.
 - **Ícono y pantalla de carga:** `tool/generar_graficos.ps1` dibuja las imágenes. Después, `dart run flutter_launcher_icons` y `dart run flutter_native_splash:create` las aplican a Android e iOS.

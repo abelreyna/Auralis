@@ -1,12 +1,59 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    // Cada usuario de Auralis solo puede leer y escribir sus propios datos:
-    // users/{uid} (perfil) y users/{uid}/library/main (playlists y favoritas).
+    // Cada usuario de Auralis solo puede leer y escribir sus propios datos, y
+    // solo con la forma que la app usa:
+    //   users/{uid}               perfil
+    //   users/{uid}/library/main  playlists y radios favoritas
+    // Todo lo demás está prohibido. Se prueban con `npm test` en tool/reglas.
+
+    function isOwner(uid) {
+      return request.auth != null && request.auth.uid == uid;
+    }
+
+    // Quien se registra con correo debe confirmar que es suyo.
+    function hasVerifiedEmail() {
+      return request.auth.token.email_verified == true;
+    }
+
+    function isText(value, max) {
+      return value is string && value.size() <= max;
+    }
+
+    function validProfile(data) {
+      return data.keys().hasOnly(['firstName', 'lastName', 'age', 'customPhoto',
+                                  'email', 'googlePhotoUrl', 'updatedAt'])
+        && data.keys().hasAll(['firstName', 'lastName', 'email', 'updatedAt'])
+        // Hasta la 2.0.1 el nombre de Google se guardaba sin recortar.
+        && isText(data.firstName, 100)
+        && isText(data.lastName, 100)
+        && (!('age' in data)
+            || (data.age is int && data.age >= 13 && data.age <= 120))
+        && data.email == request.auth.token.email
+        && (data.get('customPhoto', null) == null
+            || isText(data.customPhoto, 400000))
+        && (data.get('googlePhotoUrl', null) == null
+            || (isText(data.googlePhotoUrl, 2048)
+                && data.googlePhotoUrl.matches('https://.*')))
+        && data.updatedAt == request.time;
+    }
+
+    function validLibrary(data) {
+      return data.keys().hasOnly(['data', 'schema', 'updatedAt'])
+        && data.keys().hasAll(['data', 'schema', 'updatedAt'])
+        && isText(data.data, 950000)
+        && data.schema == 1
+        && data.updatedAt == request.time;
+    }
+
     match /users/{uid} {
-      allow read, write: if request.auth != null && request.auth.uid == uid;
-      match /{document=**} {
-        allow read, write: if request.auth != null && request.auth.uid == uid;
+      allow get, delete: if isOwner(uid);
+      allow create, update: if isOwner(uid) && validProfile(request.resource.data);
+
+      match /library/main {
+        allow get, delete: if isOwner(uid);
+        allow create, update: if isOwner(uid) && hasVerifiedEmail()
+          && validLibrary(request.resource.data);
       }
     }
   }

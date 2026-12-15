@@ -161,7 +161,7 @@ class _RadiosHome extends StatelessWidget {
                     title: l10n.stationsLoadError,
                     message: l10n.checkConnection,
                     actionLabel: l10n.retry,
-                    onAction: provider.loadStations,
+                    onAction: provider.refreshStations,
                   ),
           ),
         ],
@@ -172,7 +172,7 @@ class _RadiosHome extends StatelessWidget {
     // cambian.
     final stations = provider.stations;
     return RefreshIndicator(
-      onRefresh: provider.loadStations,
+      onRefresh: provider.refreshStations,
       child: CustomScrollView(
         slivers: [
           // Arriba: el mini reproductor no tapa de qué país es la sorpresa.

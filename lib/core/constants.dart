@@ -13,7 +13,7 @@ abstract final class AppConstants {
   static const String logoAssetPath = 'assets/images/auralis_logo.png';
 
   /// Debe coincidir con `version` de `pubspec.yaml`.
-  static const String appVersion = '2.0.1';
+  static const String appVersion = '2.1.0';
 
   /// Versión del recorrido guiado. Se sube cuando se agregan pasos: quien ya
   /// vio uno anterior ve solo los pasos nuevos (los de `TourStep.since` mayor
@@ -58,7 +58,26 @@ abstract final class AppConstants {
   /// Las playlists de los mixes cambian poco: se guardan 3 días.
   static const Duration youtubePlaylistCacheTtl = Duration(days: 3);
   static const int youtubeSearchResults = 20;
-  static const int youtubeCacheEntries = 100;
+
+  /// Búsquedas nuevas al día desde un teléfono (las guardadas no cuentan). El
+  /// cupo gratuito alcanza para unas 100 entre todos los usuarios: así uno
+  /// solo no puede gastarlo.
+  static const int youtubeSearchesPerDay = 20;
+
+  /// Servidor propio que busca en YouTube (carpeta `server/`). Con él la clave
+  /// de YouTube no va dentro de la app. Se pasa al compilar, igual que la
+  /// clave; si está vacío, la app consulta a YouTube directamente.
+  static const String youtubeProxyUrl = String.fromEnvironment(
+    'YOUTUBE_PROXY_URL',
+  );
+
+  /// Límites de lo que se guarda en la cuenta.
+  static const int maxPlaylists = 200;
+  static const int maxSongsPerPlaylist = 1000;
+  static const int maxFavorites = 1000;
+
+  /// Firestore no acepta documentos de más de 1 MiB.
+  static const int maxLibraryBytes = 900 * 1024;
 
   /// Canciones que entran en un mix: se descartan avances y cortos, y
   /// también los mixes y conciertos de una hora, que suelen estar bloqueados.
@@ -96,6 +115,19 @@ abstract final class AppConstants {
 
   /// Emisoras que trae una búsqueda por nombre en el catálogo completo.
   static const int radioBrowserSearchLimit = 100;
+
+  /// Tope de emisoras de un país en memoria. El país con más radios tiene unas
+  /// 12 000.
+  static const int maxStationsInMemory = 20000;
+
+  /// Los catálogos guardados se usan sin ir a internet durante este tiempo. Al
+  /// deslizar hacia abajo siempre se descargan de nuevo.
+  static const Duration catalogCacheTtl = Duration(hours: 6);
+  static const Duration stationSearchCacheTtl = Duration(days: 1);
+
+  static const String curatedCacheKey = 'catalogo-curado';
+  static const String musicCatalogCacheKey = 'catalogo-musica';
+  static const String countriesCacheKey = 'paises';
 
   /// Formulario público de Radio Browser para agregar una emisora.
   static const String addStationUrl = 'https://www.radio-browser.info/add';
@@ -146,6 +178,9 @@ abstract final class AppConstants {
   /// Google Play exige enlazarla en la ficha y dentro de la app.
   static const String privacyPolicyUrl =
       'https://abelreyna.github.io/Auralis/privacidad.html';
+
+  static const String termsUrl =
+      'https://abelreyna.github.io/Auralis/terminos.html';
 
   /// Esquema propio: `auralis://station/<id>` abre la app y reproduce la
   /// emisora indicada.
