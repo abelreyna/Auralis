@@ -28,7 +28,7 @@ class CountryButton extends StatelessWidget {
         excludeSemantics: true,
         child: GlassPanel(
           radius: 18,
-          onTap: () => showCountryPicker(context),
+          onTap: () => showCountryPicker(context, explore: true),
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 170),
             child: Padding(
@@ -66,8 +66,10 @@ class CountryButton extends StatelessWidget {
 }
 
 /// Selector del país de las radios: «Automático» (el país del teléfono) o
-/// cualquier país con radios, con buscador.
-Future<void> showCountryPicker(BuildContext context) {
+/// cualquier país con radios, con buscador. Con [explore] (el botón de Inicio)
+/// el país es solo para esta vez; sin él (Ajustes) es el país del usuario, con
+/// el que siempre abre la app.
+Future<void> showCountryPicker(BuildContext context, {bool explore = false}) {
   final radio = context.read<RadioProvider>();
   radio.loadCountries();
   return showModalBottomSheet<void>(
@@ -78,13 +80,15 @@ Future<void> showCountryPicker(BuildContext context) {
     useSafeArea: true,
     builder: (_) => ChangeNotifierProvider<RadioProvider>.value(
       value: radio,
-      child: const _CountryPickerSheet(),
+      child: _CountryPickerSheet(explore: explore),
     ),
   );
 }
 
 class _CountryPickerSheet extends StatefulWidget {
-  const _CountryPickerSheet();
+  const _CountryPickerSheet({required this.explore});
+
+  final bool explore;
 
   @override
   State<_CountryPickerSheet> createState() => _CountryPickerSheetState();
@@ -95,7 +99,8 @@ class _CountryPickerSheetState extends State<_CountryPickerSheet> {
 
   void _choose(String? code) {
     Navigator.of(context).pop();
-    context.read<RadioProvider>().setCountry(code);
+    final radio = context.read<RadioProvider>();
+    widget.explore ? radio.exploreCountry(code) : radio.setCountry(code);
   }
 
   @override
@@ -103,13 +108,19 @@ class _CountryPickerSheetState extends State<_CountryPickerSheet> {
     final l10n = context.l10n;
     final radio = context.watch<RadioProvider>();
     final detected = radio.detectedCountry;
-    final choice = radio.countryChoice;
+    final explore = widget.explore;
+    final home = radio.homeCountryCode;
+    final choice = !explore
+        ? radio.countryChoice
+        : radio.countryCode == home
+        ? null
+        : radio.countryCode;
 
     // El país actual siempre aparece, aunque no se haya podido bajar la lista.
     final byCode = {
       for (final country in radio.countries) country.code: country,
     };
-    for (final code in [radio.countryCode, ?detected]) {
+    for (final code in [radio.countryCode, home, ?detected]) {
       byCode.putIfAbsent(
         code,
         () => RadioCountry(code: code, name: code, stationCount: 0),
@@ -153,6 +164,15 @@ class _CountryPickerSheetState extends State<_CountryPickerSheet> {
               style: Theme.of(context).textTheme.titleLarge,
             ),
           ),
+          if (!explore)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(20, 0, 20, 12),
+              child: Text(
+                l10n.homeCountryHint,
+                textAlign: TextAlign.center,
+                style: TextStyle(color: context.glass.textSecondary),
+              ),
+            ),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16),
             child: TextField(
@@ -179,15 +199,21 @@ class _CountryPickerSheetState extends State<_CountryPickerSheet> {
                 if (terms.isEmpty)
                   ListTile(
                     leading: Text(
-                      countryFlag(detected ?? radio.countryCode),
+                      countryFlag(explore ? home : detected ?? home),
                       style: const TextStyle(fontSize: 26),
                     ),
                     title: Text(
-                      detected == null
+                      explore
+                          ? l10n.yourCountryWith(radio.countryName(home))
+                          : detected == null
                           ? l10n.automatic
                           : l10n.automaticWith(radio.countryName(detected)),
                     ),
-                    subtitle: Text(l10n.countryAutomaticHint),
+                    subtitle: Text(
+                      explore
+                          ? l10n.yourCountryHint
+                          : l10n.countryAutomaticHint,
+                    ),
                     trailing: choice == null
                         ? const Icon(Icons.check_rounded)
                         : null,

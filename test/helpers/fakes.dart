@@ -181,6 +181,7 @@ http.Client fakeHttpClient({
   List<Map<String, Object>>? radioBrowser = sampleRadioBrowser,
   List<Map<String, Object>>? countries = sampleCountries,
   List<String>? requestedCountries,
+  int germanStations = 0,
 }) {
   return MockClient((request) async {
     final url = request.url.toString();
@@ -198,6 +199,28 @@ http.Client fakeHttpClient({
       if (radioBrowser == null) return http.Response('', 503);
       final country = request.url.queryParameters['countrycode'];
       requestedCountries?.add(country ?? '');
+      if (country == 'DE') {
+        // Catálogo grande, que se descarga por partes o se busca por nombre.
+        final params = request.url.queryParameters;
+        final name = params['name']?.toLowerCase() ?? '';
+        return _json(
+          [
+                for (var i = 0; i < germanStations; i++)
+                  if ('sender $i'.contains(name))
+                    {
+                      'stationuuid': 'de$i',
+                      'name': 'Sender $i',
+                      'url': 'https://de.example/$i',
+                      'countrycode': 'DE',
+                      'state': 'SN',
+                      'tags': 'rock',
+                    },
+              ]
+              .skip(int.parse(params['offset'] ?? '0'))
+              .take(int.parse(params['limit']!))
+              .toList(),
+        );
+      }
       return _json(switch (country) {
         'PE' => radioBrowser,
         'US' => sampleRadioBrowserUS,

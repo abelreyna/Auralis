@@ -13,7 +13,14 @@ abstract final class AppConstants {
   static const String logoAssetPath = 'assets/images/auralis_logo.png';
 
   /// Debe coincidir con `version` de `pubspec.yaml`.
-  static const String appVersion = '2.0.0';
+  static const String appVersion = '2.0.1';
+
+  /// Versión del recorrido guiado. Se sube cuando se agregan pasos: quien ya
+  /// vio uno anterior ve solo los pasos nuevos (los de `TourStep.since` mayor
+  /// que la versión que vio).
+  /// - 1: botones de la app.
+  /// - 2: el candado y la ventana flotante.
+  static const int tourVersion = 2;
 
   // ---------------------------------------------------------------------------
   // Catálogo curado (JSON en GitHub)
@@ -82,7 +89,16 @@ abstract final class AppConstants {
     'fi1.api.radio-browser.info',
     'de2.api.radio-browser.info',
   ];
+
+  /// Emisoras por descarga. Un país grande tiene miles (más de 10 MB), así que
+  /// se traen por partes, de las más escuchadas a las menos.
   static const int radioBrowserLimit = 500;
+
+  /// Emisoras que trae una búsqueda por nombre en el catálogo completo.
+  static const int radioBrowserSearchLimit = 100;
+
+  /// Formulario público de Radio Browser para agregar una emisora.
+  static const String addStationUrl = 'https://www.radio-browser.info/add';
 
   /// País de las radios cuando no se puede saber dónde está el teléfono.
   static const String defaultCountryCode = 'PE';

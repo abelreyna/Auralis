@@ -30,6 +30,22 @@ class DeviceService {
     return code != null && RegExp(r'^[A-Z]{2}$').hasMatch(code) ? code : null;
   }
 
+  /// Cuándo se instaló la app (en milisegundos) y si después se actualizó.
+  /// `null` si el teléfono no lo da.
+  Future<({int installedAt, bool updated})?> installInfo() async {
+    try {
+      final info = await _app.invokeMapMethod<String, Object>('installInfo');
+      final installedAt = info?['installedAt'];
+      final updated = info?['updated'];
+      if (installedAt is! int || updated is! bool) return null;
+      return (installedAt: installedAt, updated: updated);
+    } on PlatformException {
+      return null;
+    } on MissingPluginException {
+      return null;
+    }
+  }
+
   /// Nombres de todos los países en [language] («es», «en», «pt»), por código
   /// ISO. Vacío si el teléfono no los da (los nombres de Radio Browser quedan
   /// de respaldo).

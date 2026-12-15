@@ -53,10 +53,10 @@ class Station {
       nombre: name,
       frecuencia: extractFrequency(name),
       // Las regiones del Perú se reconocen por departamento; las de otros
-      // países se muestran como vienen.
+      // países se muestran como vienen, salvo las abreviaturas conocidas.
       region: country.isEmpty || country == 'PE'
           ? inferRegion(read('state'))
-          : cleanRegion(read('state')),
+          : cleanRegion(read('state'), country: country),
       genero: inferGenre(read('tags'), name),
       urlStream: resolved.isNotEmpty ? resolved : read('url'),
       urlLogo: read('favicon'),

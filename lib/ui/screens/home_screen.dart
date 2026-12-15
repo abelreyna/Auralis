@@ -18,6 +18,8 @@ import '../widgets/mix_card.dart';
 import '../widgets/segmented_pill.dart';
 import '../widgets/song_tile.dart';
 import '../widgets/station_card.dart';
+import '../widgets/stations_footer.dart';
+import '../widgets/surprise_radio_card.dart';
 import 'playlist_screen.dart';
 
 /// Inicio, para escuchar: «Radios en Vivo» y todas las emisoras del país, o
@@ -173,6 +175,8 @@ class _RadiosHome extends StatelessWidget {
       onRefresh: provider.loadStations,
       child: CustomScrollView(
         slivers: [
+          // Arriba: el mini reproductor no tapa de qué país es la sorpresa.
+          const SliverToBoxAdapter(child: SurpriseRadioCard()),
           SliverToBoxAdapter(
             child: SectionHeader(
               l10n.liveRadios,
@@ -204,6 +208,7 @@ class _RadiosHome extends StatelessWidget {
             itemBuilder: (context, index) =>
                 StationCard(station: stations[index]),
           ),
+          const SliverToBoxAdapter(child: StationsFooter()),
           SliverPadding(padding: EdgeInsets.only(bottom: bottom + 16)),
         ],
       ),
