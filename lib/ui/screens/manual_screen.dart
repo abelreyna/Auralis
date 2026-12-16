@@ -30,19 +30,6 @@ class ManualScreen extends StatelessWidget {
         body: l10n.manualCountryBody,
       ),
       _ManualSection(
-        icon: Icons.music_note_rounded,
-        title: l10n.manualMusicTitle,
-        body: l10n.manualMusicBody,
-      ),
-      // Justo después de la música y resaltado: es lo que más se confunde
-      // (el botón de bloqueo del celular pausa la música).
-      _ManualSection(
-        icon: Icons.lock_rounded,
-        title: l10n.manualLockTitle,
-        body: l10n.manualLockBody,
-        highlight: true,
-      ),
-      _ManualSection(
         icon: Icons.mic_rounded,
         title: l10n.manualSearchTitle,
         body: l10n.manualSearchBody,
@@ -51,11 +38,6 @@ class ManualScreen extends StatelessWidget {
         icon: Icons.favorite_rounded,
         title: l10n.manualFavoritesTitle,
         body: l10n.manualFavoritesBody,
-      ),
-      _ManualSection(
-        icon: Icons.queue_music_rounded,
-        title: l10n.manualPlaylistsTitle,
-        body: l10n.manualPlaylistsBody,
       ),
       _ManualSection(
         icon: Icons.bedtime_rounded,
@@ -125,15 +107,11 @@ class _ManualSection extends StatelessWidget {
     required this.icon,
     required this.title,
     required this.body,
-    this.highlight = false,
   });
 
   final IconData icon;
   final String title;
   final String body;
-
-  /// Con brillo de neón, para que no se pase por alto.
-  final bool highlight;
 
   @override
   Widget build(BuildContext context) {
@@ -141,8 +119,6 @@ class _ManualSection extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.only(top: 12),
       child: GlassPanel(
-        glow: highlight ? AppColors.playlistGradient.last : null,
-        glowStrength: 0.6,
         child: Padding(
           padding: const EdgeInsets.all(16),
           child: Row(

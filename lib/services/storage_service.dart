@@ -4,12 +4,10 @@ import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../core/constants.dart';
-import '../models/playlist.dart';
-import '../models/song.dart';
 import '../models/station_model.dart';
 import 'cache_store.dart';
 
-/// Lectura y escritura de Favoritos, playlists y preferencias en la memoria
+/// Lectura y escritura de Favoritos y preferencias en la memoria
 /// del dispositivo. No requiere inicio de sesión.
 class StorageService {
   StorageService(this._prefs, {CacheStore? cache})
@@ -42,12 +40,7 @@ class StorageService {
   static const String _kThemeMode = 'theme_mode';
   static const String _kLanguage = 'language';
   static const String _kRadioCountry = 'radio_country';
-  static const String _kPlaylists = 'playlists';
-  static const String _kRecentSongs = 'recent_songs';
-  static const String _kRecentSearches = 'recent_searches';
   static const String _kRecentStations = 'recent_stations';
-  static const String _kUnplayableSongs = 'unplayable_songs';
-  static const String _kYoutubeSearches = 'youtube_searches';
   static const String _kWelcomeSeen = 'welcome_seen';
   static const String _kTourSeen = 'tour_seen';
   static const String _kTourVersion = 'tour_version';
@@ -93,7 +86,7 @@ class StorageService {
   // ---------------------------------------------------------------------------
 
   /// Android guarda una copia de estos datos y los restaura al reinstalar la
-  /// app o al cambiar de teléfono. Las favoritas y playlists deben volver, pero
+  /// app o al cambiar de teléfono. Las favoritas deben volver, pero
   /// la bienvenida y el recorrido se muestran otra vez en cada instalación.
   ///
   /// [installedAt] es la fecha de esta instalación y [updated] dice si después
@@ -163,44 +156,28 @@ class StorageService {
       : _prefs.setString(_kRadioCountry, code);
 
   // ---------------------------------------------------------------------------
-  // Búsquedas de YouTube hechas hoy
+  // Música de versiones anteriores
   // ---------------------------------------------------------------------------
 
-  /// Búsquedas nuevas que se hicieron en [day] («2026-12-15»).
-  int getYoutubeSearches(String day) {
-    final saved = _prefs.getStringList(_kYoutubeSearches);
-    return saved != null && saved.length == 2 && saved.first == day
-        ? int.tryParse(saved.last) ?? 0
-        : 0;
+  /// Hasta la 2.1.1 la app tenía música de YouTube. Sus datos se quedan en el
+  /// teléfono, sin usarse, hasta que el usuario pide quitar lo suyo.
+  static const List<String> _oldMusicKeys = [
+    'playlists',
+    'recent_songs',
+    'recent_searches',
+    'unplayable_songs',
+    'youtube_searches',
+  ];
+
+  Future<void> removeOldMusic() async {
+    for (final key in _oldMusicKeys) {
+      await _prefs.remove(key);
+    }
   }
 
-  Future<void> saveYoutubeSearches(String day, int count) =>
-      _prefs.setStringList(_kYoutubeSearches, [day, '$count']);
-
   // ---------------------------------------------------------------------------
-  // Música: playlists, historial y búsquedas
+  // Radios escuchadas hace poco
   // ---------------------------------------------------------------------------
-
-  List<Playlist> getPlaylists() => _readList(
-    _kPlaylists,
-    Playlist.fromJson,
-  ).where((playlist) => playlist.id.isNotEmpty).toList();
-
-  Future<void> savePlaylists(List<Playlist> playlists) => _prefs.setString(
-    _kPlaylists,
-    jsonEncode(playlists.map((playlist) => playlist.toJson()).toList()),
-  );
-
-  /// Canciones escuchadas, la más reciente primero.
-  List<Song> getRecentSongs() => _readList(
-    _kRecentSongs,
-    Song.fromJson,
-  ).where((song) => song.isValid).toList();
-
-  Future<void> saveRecentSongs(List<Song> songs) => _prefs.setString(
-    _kRecentSongs,
-    jsonEncode(songs.map((song) => song.toJson()).toList()),
-  );
 
   /// Radios escuchadas hace poco, la última primero. Se guarda una copia de
   /// cada una para mostrarla aunque sea de otro país.
@@ -213,20 +190,6 @@ class StorageService {
     _kRecentStations,
     jsonEncode(stations.map((station) => station.toJson()).toList()),
   );
-
-  List<String> getRecentSearches() =>
-      _prefs.getStringList(_kRecentSearches) ?? [];
-
-  Future<void> saveRecentSearches(List<String> searches) =>
-      _prefs.setStringList(_kRecentSearches, searches);
-
-  /// Videos que YouTube no deja reproducir en la app (ids, el más reciente
-  /// al final).
-  List<String> getUnplayableSongs() =>
-      _prefs.getStringList(_kUnplayableSongs) ?? [];
-
-  Future<void> saveUnplayableSongs(List<String> videoIds) =>
-      _prefs.setStringList(_kUnplayableSongs, videoIds);
 
   List<T> _readList<T>(
     String key,

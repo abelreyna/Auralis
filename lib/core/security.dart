@@ -99,25 +99,6 @@ bool _isPublicIpv6(String host) {
 bool isValidStationId(String id) => _stationId.hasMatch(id);
 final RegExp _stationId = RegExp(r'^[0-9A-Za-z_-]{1,80}$');
 
-/// Identificador de un video o de una playlist de YouTube.
-bool isValidYoutubeId(String id) => _youtubeId.hasMatch(id);
-final RegExp _youtubeId = RegExp(r'^[0-9A-Za-z_-]{1,64}$');
-
-/// Servidores de miniaturas de YouTube.
-bool isYoutubeImageUrl(String url) {
-  if (url.length > maxUrlLength) return false;
-  final uri = Uri.tryParse(url);
-  if (uri == null || uri.scheme != 'https' || uri.userInfo.isNotEmpty) {
-    return false;
-  }
-  final host = uri.host.toLowerCase();
-  return const [
-    'ytimg.com',
-    'ggpht.com',
-    'googleusercontent.com',
-  ].any((domain) => host == domain || host.endsWith('.$domain'));
-}
-
 /// Limpia un texto de fuera: quita los caracteres de control y los que
 /// invierten la escritura (sirven para disfrazar nombres), junta los espacios
 /// y lo corta en [maxLength].

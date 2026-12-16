@@ -12,13 +12,9 @@
         <domain includeSubdomains="true">googleapis.com</domain>
         <domain includeSubdomains="true">google.com</domain>
         <domain includeSubdomains="true">googleusercontent.com</domain>
-        <domain includeSubdomains="true">youtube.com</domain>
-        <domain includeSubdomains="true">youtube-nocookie.com</domain>
-        <domain includeSubdomains="true">ytimg.com</domain>
         <domain includeSubdomains="true">githubusercontent.com</domain>
         <domain includeSubdomains="true">github.io</domain>
         <domain includeSubdomains="true">radio-browser.info</domain>
-        <domain includeSubdomains="true">workers.dev</domain>
         <domain includeSubdomains="true">firebaseapp.com</domain>
     </domain-config>
 </network-security-config>

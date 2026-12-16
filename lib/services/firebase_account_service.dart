@@ -44,7 +44,7 @@ abstract final class FirebaseConfig {
 /// Cuenta de Google o de correo con Firebase Authentication y datos en Cloud Firestore:
 ///
 /// - `users/{uid}`: perfil (nombre, apellido, edad, correo y foto).
-/// - `users/{uid}/library/main`: playlists y radios favoritas.
+/// - `users/{uid}/library/main`: radios favoritas.
 ///
 /// Las reglas de `firestore.rules` solo dejan a cada usuario leer y escribir
 /// lo suyo.

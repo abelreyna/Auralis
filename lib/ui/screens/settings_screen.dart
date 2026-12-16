@@ -14,12 +14,13 @@ import '../shell/shell_controller.dart';
 import '../widgets/account_widgets.dart';
 import '../widgets/country_picker.dart';
 import '../widgets/glass.dart';
+import '../widgets/station_owner.dart';
 import '../widgets/stations_footer.dart';
 import '../widgets/share_origin.dart';
 import 'manual_screen.dart';
 
 /// Ajustes: cuenta, tema, idioma, país de las radios, compartir, política de
-/// privacidad, términos de YouTube y Acerca de.
+/// privacidad, términos, retiro de emisoras y Acerca de.
 class SettingsScreen extends StatelessWidget {
   const SettingsScreen({super.key});
 
@@ -138,31 +139,19 @@ class SettingsScreen extends StatelessWidget {
               onTap: () => _open(context, AppConstants.privacyPolicyUrl),
             ),
             _SettingsTile(
+              icon: Icons.gavel_rounded,
+              title: l10n.termsOfService,
+              onTap: () => _open(context, AppConstants.termsUrl),
+            ),
+            _SettingsTile(
+              icon: Icons.campaign_outlined,
+              title: l10n.stationOwnerTitle,
+              onTap: () => showStationOwner(context),
+            ),
+            _SettingsTile(
               icon: Icons.info_outline,
               title: l10n.about,
               onTap: () => _showAbout(context),
-            ),
-          ],
-        ),
-        SectionHeader(l10n.youtubeMusic),
-        Padding(
-          padding: const EdgeInsets.fromLTRB(20, 0, 20, 12),
-          child: Text(
-            l10n.youtubeTermsNote,
-            style: TextStyle(color: glass.textSecondary, fontSize: 13),
-          ),
-        ),
-        _SettingsGroup(
-          children: [
-            _SettingsTile(
-              icon: Icons.smart_display_outlined,
-              title: l10n.youtubeTerms,
-              onTap: () => _open(context, AppConstants.youtubeTermsUrl),
-            ),
-            _SettingsTile(
-              icon: Icons.policy_outlined,
-              title: l10n.googlePrivacy,
-              onTap: () => _open(context, AppConstants.googlePrivacyUrl),
             ),
           ],
         ),

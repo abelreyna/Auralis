@@ -9,14 +9,14 @@ import '../../providers/radio_provider.dart';
 import '../../services/audio_handler.dart';
 import '../../services/device_service.dart';
 import '../../services/share_service.dart';
-import '../widgets/add_to_playlist_sheet.dart';
 import '../widgets/glass.dart';
 import '../widgets/mini_player.dart';
 import '../widgets/share_origin.dart';
 import '../widgets/station_logo.dart';
+import '../widgets/station_owner.dart';
 
 /// Reproductor de radio a pantalla completa con logo, metadatos en vivo,
-/// temporizador de apagado, «+ Playlist» y opción de compartir.
+/// temporizador de apagado y opción de compartir.
 class PlayerScreen extends StatelessWidget {
   const PlayerScreen({super.key});
 
@@ -142,32 +142,16 @@ class PlayerScreen extends StatelessWidget {
                         ],
                       ),
                       const SizedBox(height: 24),
-                      Wrap(
-                        alignment: WrapAlignment.center,
-                        spacing: 12,
-                        runSpacing: 12,
-                        children: [
-                          GradientButton(
-                            label: context.l10n.playlistButton,
-                            onPressed: nowPlaying == null
-                                ? null
-                                : () => showRadioSongSheet(context, nowPlaying),
-                          ),
-                          const _SleepTimerButton(),
-                        ],
-                      ),
-                      if (nowPlaying == null)
-                        Padding(
-                          padding: const EdgeInsets.only(top: 12),
-                          child: Text(
-                            context.l10n.playlistNeedsSong,
-                            textAlign: TextAlign.center,
-                            style: TextStyle(
-                              color: glass.textSecondary,
-                              fontSize: 12,
-                            ),
-                          ),
+                      const _SleepTimerButton(),
+                      const SizedBox(height: 12),
+                      TextButton(
+                        onPressed: () =>
+                            showStationOwner(context, station: station),
+                        child: Text(
+                          context.l10n.stationOwnerTitle,
+                          style: TextStyle(color: glass.textSecondary),
                         ),
+                      ),
                     ],
                   ),
                 ),

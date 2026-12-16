@@ -112,29 +112,11 @@ abstract class AppLocalizations {
   /// **'Buscar'**
   String get tabSearch;
 
-  /// No description provided for @tabLibrary.
-  ///
-  /// In es, this message translates to:
-  /// **'Mi Mix'**
-  String get tabLibrary;
-
   /// No description provided for @tabSettings.
   ///
   /// In es, this message translates to:
   /// **'Ajustes'**
   String get tabSettings;
-
-  /// No description provided for @modeRadios.
-  ///
-  /// In es, this message translates to:
-  /// **'Radios'**
-  String get modeRadios;
-
-  /// No description provided for @modeMusic.
-  ///
-  /// In es, this message translates to:
-  /// **'Música'**
-  String get modeMusic;
 
   /// No description provided for @lightMode.
   ///
@@ -208,12 +190,6 @@ abstract class AppLocalizations {
   /// **'Siguiente'**
   String get next;
 
-  /// No description provided for @previous.
-  ///
-  /// In es, this message translates to:
-  /// **'Anterior'**
-  String get previous;
-
   /// No description provided for @save.
   ///
   /// In es, this message translates to:
@@ -244,18 +220,6 @@ abstract class AppLocalizations {
   /// **'LIVE'**
   String get liveShort;
 
-  /// No description provided for @youtube.
-  ///
-  /// In es, this message translates to:
-  /// **'YouTube'**
-  String get youtube;
-
-  /// No description provided for @playlistButton.
-  ///
-  /// In es, this message translates to:
-  /// **'Playlist'**
-  String get playlistButton;
-
   /// No description provided for @stationsLoadError.
   ///
   /// In es, this message translates to:
@@ -273,12 +237,6 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Radios en Vivo'**
   String get liveRadios;
-
-  /// No description provided for @recommended.
-  ///
-  /// In es, this message translates to:
-  /// **'Recomendados'**
-  String get recommended;
 
   /// No description provided for @stationCount.
   ///
@@ -376,71 +334,17 @@ abstract class AppLocalizations {
   /// **'Mostrando solo el catálogo principal. Desliza hacia abajo para volver a cargar todas las emisoras.'**
   String get offlineNotice;
 
-  /// No description provided for @yourPlaylists.
-  ///
-  /// In es, this message translates to:
-  /// **'Tus playlists'**
-  String get yourPlaylists;
-
   /// No description provided for @recentlyPlayed.
   ///
   /// In es, this message translates to:
   /// **'Escuchado recientemente'**
   String get recentlyPlayed;
 
-  /// No description provided for @recentSearches.
-  ///
-  /// In es, this message translates to:
-  /// **'Búsquedas recientes'**
-  String get recentSearches;
-
-  /// No description provided for @createFirstPlaylist.
-  ///
-  /// In es, this message translates to:
-  /// **'Crea tu primera playlist'**
-  String get createFirstPlaylist;
-
-  /// No description provided for @createFirstPlaylistHint.
-  ///
-  /// In es, this message translates to:
-  /// **'Busca canciones y guárdalas con «+ Playlist».'**
-  String get createFirstPlaylistHint;
-
   /// No description provided for @allRegions.
   ///
   /// In es, this message translates to:
   /// **'Todas las regiones'**
   String get allRegions;
-
-  /// No description provided for @allGenres.
-  ///
-  /// In es, this message translates to:
-  /// **'Todos los géneros'**
-  String get allGenres;
-
-  /// No description provided for @newPlaylist.
-  ///
-  /// In es, this message translates to:
-  /// **'Nueva playlist'**
-  String get newPlaylist;
-
-  /// No description provided for @playlists.
-  ///
-  /// In es, this message translates to:
-  /// **'Playlists'**
-  String get playlists;
-
-  /// No description provided for @noPlaylistsYet.
-  ///
-  /// In es, this message translates to:
-  /// **'Aún no tienes playlists. Busca canciones y toca «+» para guardarlas.'**
-  String get noPlaylistsYet;
-
-  /// No description provided for @favoriteRadios.
-  ///
-  /// In es, this message translates to:
-  /// **'Radios favoritas'**
-  String get favoriteRadios;
 
   /// No description provided for @noFavoritesYet.
   ///
@@ -471,12 +375,6 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Quitar de favoritos'**
   String get removeFavorite;
-
-  /// No description provided for @playlistNeedsSong.
-  ///
-  /// In es, this message translates to:
-  /// **'«+ Playlist» se activa cuando la emisora indica la canción que suena.'**
-  String get playlistNeedsSong;
 
   /// No description provided for @stationPlayError.
   ///
@@ -532,221 +430,17 @@ abstract class AppLocalizations {
   /// **'Cancelar temporizador'**
   String get cancelSleepTimer;
 
-  /// No description provided for @lockScreen.
-  ///
-  /// In es, this message translates to:
-  /// **'Bloquear pantalla'**
-  String get lockScreen;
-
-  /// No description provided for @unlockScreen.
-  ///
-  /// In es, this message translates to:
-  /// **'Desbloquear pantalla'**
-  String get unlockScreen;
-
-  /// No description provided for @holdToUnlockHint.
-  ///
-  /// In es, this message translates to:
-  /// **'Mantén presionado'**
-  String get holdToUnlockHint;
-
-  /// No description provided for @holdLockToUnlock.
-  ///
-  /// In es, this message translates to:
-  /// **'Mantén presionado el candado para desbloquear'**
-  String get holdLockToUnlock;
-
-  /// No description provided for @openPlayer.
-  ///
-  /// In es, this message translates to:
-  /// **'Abrir reproductor'**
-  String get openPlayer;
-
-  /// No description provided for @closeMusic.
-  ///
-  /// In es, this message translates to:
-  /// **'Cerrar música'**
-  String get closeMusic;
-
-  /// No description provided for @minimize.
-  ///
-  /// In es, this message translates to:
-  /// **'Minimizar'**
-  String get minimize;
-
-  /// No description provided for @nowPlayingHeader.
-  ///
-  /// In es, this message translates to:
-  /// **'REPRODUCIENDO'**
-  String get nowPlayingHeader;
-
-  /// No description provided for @shuffleOn.
-  ///
-  /// In es, this message translates to:
-  /// **'Activar aleatorio'**
-  String get shuffleOn;
-
-  /// No description provided for @shuffleOff.
-  ///
-  /// In es, this message translates to:
-  /// **'Desactivar aleatorio'**
-  String get shuffleOff;
-
   /// No description provided for @shuffle.
   ///
   /// In es, this message translates to:
   /// **'Aleatorio'**
   String get shuffle;
 
-  /// No description provided for @repeatList.
-  ///
-  /// In es, this message translates to:
-  /// **'Repetir la lista'**
-  String get repeatList;
-
-  /// No description provided for @repeatSong.
-  ///
-  /// In es, this message translates to:
-  /// **'Repetir la canción'**
-  String get repeatSong;
-
-  /// No description provided for @noRepeat.
-  ///
-  /// In es, this message translates to:
-  /// **'No repetir'**
-  String get noRepeat;
-
-  /// No description provided for @repeatThisSong.
-  ///
-  /// In es, this message translates to:
-  /// **'Repetir esta canción'**
-  String get repeatThisSong;
-
-  /// No description provided for @stopRepeating.
-  ///
-  /// In es, this message translates to:
-  /// **'Quitar repetir'**
-  String get stopRepeating;
-
-  /// No description provided for @youtubeMixNote.
-  ///
-  /// In es, this message translates to:
-  /// **'Mix de YouTube: las canciones pasan solas.'**
-  String get youtubeMixNote;
-
-  /// No description provided for @upNext.
-  ///
-  /// In es, this message translates to:
-  /// **'A continuación'**
-  String get upNext;
-
-  /// No description provided for @addToPlaylist.
-  ///
-  /// In es, this message translates to:
-  /// **'Agregar a playlist'**
-  String get addToPlaylist;
-
-  /// No description provided for @alreadyInPlaylist.
-  ///
-  /// In es, this message translates to:
-  /// **'Ya estaba en «{name}»'**
-  String alreadyInPlaylist(String name);
-
-  /// No description provided for @addedToPlaylist.
-  ///
-  /// In es, this message translates to:
-  /// **'Agregada a «{name}»'**
-  String addedToPlaylist(String name);
-
-  /// No description provided for @songCount.
-  ///
-  /// In es, this message translates to:
-  /// **'{count, plural, =1{1 canción} other{{count} canciones}}'**
-  String songCount(int count);
-
-  /// No description provided for @playlistNameHint.
-  ///
-  /// In es, this message translates to:
-  /// **'Nombre de la playlist'**
-  String get playlistNameHint;
-
-  /// No description provided for @defaultPlaylistName.
-  ///
-  /// In es, this message translates to:
-  /// **'Mi playlist'**
-  String get defaultPlaylistName;
-
-  /// No description provided for @playingOnRadio.
-  ///
-  /// In es, this message translates to:
-  /// **'Suena en la radio'**
-  String get playingOnRadio;
-
-  /// No description provided for @chooseRadioSong.
-  ///
-  /// In es, this message translates to:
-  /// **'«{query}». Elige la canción para guardarla.'**
-  String chooseRadioSong(String query);
-
-  /// No description provided for @songNotFoundOnYoutube.
-  ///
-  /// In es, this message translates to:
-  /// **'No se encontró esta canción en YouTube.'**
-  String get songNotFoundOnYoutube;
-
-  /// No description provided for @playlistOptions.
-  ///
-  /// In es, this message translates to:
-  /// **'Opciones de la playlist'**
-  String get playlistOptions;
-
   /// No description provided for @rename.
   ///
   /// In es, this message translates to:
   /// **'Cambiar nombre'**
   String get rename;
-
-  /// No description provided for @deletePlaylist.
-  ///
-  /// In es, this message translates to:
-  /// **'Eliminar playlist'**
-  String get deletePlaylist;
-
-  /// No description provided for @deletePlaylistQuestion.
-  ///
-  /// In es, this message translates to:
-  /// **'¿Eliminar playlist?'**
-  String get deletePlaylistQuestion;
-
-  /// No description provided for @deletePlaylistMessage.
-  ///
-  /// In es, this message translates to:
-  /// **'Se eliminará «{name}» de este teléfono. Las canciones siguen en YouTube.'**
-  String deletePlaylistMessage(String name);
-
-  /// No description provided for @emptyPlaylist.
-  ///
-  /// In es, this message translates to:
-  /// **'Esta playlist está vacía. Busca canciones y toca «+» para agregarlas.'**
-  String get emptyPlaylist;
-
-  /// No description provided for @searchSongs.
-  ///
-  /// In es, this message translates to:
-  /// **'Buscar canciones'**
-  String get searchSongs;
-
-  /// No description provided for @removeFromPlaylist.
-  ///
-  /// In es, this message translates to:
-  /// **'Quitar de la playlist'**
-  String get removeFromPlaylist;
-
-  /// No description provided for @songOrArtistHint.
-  ///
-  /// In es, this message translates to:
-  /// **'Canción o artista'**
-  String get songOrArtistHint;
 
   /// No description provided for @stationSearchHint.
   ///
@@ -760,65 +454,17 @@ abstract class AppLocalizations {
   /// **'Borrar búsqueda'**
   String get clearSearch;
 
-  /// No description provided for @searchUnavailable.
-  ///
-  /// In es, this message translates to:
-  /// **'Búsqueda no disponible'**
-  String get searchUnavailable;
-
-  /// No description provided for @searchUnavailableMessage.
-  ///
-  /// In es, this message translates to:
-  /// **'Esta versión no tiene configurada la búsqueda de YouTube. Los mixes recomendados sí suenan.'**
-  String get searchUnavailableMessage;
-
-  /// No description provided for @searchFailed.
-  ///
-  /// In es, this message translates to:
-  /// **'No se pudo buscar'**
-  String get searchFailed;
-
-  /// No description provided for @tryWith.
-  ///
-  /// In es, this message translates to:
-  /// **'Prueba con'**
-  String get tryWith;
-
   /// No description provided for @radioSearchTip.
   ///
   /// In es, this message translates to:
   /// **'Escribe el nombre o la frecuencia de una radio, o elige un género o una región. Las radios que escuches aparecerán aquí.'**
   String get radioSearchTip;
 
-  /// No description provided for @youtubeNote.
-  ///
-  /// In es, this message translates to:
-  /// **'Las canciones vienen de YouTube y se ven en su reproductor. Al salir de la app siguen en una ventana flotante; con la pantalla apagada se pausan.'**
-  String get youtubeNote;
-
-  /// No description provided for @noSongResults.
-  ///
-  /// In es, this message translates to:
-  /// **'Prueba con otro nombre de canción o artista.'**
-  String get noSongResults;
-
-  /// No description provided for @searchResults.
-  ///
-  /// In es, this message translates to:
-  /// **'Resultados'**
-  String get searchResults;
-
   /// No description provided for @voiceSearch.
   ///
   /// In es, this message translates to:
   /// **'Buscar por voz'**
   String get voiceSearch;
-
-  /// No description provided for @voicePromptMusic.
-  ///
-  /// In es, this message translates to:
-  /// **'Di una canción o artista'**
-  String get voicePromptMusic;
 
   /// No description provided for @voicePromptRadio.
   ///
@@ -831,66 +477,6 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'La búsqueda por voz no está disponible en este teléfono.'**
   String get voiceUnavailable;
-
-  /// No description provided for @playMix.
-  ///
-  /// In es, this message translates to:
-  /// **'Reproducir {title}'**
-  String playMix(String title);
-
-  /// No description provided for @goToNowPlaying.
-  ///
-  /// In es, this message translates to:
-  /// **'Ir a lo que suena'**
-  String get goToNowPlaying;
-
-  /// No description provided for @youtubeMix.
-  ///
-  /// In es, this message translates to:
-  /// **'Mix de YouTube'**
-  String get youtubeMix;
-
-  /// No description provided for @loadingSongs.
-  ///
-  /// In es, this message translates to:
-  /// **'Cargando canciones…'**
-  String get loadingSongs;
-
-  /// No description provided for @newOrderEachTime.
-  ///
-  /// In es, this message translates to:
-  /// **'orden nuevo cada vez'**
-  String get newOrderEachTime;
-
-  /// No description provided for @shuffleAndPlay.
-  ///
-  /// In es, this message translates to:
-  /// **'Mezclar y reproducir'**
-  String get shuffleAndPlay;
-
-  /// No description provided for @noMixSongs.
-  ///
-  /// In es, this message translates to:
-  /// **'No se encontraron canciones para este mix.'**
-  String get noMixSongs;
-
-  /// No description provided for @searchInMix.
-  ///
-  /// In es, this message translates to:
-  /// **'Buscar en {title}'**
-  String searchInMix(String title);
-
-  /// No description provided for @filteredSongCount.
-  ///
-  /// In es, this message translates to:
-  /// **'{shown} de {total}'**
-  String filteredSongCount(int shown, int total);
-
-  /// No description provided for @noMixMatches.
-  ///
-  /// In es, this message translates to:
-  /// **'Ninguna canción de esta categoría coincide con tu búsqueda.'**
-  String get noMixMatches;
 
   /// No description provided for @settings.
   ///
@@ -1027,80 +613,14 @@ abstract class AppLocalizations {
   /// No description provided for @aboutLegalese.
   ///
   /// In es, this message translates to:
-  /// **'Directorio independiente de radios. Los nombres, logos y transmisiones pertenecen a cada emisora. La música se reproduce con el reproductor oficial de YouTube.'**
+  /// **'Auralis es un directorio independiente de radios: no representa a ninguna emisora ni está afiliada a ellas. Los nombres, logos y transmisiones pertenecen a sus dueños.'**
   String get aboutLegalese;
-
-  /// No description provided for @youtubeMusic.
-  ///
-  /// In es, this message translates to:
-  /// **'Música de YouTube'**
-  String get youtubeMusic;
-
-  /// No description provided for @youtubeTermsNote.
-  ///
-  /// In es, this message translates to:
-  /// **'Al buscar y escuchar música aceptas los Términos de servicio de YouTube. Google trata esos datos según su política de privacidad.'**
-  String get youtubeTermsNote;
-
-  /// No description provided for @youtubeTerms.
-  ///
-  /// In es, this message translates to:
-  /// **'Términos de servicio de YouTube'**
-  String get youtubeTerms;
-
-  /// No description provided for @googlePrivacy.
-  ///
-  /// In es, this message translates to:
-  /// **'Política de privacidad de Google'**
-  String get googlePrivacy;
 
   /// No description provided for @couldNotOpen.
   ///
   /// In es, this message translates to:
   /// **'No se pudo abrir {url}'**
   String couldNotOpen(String url);
-
-  /// No description provided for @youtubeNotConfigured.
-  ///
-  /// In es, this message translates to:
-  /// **'La búsqueda de música no está disponible en esta versión. Los mixes recomendados sí suenan.'**
-  String get youtubeNotConfigured;
-
-  /// No description provided for @youtubeQuotaExceeded.
-  ///
-  /// In es, this message translates to:
-  /// **'Se alcanzó el límite diario de búsquedas de YouTube. Vuelve a intentarlo mañana; tus playlists y los mixes siguen sonando.'**
-  String get youtubeQuotaExceeded;
-
-  /// No description provided for @youtubeKeyRejected.
-  ///
-  /// In es, this message translates to:
-  /// **'YouTube no aceptó la búsqueda. Inténtalo más tarde o actualiza la app.'**
-  String get youtubeKeyRejected;
-
-  /// No description provided for @youtubeNetwork.
-  ///
-  /// In es, this message translates to:
-  /// **'No se pudo conectar con YouTube. Revisa tu conexión.'**
-  String get youtubeNetwork;
-
-  /// No description provided for @noSongsForMix.
-  ///
-  /// In es, this message translates to:
-  /// **'No se encontraron canciones para {title}.'**
-  String noSongsForMix(String title);
-
-  /// No description provided for @songUnavailableSkipping.
-  ///
-  /// In es, this message translates to:
-  /// **'Canción no disponible; pasando a la siguiente…'**
-  String get songUnavailableSkipping;
-
-  /// No description provided for @songCannotPlay.
-  ///
-  /// In es, this message translates to:
-  /// **'Esta canción no se puede reproducir aquí.'**
-  String get songCannotPlay;
 
   /// No description provided for @sharedStationUnavailable.
   ///
@@ -1146,7 +666,7 @@ abstract class AppLocalizations {
   /// No description provided for @shareAppText.
   ///
   /// In es, this message translates to:
-  /// **'Escucha radios en vivo de tu país y del mundo, y música de YouTube, con {app} 📻\n\n{links}'**
+  /// **'Escucha radios en vivo de tu país y del mundo con {app} 📻\n\n{links}'**
   String shareAppText(String app, String links);
 
   /// No description provided for @genreNews.
@@ -1281,18 +801,6 @@ abstract class AppLocalizations {
   /// **'Géneros'**
   String get radioGenres;
 
-  /// No description provided for @genreFilterHint.
-  ///
-  /// In es, this message translates to:
-  /// **'Toca un género para ver sus radios'**
-  String get genreFilterHint;
-
-  /// No description provided for @genreSelected.
-  ///
-  /// In es, this message translates to:
-  /// **'{genre}, seleccionado'**
-  String genreSelected(String genre);
-
   /// No description provided for @developedBy.
   ///
   /// In es, this message translates to:
@@ -1350,13 +858,13 @@ abstract class AppLocalizations {
   /// No description provided for @accountBenefitsTitle.
   ///
   /// In es, this message translates to:
-  /// **'Tu música, en todos tus teléfonos'**
+  /// **'Tus radios, en todos tus teléfonos'**
   String get accountBenefitsTitle;
 
   /// No description provided for @accountBenefits.
   ///
   /// In es, this message translates to:
-  /// **'Inicia sesión y tus playlists y radios favoritas se guardan en tu cuenta. Entra desde otro teléfono y las tendrás listas.'**
+  /// **'Inicia sesión y tus radios favoritas se guardan en tu cuenta. Entra desde otro teléfono y las tendrás listas.'**
   String get accountBenefits;
 
   /// No description provided for @syncSynced.
@@ -1437,12 +945,6 @@ abstract class AppLocalizations {
   /// **'Guardado en tu cuenta'**
   String get savedInAccount;
 
-  /// No description provided for @playlistCount.
-  ///
-  /// In es, this message translates to:
-  /// **'{count, plural, =1{1 playlist} other{{count} playlists}}'**
-  String playlistCount(int count);
-
   /// No description provided for @favoriteCount.
   ///
   /// In es, this message translates to:
@@ -1464,7 +966,7 @@ abstract class AppLocalizations {
   /// No description provided for @signOutMessage.
   ///
   /// In es, this message translates to:
-  /// **'Tus playlists y favoritas siguen guardadas en tu cuenta. ¿También las quitamos de este teléfono?'**
+  /// **'Tus favoritas siguen guardadas en tu cuenta. ¿También las quitamos de este teléfono?'**
   String get signOutMessage;
 
   /// No description provided for @signOutKeep.
@@ -1494,7 +996,7 @@ abstract class AppLocalizations {
   /// No description provided for @deleteAccountMessage.
   ///
   /// In es, this message translates to:
-  /// **'Se borrarán para siempre tu perfil y las playlists y favoritas guardadas en la nube. Lo que está en este teléfono se queda. No se puede deshacer.'**
+  /// **'Se borrarán para siempre tu perfil y todo lo guardado en la nube. Lo que está en este teléfono se queda. No se puede deshacer.'**
   String get deleteAccountMessage;
 
   /// No description provided for @accountDeleted.
@@ -1506,7 +1008,7 @@ abstract class AppLocalizations {
   /// No description provided for @signedInAs.
   ///
   /// In es, this message translates to:
-  /// **'¡Hola, {name}! Tus playlists y favoritas ya se guardan en tu cuenta.'**
+  /// **'¡Hola, {name}! Tus radios favoritas ya se guardan en tu cuenta.'**
   String signedInAs(String name);
 
   /// No description provided for @signInNetworkError.
@@ -1530,7 +1032,7 @@ abstract class AppLocalizations {
   /// No description provided for @accountDataNote.
   ///
   /// In es, this message translates to:
-  /// **'Guardamos tu nombre, edad, correo, foto, playlists y radios favoritas solo para tu cuenta y para sincronizarlos entre tus teléfonos. Puedes eliminar tu cuenta cuando quieras.'**
+  /// **'Guardamos tu nombre, edad, correo, foto y radios favoritas solo para tu cuenta y para sincronizarlos entre tus teléfonos. Puedes eliminar tu cuenta cuando quieras.'**
   String get accountDataNote;
 
   /// No description provided for @accountPhoto.
@@ -1575,18 +1077,6 @@ abstract class AppLocalizations {
   /// **'Un recorrido corto por cada botón. Toca «Siguiente» para avanzar u «Omitir» si ya la conoces.'**
   String get tourWelcomeBody;
 
-  /// No description provided for @tourModeTitle.
-  ///
-  /// In es, this message translates to:
-  /// **'Radios o música'**
-  String get tourModeTitle;
-
-  /// No description provided for @tourModeBody.
-  ///
-  /// In es, this message translates to:
-  /// **'Este botón cambia entre las radios en vivo y tu música de YouTube. Inicio, Buscar y la tercera pestaña cambian con él.'**
-  String get tourModeBody;
-
   /// No description provided for @tourAccountTitle.
   ///
   /// In es, this message translates to:
@@ -1596,13 +1086,13 @@ abstract class AppLocalizations {
   /// No description provided for @tourAccountBody.
   ///
   /// In es, this message translates to:
-  /// **'Tu foto: aquí cambias tu foto y tu nombre, y ves que tus playlists y favoritas están guardadas en tu cuenta.'**
+  /// **'Tu foto: aquí cambias tu foto y tu nombre, y ves que tus radios favoritas están guardadas en tu cuenta.'**
   String get tourAccountBody;
 
   /// No description provided for @tourAccountSignedOutBody.
   ///
   /// In es, this message translates to:
-  /// **'Aquí inicias sesión con Google o con tu correo para guardar tus playlists y favoritas en tu cuenta y tenerlas en cualquier teléfono.'**
+  /// **'Aquí inicias sesión con Google o con tu correo para guardar tus radios favoritas y tenerlas en cualquier teléfono.'**
   String get tourAccountSignedOutBody;
 
   /// No description provided for @tourCountryTitle.
@@ -1626,7 +1116,7 @@ abstract class AppLocalizations {
   /// No description provided for @tourLiveBody.
   ///
   /// In es, this message translates to:
-  /// **'Toca una radio para escucharla. La radio sí sigue sonando aunque bloquees el celular, y la controlas desde la notificación. ¿Te duermes escuchándola? En el reproductor pones el temporizador y se apaga sola.'**
+  /// **'Toca una radio para escucharla. Sigue sonando aunque bloquees el celular, y la controlas desde la notificación. ¿Te duermes escuchándola? En el reproductor pones el temporizador y se apaga sola.'**
   String get tourLiveBody;
 
   /// No description provided for @tourVoiceTitle.
@@ -1638,19 +1128,19 @@ abstract class AppLocalizations {
   /// No description provided for @tourVoiceBody.
   ///
   /// In es, this message translates to:
-  /// **'Aquí buscas una radio o una canción: escríbela o toca el micrófono y dila en voz alta. En Radios también están los géneros, las regiones y las radios que escuchaste hace poco.'**
+  /// **'Aquí buscas una radio: escríbela o toca el micrófono y dila en voz alta. También están los géneros, las regiones y las radios que escuchaste hace poco.'**
   String get tourVoiceBody;
 
   /// No description provided for @tourLibraryTitle.
   ///
   /// In es, this message translates to:
-  /// **'Favoritos y Mi Mix'**
+  /// **'Favoritos'**
   String get tourLibraryTitle;
 
   /// No description provided for @tourLibraryBody.
   ///
   /// In es, this message translates to:
-  /// **'En Radios esta pestaña guarda tus radios favoritas (toca el corazón de una radio). En Música es Mi Mix: tus playlists y lo que escuchaste.'**
+  /// **'Esta pestaña guarda tus radios favoritas. Toca el corazón de una radio para agregarla.'**
   String get tourLibraryBody;
 
   /// No description provided for @tourSettingsTitle.
@@ -1665,60 +1155,6 @@ abstract class AppLocalizations {
   /// **'Tema claro u oscuro, idioma, país, tu cuenta y este manual de usuario, por si quieres verlo otra vez.'**
   String get tourSettingsBody;
 
-  /// No description provided for @tourImportant.
-  ///
-  /// In es, this message translates to:
-  /// **'Importante'**
-  String get tourImportant;
-
-  /// No description provided for @tourLockTitle.
-  ///
-  /// In es, this message translates to:
-  /// **'Bloquea con el candado'**
-  String get tourLockTitle;
-
-  /// No description provided for @tourLockBody.
-  ///
-  /// In es, this message translates to:
-  /// **'¿Vas a correr, caminar o guardar el celular en el bolsillo con música? No uses el botón de bloqueo de tu celular: al apagarse la pantalla, YouTube pausa la música. Toca el candado de Auralis, arriba del video: la pantalla se bloquea, nada se toca por accidente y la música sigue sonando. Para desbloquear, mantén presionado el candado. Con la radio no hace falta: suena aunque bloquees el celular.'**
-  String get tourLockBody;
-
-  /// No description provided for @tourLockPhoneLabel.
-  ///
-  /// In es, this message translates to:
-  /// **'Botón de bloqueo del celular'**
-  String get tourLockPhoneLabel;
-
-  /// No description provided for @tourLockPhoneResult.
-  ///
-  /// In es, this message translates to:
-  /// **'La música se pausa'**
-  String get tourLockPhoneResult;
-
-  /// No description provided for @tourLockAppLabel.
-  ///
-  /// In es, this message translates to:
-  /// **'Candado de Auralis'**
-  String get tourLockAppLabel;
-
-  /// No description provided for @tourLockAppResult.
-  ///
-  /// In es, this message translates to:
-  /// **'La música sigue sonando'**
-  String get tourLockAppResult;
-
-  /// No description provided for @tourFloatingTitle.
-  ///
-  /// In es, this message translates to:
-  /// **'Música encima de otras apps'**
-  String get tourFloatingTitle;
-
-  /// No description provided for @tourFloatingBody.
-  ///
-  /// In es, this message translates to:
-  /// **'Si sales de Auralis mientras suena una canción, el video sigue en una ventana flotante: puedes chatear, revisar tus mensajes o navegar sin dejar de escucharla. Desde esa ventana pasas de canción, pausas o bloqueas con el candado.'**
-  String get tourFloatingBody;
-
   /// No description provided for @tourDoneTitle.
   ///
   /// In es, this message translates to:
@@ -1728,13 +1164,13 @@ abstract class AppLocalizations {
   /// No description provided for @tourDoneBody.
   ///
   /// In es, this message translates to:
-  /// **'Con tu cuenta de Google, tus playlists y radios favoritas se guardan en la nube: inicia sesión en otro teléfono y las tendrás listas. Y recuerda: para escuchar música con el celular en el bolsillo, usa el candado de Auralis, no el botón de bloqueo. Este recorrido está en Ajustes → Manual de usuario.'**
+  /// **'Si inicias sesión, tus radios favoritas se guardan en la nube y las tendrás listas en otro teléfono. Este recorrido está en Ajustes → Manual de usuario.'**
   String get tourDoneBody;
 
   /// No description provided for @tourDoneBodyNoAccount.
   ///
   /// In es, this message translates to:
-  /// **'Ya conoces lo principal. Recuerda: para escuchar música con el celular en el bolsillo, usa el candado de Auralis, no el botón de bloqueo. Este recorrido está en Ajustes → Manual de usuario.'**
+  /// **'Ya conoces lo principal. Este recorrido está en Ajustes → Manual de usuario.'**
   String get tourDoneBodyNoAccount;
 
   /// No description provided for @welcomeTitle.
@@ -1746,7 +1182,7 @@ abstract class AppLocalizations {
   /// No description provided for @welcomeSubtitle.
   ///
   /// In es, this message translates to:
-  /// **'Radios en vivo y tu música de YouTube, en un solo lugar.'**
+  /// **'Las radios de tu país y del mundo, en un solo lugar.'**
   String get welcomeSubtitle;
 
   /// No description provided for @welcomeRadiosTitle.
@@ -1758,20 +1194,8 @@ abstract class AppLocalizations {
   /// No description provided for @welcomeRadiosBody.
   ///
   /// In es, this message translates to:
-  /// **'Del Perú y del mundo, sonando aunque apagues la pantalla.'**
+  /// **'Siguen sonando aunque apagues la pantalla o uses otra app.'**
   String get welcomeRadiosBody;
-
-  /// No description provided for @welcomeMusicTitle.
-  ///
-  /// In es, this message translates to:
-  /// **'Tu música'**
-  String get welcomeMusicTitle;
-
-  /// No description provided for @welcomeMusicBody.
-  ///
-  /// In es, this message translates to:
-  /// **'Mixes con canciones oficiales y playlists propias con lo que busques en YouTube. Con el candado, tu música sigue sonando con el celular en el bolsillo.'**
-  String get welcomeMusicBody;
 
   /// No description provided for @welcomeCloudTitle.
   ///
@@ -1782,7 +1206,7 @@ abstract class AppLocalizations {
   /// No description provided for @welcomeCloudBody.
   ///
   /// In es, this message translates to:
-  /// **'Inicia sesión con Google: tus playlists y favoritas se guardan en tu cuenta y te esperan en cualquier teléfono.'**
+  /// **'Inicia sesión y tus radios favoritas se guardan en tu cuenta: te esperan en cualquier teléfono.'**
   String get welcomeCloudBody;
 
   /// No description provided for @notNow.
@@ -1824,7 +1248,7 @@ abstract class AppLocalizations {
   /// No description provided for @manualRadiosBody.
   ///
   /// In es, this message translates to:
-  /// **'En Inicio, con «Radios» elegido, toca cualquier radio para escucharla. Sigue sonando si sales de la app o apagas la pantalla, y la pausas o la detienes desde la notificación. Desliza la lista hacia abajo para actualizarla.'**
+  /// **'En Inicio, toca cualquier radio para escucharla. Sigue sonando si sales de la app o apagas la pantalla, y la pausas o la detienes desde la notificación. Desliza la lista hacia abajo para actualizarla.'**
   String get manualRadiosBody;
 
   /// No description provided for @manualCountryTitle.
@@ -1839,18 +1263,6 @@ abstract class AppLocalizations {
   /// **'En Inicio, el botón con la bandera te deja explorar las radios de otros países. La app siempre abre con tu país, que eliges en Ajustes. Con «Radio sorpresa» suena una al azar de cualquier parte del mundo. En Buscar, los géneros y las regiones filtran las emisoras; tócalos otra vez para quitarlos.'**
   String get manualCountryBody;
 
-  /// No description provided for @manualMusicTitle.
-  ///
-  /// In es, this message translates to:
-  /// **'Música de YouTube'**
-  String get manualMusicTitle;
-
-  /// No description provided for @manualMusicBody.
-  ///
-  /// In es, this message translates to:
-  /// **'Elige «Música» arriba. Toca un mix para escuchar canciones oficiales sin parar, o busca la que quieras. Como pide YouTube, el video siempre se ve y se pausa si sales de la app; al salir puede seguir en una ventanita flotante.'**
-  String get manualMusicBody;
-
   /// No description provided for @manualSearchTitle.
   ///
   /// In es, this message translates to:
@@ -1860,7 +1272,7 @@ abstract class AppLocalizations {
   /// No description provided for @manualSearchBody.
   ///
   /// In es, this message translates to:
-  /// **'En Buscar escribe el nombre de una radio o de una canción, o toca el micrófono y dilo en voz alta. Antes de buscar ves lo reciente: en Radios, los géneros, las regiones y las radios que escuchaste hace poco; en Música, los mixes y tus búsquedas recientes.'**
+  /// **'En Buscar escribe el nombre o la frecuencia de una radio, o toca el micrófono y dilo en voz alta. Antes de buscar ves los géneros, las regiones y las radios que escuchaste hace poco.'**
   String get manualSearchBody;
 
   /// No description provided for @manualFavoritesTitle.
@@ -1872,20 +1284,8 @@ abstract class AppLocalizations {
   /// No description provided for @manualFavoritesBody.
   ///
   /// In es, this message translates to:
-  /// **'Toca el corazón de una radio para guardarla. Las encuentras en la pestaña Favoritos cuando estás en Radios.'**
+  /// **'Toca el corazón de una radio para guardarla. Las encuentras en la pestaña Favoritos.'**
   String get manualFavoritesBody;
-
-  /// No description provided for @manualPlaylistsTitle.
-  ///
-  /// In es, this message translates to:
-  /// **'Playlists y Mi Mix'**
-  String get manualPlaylistsTitle;
-
-  /// No description provided for @manualPlaylistsBody.
-  ///
-  /// In es, this message translates to:
-  /// **'Con «+ Playlist» guardas una canción en tus playlists, incluso la que suena en la radio. En Mi Mix las reproduces, en orden o aleatorio, y puedes reordenar, renombrar o eliminar.'**
-  String get manualPlaylistsBody;
 
   /// No description provided for @manualPlayerTitle.
   ///
@@ -1899,18 +1299,6 @@ abstract class AppLocalizations {
   /// **'Toca el reproductor de abajo para abrirlo. Desde ahí compartes la radio, la marcas como favorita o pones el temporizador para que se apague sola.'**
   String get manualPlayerBody;
 
-  /// No description provided for @manualLockTitle.
-  ///
-  /// In es, this message translates to:
-  /// **'Candado: música en el bolsillo'**
-  String get manualLockTitle;
-
-  /// No description provided for @manualLockBody.
-  ///
-  /// In es, this message translates to:
-  /// **'Para escuchar música mientras corres, caminas o llevas el celular en el bolsillo, usa el candado de Auralis y no el botón de bloqueo de tu celular: con la pantalla apagada, YouTube pausa la música. El candado está arriba del video, en el reproductor y en la ventana flotante. Bloquea la pantalla para que nada se toque por accidente y la música sigue sonando; la pantalla queda encendida con el brillo de tu celular. Para desbloquear, mantén presionado el candado.'**
-  String get manualLockBody;
-
   /// No description provided for @manualAccountTitle.
   ///
   /// In es, this message translates to:
@@ -1920,7 +1308,7 @@ abstract class AppLocalizations {
   /// No description provided for @manualAccountBody.
   ///
   /// In es, this message translates to:
-  /// **'Inicia sesión con Google o crea una cuenta con tu correo para guardar tus playlists y radios favoritas. En otro teléfono, entra con la misma cuenta y las tendrás listas. En Mi cuenta cambias tu foto, tu nombre y tu edad, cierras sesión o eliminas la cuenta.'**
+  /// **'Inicia sesión con Google o crea una cuenta con tu correo para guardar tus radios favoritas. En otro teléfono, entra con la misma cuenta y las tendrás listas. En Mi cuenta cambias tu foto, tu nombre y tu edad, cierras sesión o eliminas la cuenta.'**
   String get manualAccountBody;
 
   /// No description provided for @manualSettingsTitle.
@@ -1932,14 +1320,8 @@ abstract class AppLocalizations {
   /// No description provided for @manualSettingsBody.
   ///
   /// In es, this message translates to:
-  /// **'Tema claro u oscuro, idioma, país de las radios, compartir la app, política de privacidad y Acerca de, con el contacto de soporte.'**
+  /// **'Tema claro u oscuro, idioma, país de las radios, compartir la app, política de privacidad, términos y Acerca de, con el contacto de soporte. Si una emisora es tuya, desde ahí pides cambios o su retiro.'**
   String get manualSettingsBody;
-
-  /// No description provided for @youtubeTooManySearches.
-  ///
-  /// In es, this message translates to:
-  /// **'Ya hiciste muchas búsquedas nuevas hoy. Las que ya hiciste, tus playlists y los mixes siguen funcionando; mañana puedes buscar más.'**
-  String get youtubeTooManySearches;
 
   /// No description provided for @signIn.
   ///
@@ -2154,7 +1536,7 @@ abstract class AppLocalizations {
   /// No description provided for @verifyEmailBody.
   ///
   /// In es, this message translates to:
-  /// **'Abre el enlace que te enviamos. Hasta entonces, tus playlists y favoritas se quedan solo en este teléfono.'**
+  /// **'Abre el enlace que te enviamos. Hasta entonces, tus favoritas se quedan solo en este teléfono.'**
   String get verifyEmailBody;
 
   /// No description provided for @verifyEmailDone.
@@ -2190,13 +1572,13 @@ abstract class AppLocalizations {
   /// No description provided for @verifyEmailConfirmed.
   ///
   /// In es, this message translates to:
-  /// **'Correo confirmado. Tus playlists y favoritas ya se guardan en tu cuenta.'**
+  /// **'Correo confirmado. Tus favoritas ya se guardan en tu cuenta.'**
   String get verifyEmailConfirmed;
 
   /// No description provided for @syncFull.
   ///
   /// In es, this message translates to:
-  /// **'Tu biblioteca es muy grande para la cuenta. Quita algunas canciones o playlists para volver a sincronizar.'**
+  /// **'Tu lista es muy grande para la cuenta. Quita algunas favoritas para volver a sincronizar.'**
   String get syncFull;
 
   /// No description provided for @deleteAccountPassword.
@@ -2204,6 +1586,60 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Escribe tu contraseña para confirmar'**
   String get deleteAccountPassword;
+
+  /// No description provided for @welcomeWorldTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Del Perú y del mundo'**
+  String get welcomeWorldTitle;
+
+  /// No description provided for @welcomeWorldBody.
+  ///
+  /// In es, this message translates to:
+  /// **'Explora otros países, busca por género o región y deja que «Radio sorpresa» elija por ti.'**
+  String get welcomeWorldBody;
+
+  /// No description provided for @tourNewsTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Auralis ahora es solo radio'**
+  String get tourNewsTitle;
+
+  /// No description provided for @tourNewsBody.
+  ///
+  /// In es, this message translates to:
+  /// **'Retiramos la sección de música de YouTube para dedicarnos por completo a las radios en vivo. Tus radios favoritas siguen igual.'**
+  String get tourNewsBody;
+
+  /// No description provided for @stationOwnerTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Es tu emisora?'**
+  String get stationOwnerTitle;
+
+  /// No description provided for @stationOwnerBody.
+  ///
+  /// In es, this message translates to:
+  /// **'Auralis es independiente y solo enlaza la transmisión pública de cada emisora, sin grabarla ni modificarla.\n\nSi representas a una emisora, escríbenos para corregir sus datos o retirarla de la app. Cuéntanos tu cargo y un contacto oficial para confirmarlo.'**
+  String get stationOwnerBody;
+
+  /// No description provided for @writeEmail.
+  ///
+  /// In es, this message translates to:
+  /// **'Escribir correo'**
+  String get writeEmail;
+
+  /// No description provided for @stationOwnerSubject.
+  ///
+  /// In es, this message translates to:
+  /// **'Solicitud sobre una emisora en Auralis'**
+  String get stationOwnerSubject;
+
+  /// No description provided for @stationOwnerMail.
+  ///
+  /// In es, this message translates to:
+  /// **'Emisora: {station}\nReferencia: {id}\n\nQué solicito (corregir datos o retirar la emisora):\n\nMi nombre y cargo:\n\nContacto oficial de la emisora:\n'**
+  String stationOwnerMail(String station, String id);
 }
 
 class _AppLocalizationsDelegate

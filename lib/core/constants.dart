@@ -13,14 +13,13 @@ abstract final class AppConstants {
   static const String logoAssetPath = 'assets/images/auralis_logo.png';
 
   /// Debe coincidir con `version` de `pubspec.yaml`.
-  static const String appVersion = '2.1.1';
+  static const String appVersion = '2.2.0';
 
-  /// Versión del recorrido guiado. Se sube cuando se agregan pasos: quien ya
-  /// vio uno anterior ve solo los pasos nuevos (los de `TourStep.since` mayor
-  /// que la versión que vio).
-  /// - 1: botones de la app.
-  /// - 2: el candado y la ventana flotante.
-  static const int tourVersion = 2;
+  /// Versión del recorrido guiado. Se sube cuando hay algo nuevo que contar:
+  /// quien ya vio uno anterior ve solo el aviso de novedades.
+  /// - 1 y 2: botones de la app y música de YouTube (hasta la 2.1.1).
+  /// - 3: Auralis se dedica solo a la radio (2.2.0).
+  static const int tourVersion = 3;
 
   // ---------------------------------------------------------------------------
   // Catálogo curado (JSON en GitHub)
@@ -35,67 +34,25 @@ abstract final class AppConstants {
   /// Copia del catálogo incluida en la app (funciona sin conexión).
   static const String curatedAssetPath = 'assets/data/radios_peru.json';
 
+  /// Emisoras retiradas (por ejemplo, porque su dueño lo pidió). Se descarga de
+  /// GitHub, así que una emisora se retira sin publicar otra versión.
+  static const String blocklistUrl =
+      'https://raw.githubusercontent.com/abelreyna/Auralis/main/assets/data/emisoras_bloqueadas.json';
+  static const String blocklistAssetPath =
+      'assets/data/emisoras_bloqueadas.json';
+  static const String blocklistCacheKey = 'emisoras-bloqueadas';
+
   // ---------------------------------------------------------------------------
-  // Música (YouTube)
+  // Límites
   // ---------------------------------------------------------------------------
 
-  /// Mixes recomendados. Igual que el catálogo de radios: GitHub, luego la
-  /// última copia descargada y por último la copia empaquetada.
-  static const String musicCatalogUrl =
-      'https://raw.githubusercontent.com/abelreyna/Auralis/main/assets/data/musica_peru.json';
-  static const String musicCatalogAssetPath = 'assets/data/musica_peru.json';
-
-  /// Clave de la API de datos de YouTube. Se pasa al compilar con
-  /// `--dart-define-from-file=youtube_api.json` (archivo que no se sube a
-  /// GitHub). Sin clave no hay búsqueda, pero los mixes sí suenan.
-  static const String youtubeApiKey = String.fromEnvironment('YOUTUBE_API_KEY');
-  static const String youtubeApiHost = 'www.googleapis.com';
-
-  /// Cada búsqueda cuesta 100 unidades del cupo diario (10 000), así que se
-  /// guardan una semana en el teléfono.
-  static const Duration youtubeSearchCacheTtl = Duration(days: 7);
-
-  /// Las playlists de los mixes cambian poco: se guardan 3 días.
-  static const Duration youtubePlaylistCacheTtl = Duration(days: 3);
-  static const int youtubeSearchResults = 20;
-
-  /// Búsquedas nuevas al día desde un teléfono (las guardadas no cuentan). El
-  /// cupo gratuito alcanza para unas 100 entre todos los usuarios: así uno
-  /// solo no puede gastarlo.
-  static const int youtubeSearchesPerDay = 20;
-
-  /// Servidor propio que busca en YouTube (carpeta `server/`). Con él la clave
-  /// de YouTube no va dentro de la app. Se pasa al compilar, igual que la
-  /// clave; si está vacío, la app consulta a YouTube directamente.
-  static const String youtubeProxyUrl = String.fromEnvironment(
-    'YOUTUBE_PROXY_URL',
-  );
-
-  /// Límites de lo que se guarda en la cuenta.
-  static const int maxPlaylists = 200;
-  static const int maxSongsPerPlaylist = 1000;
   static const int maxFavorites = 1000;
 
   /// Firestore no acepta documentos de más de 1 MiB.
   static const int maxLibraryBytes = 900 * 1024;
 
-  /// Canciones que entran en un mix: se descartan avances y cortos, y
-  /// también los mixes y conciertos de una hora, que suelen estar bloqueados.
-  static const Duration mixMinSongDuration = Duration(seconds: 90);
-  static const Duration mixMaxSongDuration = Duration(minutes: 10);
-  static const int recentSongsLimit = 30;
-
-  /// Canciones bloqueadas que se recuerdan para no volver a ponerlas.
-  static const int unplayableSongsLimit = 300;
-  static const int recentSearchesLimit = 10;
-
   /// Radios escuchadas hace poco que se muestran en Buscar.
   static const int recentStationsLimit = 6;
-
-  /// YouTube exige enlazar sus Términos y la Política de privacidad de Google
-  /// en las apps que usan su API.
-  static const String youtubeTermsUrl = 'https://www.youtube.com/t/terms';
-  static const String googlePrivacyUrl = 'https://policies.google.com/privacy';
 
   // ---------------------------------------------------------------------------
   // Radio Browser API
@@ -126,7 +83,6 @@ abstract final class AppConstants {
   static const Duration stationSearchCacheTtl = Duration(days: 1);
 
   static const String curatedCacheKey = 'catalogo-curado';
-  static const String musicCatalogCacheKey = 'catalogo-musica';
   static const String countriesCacheKey = 'paises';
 
   /// Formulario público de Radio Browser para agregar una emisora.
@@ -157,13 +113,8 @@ abstract final class AppConstants {
   static const String androidPackageId = 'com.radiosperumix.app';
   static const String iosBundleId = 'com.radiosperumix.app';
 
-  /// Canal de `MainActivity.kt`: cerrar la app y leer la huella de su firma.
+  /// Canal de `MainActivity.kt`: cerrar la app y leer datos del teléfono.
   static const String appChannelName = 'com.radiosperumix.app/app';
-
-  /// Canal de `MainActivity.kt` para la ventana del reproductor de música:
-  /// ventana flotante (picture-in-picture) y pantalla bloqueada.
-  static const String playerWindowChannelName =
-      'com.radiosperumix.app/player_window';
 
   /// Canal de `MainActivity.kt` para la búsqueda por voz.
   static const String voiceChannelName = 'com.radiosperumix.app/voice';

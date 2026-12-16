@@ -8,6 +8,7 @@ import '../core/constants.dart';
 import '../core/security.dart';
 import '../core/station_keys.dart';
 import '../models/radio_country.dart';
+import '../models/station_blocklist.dart';
 import '../models/station_model.dart';
 import 'cache_store.dart';
 import 'remote_json_loader.dart';
@@ -212,6 +213,36 @@ class RadioApiService {
     parse: parseCuratedJson,
     isUsable: (stations) => stations.isNotEmpty,
   );
+
+  /// Emisoras retiradas que ya se conocían, sin usar internet: la última copia
+  /// descargada o la incluida en la app.
+  Future<StationBlocklist> cachedBlocklist() async {
+    final entry = await _cache.read(AppConstants.blocklistCacheKey);
+    final saved = entry == null ? null : StationBlocklist.parse(entry.body);
+    if (saved != null) return saved;
+    try {
+      final body = await _bundle.loadString(AppConstants.blocklistAssetPath);
+      return StationBlocklist.parse(body) ?? const StationBlocklist();
+    } on Object {
+      return const StationBlocklist();
+    }
+  }
+
+  /// Emisoras retiradas, al día desde GitHub.
+  Future<StationBlocklist> loadBlocklist() async {
+    final (blocklist, _) = await loadJsonWithFallback(
+      client: _client,
+      bundle: _bundle,
+      url: AppConstants.blocklistUrl,
+      assetPath: AppConstants.blocklistAssetPath,
+      cache: _cache,
+      cacheKey: AppConstants.blocklistCacheKey,
+      clock: _clock,
+      parse: StationBlocklist.parse,
+      isUsable: (value) => value != null,
+    );
+    return blocklist ?? const StationBlocklist();
+  }
 
   /// Emisoras de un país en Radio Browser ordenadas por popularidad, a partir
   /// de la posición [offset]. Devuelve `null` si ningún servidor respondió.

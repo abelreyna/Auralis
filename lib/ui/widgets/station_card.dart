@@ -4,7 +4,6 @@ import 'package:provider/provider.dart';
 import '../../core/theme.dart';
 import '../../l10n/l10n.dart';
 import '../../models/station_model.dart';
-import '../../providers/music_provider.dart';
 import '../../providers/radio_provider.dart';
 import '../../services/audio_handler.dart';
 import '../shell/shell_controller.dart';
@@ -95,7 +94,7 @@ class StationCard extends StatelessWidget {
 
 extension on StationCard {
   /// Al agregar una favorita avisa dónde quedó, con un atajo a «Mis
-  /// favoritos». Con música sonando no se avisa, para no tapar el video.
+  /// favoritos».
   Future<void> _toggleFavorite(
     BuildContext context,
     RadioProvider provider,
@@ -103,11 +102,10 @@ extension on StationCard {
     final messenger = ScaffoldMessenger.of(context);
     final message = context.l10n.addedToFavorites(station.nombre);
     final view = context.l10n.view;
-    final musicActive = context.read<MusicProvider>().isActive;
     final shell = _shellOf(context);
     final added = !provider.isFavorite(station);
     await provider.toggleFavorite(station);
-    if (!added || musicActive || shell == null) return;
+    if (!added || shell == null) return;
     messenger
       ..hideCurrentSnackBar()
       ..showSnackBar(
@@ -115,9 +113,7 @@ extension on StationCard {
           content: Text(message),
           action: SnackBarAction(
             label: view,
-            onPressed: () => shell
-              ..setMode(ContentMode.radios)
-              ..selectTab(ShellTab.library),
+            onPressed: () => shell.selectTab(ShellTab.library),
           ),
         ),
       );

@@ -39,7 +39,7 @@ abstract class AccountService {
 
   /// Comprueba otra vez la identidad ([password] en las cuentas de correo; el
   /// selector de Google en las demás) y recién entonces borra el perfil, las
-  /// playlists y las favoritas de la nube, y la cuenta.
+  /// favoritas de la nube y la cuenta.
   Future<void> deleteAccount({String? password});
 
   Future<UserProfile?> loadProfile(String uid);

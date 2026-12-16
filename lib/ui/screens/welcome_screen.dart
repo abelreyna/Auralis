@@ -56,9 +56,9 @@ class WelcomeScreen extends StatelessWidget {
                     body: l10n.welcomeRadiosBody,
                   ),
                   _Benefit(
-                    icon: Icons.music_note_rounded,
-                    title: l10n.welcomeMusicTitle,
-                    body: l10n.welcomeMusicBody,
+                    icon: Icons.public_rounded,
+                    title: l10n.welcomeWorldTitle,
+                    body: l10n.welcomeWorldBody,
                   ),
                   if (account.isAvailable)
                     _Benefit(

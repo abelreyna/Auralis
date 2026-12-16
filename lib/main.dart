@@ -11,7 +11,6 @@ import 'core/theme.dart';
 import 'l10n/l10n.dart';
 import 'providers/account_provider.dart';
 import 'providers/language_provider.dart';
-import 'providers/music_provider.dart';
 import 'providers/onboarding_provider.dart';
 import 'providers/radio_provider.dart';
 import 'services/audio_handler.dart';
@@ -20,12 +19,9 @@ import 'services/cache_store.dart';
 import 'services/device_service.dart';
 import 'services/firebase_account_service.dart';
 import 'services/guarded_client.dart';
-import 'services/music_catalog_service.dart';
 import 'services/radio_api_service.dart';
 import 'services/share_service.dart';
 import 'services/storage_service.dart';
-import 'services/youtube_api_service.dart';
-import 'services/youtube_video_controller.dart';
 import 'ui/shell/app_shell.dart';
 
 Future<void> main() async {
@@ -58,35 +54,17 @@ Future<void> main() async {
     player: audioHandler,
     device: device,
   );
-  final music = MusicProvider(
-    // Las búsquedas dan prioridad al país de las radios y al idioma de la app.
-    youtube: YoutubeApiService(
-      storage: storage,
-      client: client,
-      appToken: FirebaseAccountService.appCheckToken,
-      region: () => radio.countryCode,
-      language: () => language.languageCode,
-    ),
-    catalog: MusicCatalogService(storage: storage, client: client),
-    storage: storage,
-    video: YoutubeVideoController(),
-  );
-  linkPlayers(radio: radio, music: music);
-
-  // Cuenta (opcional): guarda las playlists y favoritas en la nube.
+  // Cuenta (opcional): guarda las favoritas en la nube.
   // Sin la configuración de Firebase la app funciona igual, sin cuenta.
-  final account = AccountProvider(
-    service: await accountService,
-    radio: radio,
-    music: music,
-  )..start();
+  final account = AccountProvider(service: await accountService, radio: radio)
+    ..start();
 
   // Se escucha desde el arranque para no perder el enlace con el que se abrió
   // la app (por ejemplo, una emisora compartida por WhatsApp).
   DeepLinkService().listen(radio.handleDeepLink);
   unawaited(radio.loadStations());
   unawaited(radio.loadCountries());
-  unawaited(music.loadMixes());
+  unawaited(radio.loadBlocklist());
   // Nombres de los países en el idioma de la app, y de nuevo si cambia.
   unawaited(radio.loadCountryNames(language.languageCode));
   language.addListener(
@@ -96,7 +74,6 @@ Future<void> main() async {
   runApp(
     AuralisApp(
       provider: radio,
-      music: music,
       language: language,
       account: account,
       onboarding: OnboardingProvider(storage: storage),
@@ -116,40 +93,19 @@ Future<CacheStore> _openCache() async {
   }
 }
 
-/// El único cliente de red de la app. Las emisoras y los videos los abren sus
-/// reproductores; todo lo demás pasa por aquí, con sus límites.
-GuardedClient createAppClient() {
-  final proxyHost = Uri.tryParse(AppConstants.youtubeProxyUrl)?.host ?? '';
-  return GuardedClient(
-    allowedHosts: {
-      ...AppConstants.radioBrowserHosts,
-      'raw.githubusercontent.com',
-      'www.googleapis.com',
-      if (proxyHost.isNotEmpty) proxyHost,
-    },
-    hostLimits: {
-      // Una búsqueda son dos peticiones.
-      'www.googleapis.com': const RequestLimit(20, Duration(minutes: 1)),
-      if (proxyHost.isNotEmpty)
-        proxyHost: const RequestLimit(20, Duration(minutes: 1)),
-    },
-  );
-}
-
-/// La radio y la música nunca suenan a la vez: al empezar una se detiene la
-/// otra.
-void linkPlayers({required RadioProvider radio, required MusicProvider music}) {
-  radio.onPlaybackStart = music.close;
-  music.onPlaybackStart = () {
-    if (radio.currentStation != null) unawaited(radio.stop());
-  };
-}
+/// El único cliente de red de la app. Las emisoras las abre su reproductor;
+/// todo lo demás pasa por aquí, con sus límites.
+GuardedClient createAppClient() => GuardedClient(
+  allowedHosts: {
+    ...AppConstants.radioBrowserHosts,
+    'raw.githubusercontent.com',
+  },
+);
 
 class AuralisApp extends StatelessWidget {
   const AuralisApp({
     super.key,
     required this.provider,
-    required this.music,
     required this.language,
     required this.account,
     required this.onboarding,
@@ -158,7 +114,6 @@ class AuralisApp extends StatelessWidget {
   });
 
   final RadioProvider provider;
-  final MusicProvider music;
   final LanguageProvider language;
   final AccountProvider account;
   final OnboardingProvider onboarding;
@@ -170,7 +125,6 @@ class AuralisApp extends StatelessWidget {
     return MultiProvider(
       providers: [
         ChangeNotifierProvider<RadioProvider>.value(value: provider),
-        ChangeNotifierProvider<MusicProvider>.value(value: music),
         ChangeNotifierProvider<LanguageProvider>.value(value: language),
         ChangeNotifierProvider<AccountProvider>.value(value: account),
         ChangeNotifierProvider<OnboardingProvider>.value(value: onboarding),

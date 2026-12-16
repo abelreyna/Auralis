@@ -7,7 +7,6 @@ import '../../core/theme.dart';
 import '../../core/validators.dart';
 import '../../l10n/l10n.dart';
 import '../../providers/account_provider.dart';
-import '../../providers/music_provider.dart';
 import '../../providers/radio_provider.dart';
 import '../../services/account_service.dart';
 import '../widgets/account_fields.dart';
@@ -636,9 +635,6 @@ class _SyncPanel extends StatelessWidget {
     final status = context.select<AccountProvider, SyncStatus>(
       (a) => a.syncStatus,
     );
-    final playlists = context.select<MusicProvider, int>(
-      (m) => m.playlists.length,
-    );
     final favorites = context.select<RadioProvider, int>(
       (r) => r.favoriteStations.length,
     );
@@ -677,16 +673,6 @@ class _SyncPanel extends StatelessWidget {
           ListTile(
             leading: Icon(icon, color: color),
             title: Text(text, style: TextStyle(color: glass.textPrimary)),
-          ),
-          ListTile(
-            leading: Icon(
-              Icons.queue_music_rounded,
-              color: glass.textSecondary,
-            ),
-            title: Text(
-              l10n.playlistCount(playlists),
-              style: TextStyle(color: glass.textPrimary),
-            ),
           ),
           ListTile(
             leading: Icon(Icons.favorite_rounded, color: glass.textSecondary),

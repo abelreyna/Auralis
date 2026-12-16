@@ -16,16 +16,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get tabSearch => 'Buscar';
 
   @override
-  String get tabLibrary => 'Meu Mix';
-
-  @override
   String get tabSettings => 'Ajustes';
-
-  @override
-  String get modeRadios => 'Rádios';
-
-  @override
-  String get modeMusic => 'Música';
 
   @override
   String get lightMode => 'Modo claro';
@@ -64,9 +55,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String get next => 'Próxima';
 
   @override
-  String get previous => 'Anterior';
-
-  @override
   String get save => 'Salvar';
 
   @override
@@ -82,12 +70,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String get liveShort => 'AO VIVO';
 
   @override
-  String get youtube => 'YouTube';
-
-  @override
-  String get playlistButton => 'Playlist';
-
-  @override
   String get stationsLoadError => 'Não foi possível carregar as rádios';
 
   @override
@@ -96,9 +78,6 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get liveRadios => 'Rádios ao Vivo';
-
-  @override
-  String get recommended => 'Recomendados';
 
   @override
   String stationCount(int count) {
@@ -163,39 +142,10 @@ class AppLocalizationsPt extends AppLocalizations {
       'Mostrando só o catálogo principal. Deslize para baixo para recarregar todas as rádios.';
 
   @override
-  String get yourPlaylists => 'Suas playlists';
-
-  @override
   String get recentlyPlayed => 'Ouvidas recentemente';
 
   @override
-  String get recentSearches => 'Buscas recentes';
-
-  @override
-  String get createFirstPlaylist => 'Crie sua primeira playlist';
-
-  @override
-  String get createFirstPlaylistHint =>
-      'Busque músicas e salve-as com “+ Playlist”.';
-
-  @override
   String get allRegions => 'Todas as regiões';
-
-  @override
-  String get allGenres => 'Todos os gêneros';
-
-  @override
-  String get newPlaylist => 'Nova playlist';
-
-  @override
-  String get playlists => 'Playlists';
-
-  @override
-  String get noPlaylistsYet =>
-      'Você ainda não tem playlists. Busque músicas e toque em “+” para salvá-las.';
-
-  @override
-  String get favoriteRadios => 'Rádios favoritas';
 
   @override
   String get noFavoritesYet =>
@@ -212,10 +162,6 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get removeFavorite => 'Remover dos favoritos';
-
-  @override
-  String get playlistNeedsSong =>
-      '“+ Playlist” é ativado quando a rádio informa a música que está tocando.';
 
   @override
   String get stationPlayError => 'Não foi possível reproduzir a rádio.';
@@ -250,132 +196,10 @@ class AppLocalizationsPt extends AppLocalizations {
   String get cancelSleepTimer => 'Cancelar timer';
 
   @override
-  String get lockScreen => 'Bloquear tela';
-
-  @override
-  String get unlockScreen => 'Desbloquear tela';
-
-  @override
-  String get holdToUnlockHint => 'Mantenha pressionado';
-
-  @override
-  String get holdLockToUnlock =>
-      'Mantenha o cadeado pressionado para desbloquear';
-
-  @override
-  String get openPlayer => 'Abrir player';
-
-  @override
-  String get closeMusic => 'Fechar música';
-
-  @override
-  String get minimize => 'Minimizar';
-
-  @override
-  String get nowPlayingHeader => 'TOCANDO AGORA';
-
-  @override
-  String get shuffleOn => 'Ativar aleatório';
-
-  @override
-  String get shuffleOff => 'Desativar aleatório';
-
-  @override
   String get shuffle => 'Aleatório';
 
   @override
-  String get repeatList => 'Repetir a lista';
-
-  @override
-  String get repeatSong => 'Repetir a música';
-
-  @override
-  String get noRepeat => 'Não repetir';
-
-  @override
-  String get repeatThisSong => 'Repetir esta música';
-
-  @override
-  String get stopRepeating => 'Parar de repetir';
-
-  @override
-  String get youtubeMixNote =>
-      'Mix do YouTube: as músicas tocam uma após a outra.';
-
-  @override
-  String get upNext => 'A seguir';
-
-  @override
-  String get addToPlaylist => 'Adicionar à playlist';
-
-  @override
-  String alreadyInPlaylist(String name) {
-    return 'Já estava em “$name”';
-  }
-
-  @override
-  String addedToPlaylist(String name) {
-    return 'Adicionada a “$name”';
-  }
-
-  @override
-  String songCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count músicas',
-      one: '1 música',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String get playlistNameHint => 'Nome da playlist';
-
-  @override
-  String get defaultPlaylistName => 'Minha playlist';
-
-  @override
-  String get playingOnRadio => 'Tocando na rádio';
-
-  @override
-  String chooseRadioSong(String query) {
-    return '“$query”. Escolha a música para salvá-la.';
-  }
-
-  @override
-  String get songNotFoundOnYoutube =>
-      'Esta música não foi encontrada no YouTube.';
-
-  @override
-  String get playlistOptions => 'Opções da playlist';
-
-  @override
   String get rename => 'Renomear';
-
-  @override
-  String get deletePlaylist => 'Excluir playlist';
-
-  @override
-  String get deletePlaylistQuestion => 'Excluir playlist?';
-
-  @override
-  String deletePlaylistMessage(String name) {
-    return '“$name” será excluída deste celular. As músicas continuam no YouTube.';
-  }
-
-  @override
-  String get emptyPlaylist =>
-      'Esta playlist está vazia. Busque músicas e toque em “+” para adicioná-las.';
-
-  @override
-  String get searchSongs => 'Buscar músicas';
-
-  @override
-  String get removeFromPlaylist => 'Remover da playlist';
-
-  @override
-  String get songOrArtistHint => 'Música ou artista';
 
   @override
   String get stationSearchHint => 'Buscar por nome ou frequência';
@@ -384,37 +208,11 @@ class AppLocalizationsPt extends AppLocalizations {
   String get clearSearch => 'Limpar busca';
 
   @override
-  String get searchUnavailable => 'Busca indisponível';
-
-  @override
-  String get searchUnavailableMessage =>
-      'Esta versão não tem a busca do YouTube configurada. Os mixes recomendados continuam tocando.';
-
-  @override
-  String get searchFailed => 'Não foi possível buscar';
-
-  @override
-  String get tryWith => 'Experimente';
-
-  @override
   String get radioSearchTip =>
       'Digite o nome ou a frequência de uma rádio, ou escolha um gênero ou uma região. As rádios que você ouvir aparecerão aqui.';
 
   @override
-  String get youtubeNote =>
-      'As músicas vêm do YouTube e tocam no player dele. Ao sair do app continuam numa janela flutuante; com a tela desligada, pausam.';
-
-  @override
-  String get noSongResults => 'Tente outro nome de música ou artista.';
-
-  @override
-  String get searchResults => 'Resultados';
-
-  @override
   String get voiceSearch => 'Buscar por voz';
-
-  @override
-  String get voicePromptMusic => 'Diga uma música ou artista';
 
   @override
   String get voicePromptRadio => 'Diga o nome de uma rádio';
@@ -422,43 +220,6 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get voiceUnavailable =>
       'A busca por voz não está disponível neste celular.';
-
-  @override
-  String playMix(String title) {
-    return 'Reproduzir $title';
-  }
-
-  @override
-  String get goToNowPlaying => 'Ir para o que está tocando';
-
-  @override
-  String get youtubeMix => 'Mix do YouTube';
-
-  @override
-  String get loadingSongs => 'Carregando músicas…';
-
-  @override
-  String get newOrderEachTime => 'ordem nova a cada vez';
-
-  @override
-  String get shuffleAndPlay => 'Embaralhar e reproduzir';
-
-  @override
-  String get noMixSongs => 'Nenhuma música foi encontrada para este mix.';
-
-  @override
-  String searchInMix(String title) {
-    return 'Buscar em $title';
-  }
-
-  @override
-  String filteredSongCount(int shown, int total) {
-    return '$shown de $total';
-  }
-
-  @override
-  String get noMixMatches =>
-      'Nenhuma música desta categoria corresponde à sua busca.';
 
   @override
   String get settings => 'Ajustes';
@@ -534,53 +295,12 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get aboutLegalese =>
-      'Diretório independente de rádios. Os nomes, logos e transmissões pertencem a cada rádio. A música toca no player oficial do YouTube.';
-
-  @override
-  String get youtubeMusic => 'Música do YouTube';
-
-  @override
-  String get youtubeTermsNote =>
-      'Ao buscar e ouvir música você aceita os Termos de Serviço do YouTube. O Google trata esses dados conforme sua política de privacidade.';
-
-  @override
-  String get youtubeTerms => 'Termos de Serviço do YouTube';
-
-  @override
-  String get googlePrivacy => 'Política de Privacidade do Google';
+      'O Auralis é um diretório independente de rádios: não representa nenhuma rádio nem é afiliado a elas. Os nomes, logos e transmissões pertencem aos seus donos.';
 
   @override
   String couldNotOpen(String url) {
     return 'Não foi possível abrir $url';
   }
-
-  @override
-  String get youtubeNotConfigured =>
-      'A busca de música não está disponível nesta versão. Os mixes recomendados continuam tocando.';
-
-  @override
-  String get youtubeQuotaExceeded =>
-      'O limite diário de buscas do YouTube foi atingido. Tente de novo amanhã; suas playlists e os mixes continuam tocando.';
-
-  @override
-  String get youtubeKeyRejected =>
-      'O YouTube não aceitou a busca. Tente mais tarde ou atualize o app.';
-
-  @override
-  String get youtubeNetwork =>
-      'Não foi possível conectar ao YouTube. Verifique sua conexão.';
-
-  @override
-  String noSongsForMix(String title) {
-    return 'Nenhuma música foi encontrada para $title.';
-  }
-
-  @override
-  String get songUnavailableSkipping =>
-      'Música indisponível; passando para a próxima…';
-
-  @override
-  String get songCannotPlay => 'Esta música não pode ser reproduzida aqui.';
 
   @override
   String get sharedStationUnavailable =>
@@ -613,7 +333,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String shareAppText(String app, String links) {
-    return 'Ouça rádios ao vivo do seu país e do mundo, e música do YouTube, com o $app 📻\n\n$links';
+    return 'Ouça rádios ao vivo do seu país e do mundo com o $app 📻\n\n$links';
   }
 
   @override
@@ -685,14 +405,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String get radioGenres => 'Gêneros';
 
   @override
-  String get genreFilterHint => 'Toque em um gênero para ver suas rádios';
-
-  @override
-  String genreSelected(String genre) {
-    return '$genre, selecionado';
-  }
-
-  @override
   String get developedBy => 'Desenvolvido por';
 
   @override
@@ -722,11 +434,11 @@ class AppLocalizationsPt extends AppLocalizations {
   String get signInWithGoogle => 'Continuar com o Google';
 
   @override
-  String get accountBenefitsTitle => 'Sua música em todos os seus celulares';
+  String get accountBenefitsTitle => 'Suas rádios em todos os seus celulares';
 
   @override
   String get accountBenefits =>
-      'Entre e suas playlists e rádios favoritas ficam salvas na sua conta. Entre em outro telefone e elas estarão prontas.';
+      'Entre e suas rádios favoritas ficam salvas na sua conta. Entre em outro telefone e elas estarão prontas.';
 
   @override
   String get syncSynced => 'Sincronizado';
@@ -771,17 +483,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String get savedInAccount => 'Salvo na sua conta';
 
   @override
-  String playlistCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count playlists',
-      one: '1 playlist',
-    );
-    return '$_temp0';
-  }
-
-  @override
   String favoriteCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -800,7 +501,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get signOutMessage =>
-      'Suas playlists e favoritas continuam salvas na sua conta. Também removemos deste celular?';
+      'Suas favoritas continuam salvas na sua conta. Também removemos deste celular?';
 
   @override
   String get signOutKeep => 'Manter aqui';
@@ -816,14 +517,14 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get deleteAccountMessage =>
-      'Seu perfil e as playlists e favoritas salvas na nuvem serão excluídos para sempre. O que está neste celular continua. Não dá para desfazer.';
+      'Seu perfil e tudo o que está salvo na nuvem serão excluídos para sempre. O que está neste celular continua. Não dá para desfazer.';
 
   @override
   String get accountDeleted => 'Sua conta foi excluída';
 
   @override
   String signedInAs(String name) {
-    return 'Olá, $name! Suas playlists e favoritas já ficam salvas na sua conta.';
+    return 'Olá, $name! Suas rádios favoritas já ficam salvas na sua conta.';
   }
 
   @override
@@ -839,7 +540,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get accountDataNote =>
-      'Guardamos seu nome, idade, e-mail, foto, playlists e rádios favoritas só para a sua conta e para sincronizá-los entre seus telefones. Você pode excluir a conta quando quiser.';
+      'Guardamos seu nome, idade, e-mail, foto e rádios favoritas só para a sua conta e para sincronizá-los entre seus telefones. Você pode excluir a conta quando quiser.';
 
   @override
   String get accountPhoto => 'Foto do perfil';
@@ -866,22 +567,15 @@ class AppLocalizationsPt extends AppLocalizations {
       'Um passeio rápido por cada botão. Toque em \"Próximo\" para avançar ou em \"Pular\" se já conhece.';
 
   @override
-  String get tourModeTitle => 'Rádios ou música';
-
-  @override
-  String get tourModeBody =>
-      'Este botão alterna entre as rádios ao vivo e sua música do YouTube. Início, Buscar e a terceira aba mudam junto.';
-
-  @override
   String get tourAccountTitle => 'Sua conta';
 
   @override
   String get tourAccountBody =>
-      'Sua foto: aqui você troca a foto e o nome, e vê que suas playlists e favoritas estão salvas na sua conta.';
+      'Sua foto: aqui você troca a foto e o nome, e vê que suas rádios favoritas estão salvas na sua conta.';
 
   @override
   String get tourAccountSignedOutBody =>
-      'Entre aqui com o Google ou com seu e-mail para salvar suas playlists e favoritas na sua conta e tê-las em qualquer telefone.';
+      'Entre aqui com o Google ou com seu e-mail para salvar suas rádios favoritas e tê-las em qualquer telefone.';
 
   @override
   String get tourCountryTitle => 'País das rádios';
@@ -895,21 +589,21 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get tourLiveBody =>
-      'Toque em uma rádio para ouvir. A rádio continua tocando mesmo se você bloquear o celular, e você controla pela notificação. Gosta de dormir ouvindo? No player você programa o temporizador e ela desliga sozinha.';
+      'Toque em uma rádio para ouvir. Ela continua tocando mesmo se você bloquear o celular, e você controla pela notificação. Gosta de dormir ouvindo? No player você programa o temporizador e ela desliga sozinha.';
 
   @override
   String get tourVoiceTitle => 'Buscar e por voz';
 
   @override
   String get tourVoiceBody =>
-      'Aqui você busca uma rádio ou uma música: digite ou toque no microfone e fale em voz alta. Em Rádios também estão os gêneros, as regiões e as rádios que você ouviu há pouco.';
+      'Aqui você busca uma rádio: digite ou toque no microfone e fale em voz alta. Também estão os gêneros, as regiões e as rádios que você ouviu há pouco.';
 
   @override
-  String get tourLibraryTitle => 'Favoritos e Meu Mix';
+  String get tourLibraryTitle => 'Favoritos';
 
   @override
   String get tourLibraryBody =>
-      'Em Rádios esta aba guarda suas rádios favoritas (toque no coração de uma rádio). Em Música é Meu Mix: suas playlists e o que você ouviu.';
+      'Esta aba guarda suas rádios favoritas. Toque no coração de uma rádio para adicioná-la.';
 
   @override
   String get tourSettingsTitle => 'Ajustes';
@@ -919,44 +613,15 @@ class AppLocalizationsPt extends AppLocalizations {
       'Tema claro ou escuro, idioma, país, sua conta e este manual, caso queira ver de novo.';
 
   @override
-  String get tourImportant => 'Importante';
-
-  @override
-  String get tourLockTitle => 'Bloqueie com o cadeado';
-
-  @override
-  String get tourLockBody =>
-      'Vai correr, caminhar ou guardar o celular no bolso ouvindo música? Não use o botão de bloqueio do celular: quando a tela apaga, o YouTube pausa a música. Toque no cadeado do Auralis, acima do vídeo: a tela fica bloqueada, nada é tocado sem querer e a música continua tocando. Para desbloquear, mantenha o cadeado pressionado. Com a rádio não precisa: ela toca mesmo com o celular bloqueado.';
-
-  @override
-  String get tourLockPhoneLabel => 'Botão de bloqueio do celular';
-
-  @override
-  String get tourLockPhoneResult => 'A música pausa';
-
-  @override
-  String get tourLockAppLabel => 'Cadeado do Auralis';
-
-  @override
-  String get tourLockAppResult => 'A música continua tocando';
-
-  @override
-  String get tourFloatingTitle => 'Música por cima de outros apps';
-
-  @override
-  String get tourFloatingBody =>
-      'Se você sair do Auralis enquanto uma música toca, o vídeo continua em uma janela flutuante: converse, veja suas mensagens ou navegue sem parar de ouvir. Nessa janela você troca de música, pausa ou bloqueia com o cadeado.';
-
-  @override
   String get tourDoneTitle => 'Tudo pronto!';
 
   @override
   String get tourDoneBody =>
-      'Com sua conta do Google, suas playlists e rádios favoritas ficam salvas na nuvem: entre em outro celular e elas estarão prontas. E lembre: para ouvir música com o celular no bolso, use o cadeado do Auralis, não o botão de bloqueio. Este passeio está em Ajustes → Manual do usuário.';
+      'Se você entrar, suas rádios favoritas ficam salvas na nuvem e estarão prontas em outro celular. Este passeio está em Ajustes → Manual do usuário.';
 
   @override
   String get tourDoneBodyNoAccount =>
-      'Você já conhece o principal. Lembre: para ouvir música com o celular no bolso, use o cadeado do Auralis, não o botão de bloqueio. Este passeio está em Ajustes → Manual do usuário.';
+      'Você já conhece o principal. Este passeio está em Ajustes → Manual do usuário.';
 
   @override
   String welcomeTitle(String appName) {
@@ -965,28 +630,21 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get welcomeSubtitle =>
-      'Rádios ao vivo e sua música do YouTube, em um só lugar.';
+      'As rádios do seu país e do mundo, em um só lugar.';
 
   @override
   String get welcomeRadiosTitle => 'Rádios ao vivo';
 
   @override
   String get welcomeRadiosBody =>
-      'Do Peru e do mundo, tocando mesmo com a tela apagada.';
-
-  @override
-  String get welcomeMusicTitle => 'Sua música';
-
-  @override
-  String get welcomeMusicBody =>
-      'Mixes com músicas oficiais e playlists próprias com o que você buscar no YouTube. Com o cadeado, sua música continua tocando com o celular no bolso.';
+      'Continuam tocando com a tela apagada ou enquanto você usa outro app.';
 
   @override
   String get welcomeCloudTitle => 'Em todos os seus celulares';
 
   @override
   String get welcomeCloudBody =>
-      'Entre com o Google: suas playlists e favoritas ficam salvas na sua conta e te esperam em qualquer celular.';
+      'Entre e suas rádios favoritas ficam salvas na sua conta, te esperando em qualquer celular.';
 
   @override
   String get notNow => 'Agora não';
@@ -1009,7 +667,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get manualRadiosBody =>
-      'No Início, com \"Rádios\" escolhido, toque em qualquer rádio para ouvir. Ela continua tocando se você sair do app ou apagar a tela, e você pausa ou para pela notificação. Puxe a lista para baixo para atualizá-la.';
+      'No Início, toque em qualquer rádio para ouvir. Ela continua tocando se você sair do app ou apagar a tela, e você pausa ou para pela notificação. Puxe a lista para baixo para atualizá-la.';
 
   @override
   String get manualCountryTitle => 'Países, gêneros e regiões';
@@ -1019,32 +677,18 @@ class AppLocalizationsPt extends AppLocalizations {
       'Em Início, o botão com a bandeira permite explorar as rádios de outros países. O app sempre abre com o seu país, que você escolhe em Ajustes. Com “Rádio surpresa” toca uma ao acaso de qualquer parte do mundo. Em Buscar, gêneros e regiões filtram as rádios; toque de novo para tirar.';
 
   @override
-  String get manualMusicTitle => 'Música do YouTube';
-
-  @override
-  String get manualMusicBody =>
-      'Escolha \"Música\" no topo. Toque em um mix para ouvir músicas oficiais sem parar, ou busque a que quiser. Como o YouTube exige, o vídeo sempre aparece e pausa se você sair do app; ao sair ele pode continuar numa janelinha flutuante.';
-
-  @override
   String get manualSearchTitle => 'Busca e busca por voz';
 
   @override
   String get manualSearchBody =>
-      'Em Buscar digite o nome de uma rádio ou música, ou toque no microfone e fale em voz alta. Antes de buscar você vê o que é recente: em Rádios, os gêneros, as regiões e as rádios que ouviu há pouco; em Música, os mixes e suas buscas recentes.';
+      'Em Buscar digite o nome ou a frequência de uma rádio, ou toque no microfone e fale em voz alta. Antes de buscar você vê os gêneros, as regiões e as rádios que ouviu há pouco.';
 
   @override
   String get manualFavoritesTitle => 'Meus favoritos';
 
   @override
   String get manualFavoritesBody =>
-      'Toque no coração de uma rádio para salvá-la. Você as encontra na aba Favoritos quando está em Rádios.';
-
-  @override
-  String get manualPlaylistsTitle => 'Playlists e Meu Mix';
-
-  @override
-  String get manualPlaylistsBody =>
-      'Com \"+ Playlist\" você salva uma música nas suas playlists, até a que toca na rádio. Em Meu Mix você toca, em ordem ou aleatório, e pode reordenar, renomear ou excluir.';
+      'Toque no coração de uma rádio para salvá-la. Você as encontra na aba Favoritos.';
 
   @override
   String get manualPlayerTitle => 'Player e temporizador';
@@ -1054,18 +698,11 @@ class AppLocalizationsPt extends AppLocalizations {
       'Toque no player embaixo para abri-lo. Dali você compartilha a rádio, marca como favorita ou põe o temporizador para desligar sozinha.';
 
   @override
-  String get manualLockTitle => 'Cadeado: música no bolso';
-
-  @override
-  String get manualLockBody =>
-      'Para ouvir música enquanto corre, caminha ou leva o celular no bolso, use o cadeado do Auralis e não o botão de bloqueio do celular: com a tela apagada, o YouTube pausa a música. O cadeado fica acima do vídeo, no player e na janela flutuante. Ele bloqueia a tela para nada ser tocado sem querer e a música continua tocando; a tela fica acesa com o brilho do seu celular. Para desbloquear, mantenha o cadeado pressionado.';
-
-  @override
   String get manualAccountTitle => 'Sua conta';
 
   @override
   String get manualAccountBody =>
-      'Entre com o Google ou crie uma conta com seu e-mail para salvar suas playlists e rádios favoritas. Em outro telefone, entre com a mesma conta e elas estarão prontas. Em Minha conta você troca a foto, o nome e a idade, sai ou exclui a conta.';
+      'Entre com o Google ou crie uma conta com seu e-mail para salvar suas rádios favoritas. Em outro telefone, entre com a mesma conta e elas estarão prontas. Em Minha conta você troca a foto, o nome e a idade, sai ou exclui a conta.';
 
   @override
   String get manualSettingsTitle => 'Ajustes';
@@ -1073,10 +710,6 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get manualSettingsBody =>
       'Tema claro ou escuro, idioma, país das rádios, compartilhar o app, política de privacidade e Sobre, com o contato de suporte.';
-
-  @override
-  String get youtubeTooManySearches =>
-      'Você já fez muitas buscas novas hoje. As buscas anteriores, suas playlists e os mixes continuam funcionando; amanhã você pode buscar mais.';
 
   @override
   String get signIn => 'Entrar';
@@ -1194,7 +827,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get verifyEmailBody =>
-      'Abra o link que enviamos. Até lá, suas playlists e favoritas ficam só neste telefone.';
+      'Abra o link que enviamos. Até lá, suas favoritas ficam só neste telefone.';
 
   @override
   String get verifyEmailDone => 'Já confirmei';
@@ -1214,12 +847,44 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get verifyEmailConfirmed =>
-      'E-mail confirmado. Suas playlists e favoritas já são salvas na sua conta.';
+      'E-mail confirmado. Suas favoritas já são salvas na sua conta.';
 
   @override
   String get syncFull =>
-      'Sua biblioteca é grande demais para a conta. Remova algumas músicas ou playlists para sincronizar de novo.';
+      'Sua lista é grande demais para a conta. Remova algumas favoritas para sincronizar de novo.';
 
   @override
   String get deleteAccountPassword => 'Escreva sua senha para confirmar';
+
+  @override
+  String get welcomeWorldTitle => 'Do Peru e do mundo';
+
+  @override
+  String get welcomeWorldBody =>
+      'Explore outros países, busque por gênero ou região e deixe a “Rádio surpresa” escolher por você.';
+
+  @override
+  String get tourNewsTitle => 'O Auralis agora é só rádio';
+
+  @override
+  String get tourNewsBody =>
+      'Retiramos a seção de música do YouTube para nos dedicarmos por completo às rádios ao vivo. Suas rádios favoritas continuam aqui.';
+
+  @override
+  String get stationOwnerTitle => 'É a sua rádio?';
+
+  @override
+  String get stationOwnerBody =>
+      'O Auralis é independente e só aponta para a transmissão pública de cada rádio, sem gravá-la nem modificá-la.\n\nSe você representa uma rádio, escreva para corrigir os dados ou retirá-la do app. Informe seu cargo e um contato oficial para confirmarmos.';
+
+  @override
+  String get writeEmail => 'Escrever e-mail';
+
+  @override
+  String get stationOwnerSubject => 'Solicitação sobre uma rádio no Auralis';
+
+  @override
+  String stationOwnerMail(String station, String id) {
+    return 'Rádio: $station\nReferência: $id\n\nO que solicito (corrigir dados ou retirar a rádio):\n\nMeu nome e cargo:\n\nContato oficial da rádio:\n';
+  }
 }

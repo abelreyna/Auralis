@@ -3,7 +3,6 @@ import 'package:provider/provider.dart';
 
 import '../../core/theme.dart';
 import '../../l10n/l10n.dart';
-import '../../providers/music_provider.dart';
 import '../../providers/radio_provider.dart';
 import '../../services/device_service.dart';
 
@@ -16,7 +15,7 @@ class VoiceSearchButton extends StatelessWidget {
     required this.onResult,
   });
 
-  /// Lo que muestra la ventana de voz («Di una canción o artista»).
+  /// Lo que muestra la ventana de voz («Di el nombre de una emisora»).
   final String prompt;
   final ValueChanged<String> onResult;
 
@@ -42,7 +41,6 @@ Future<void> listenForSearch(
   required ValueChanged<String> onResult,
 }) async {
   final device = context.read<DeviceService>();
-  final music = context.read<MusicProvider>();
   final radio = context.read<RadioProvider>();
   final messenger = ScaffoldMessenger.of(context);
   final l10n = context.l10n;
@@ -52,9 +50,7 @@ Future<void> listenForSearch(
   );
   FocusScope.of(context).unfocus();
 
-  final musicWasPlaying = music.isPlaying;
   final radioWasPlaying = radio.isPlaying;
-  if (musicWasPlaying) music.togglePlayPause();
   if (radioWasPlaying) await radio.togglePlayPause();
 
   String? text;
@@ -64,7 +60,6 @@ Future<void> listenForSearch(
     messenger.showSnackBar(SnackBar(content: Text(l10n.voiceUnavailable)));
   }
 
-  if (musicWasPlaying && !music.isPlaying) music.togglePlayPause();
   if (radioWasPlaying && !radio.isPlaying) await radio.togglePlayPause();
   if (text != null) onResult(text);
 }

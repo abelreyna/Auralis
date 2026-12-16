@@ -5,55 +5,37 @@ import '../../core/constants.dart';
 import '../../core/theme.dart';
 import '../../l10n/l10n.dart';
 import '../../providers/account_provider.dart';
-import '../../providers/music_provider.dart';
 import '../../providers/radio_provider.dart';
 import '../shell/app_tour.dart';
-import '../shell/shell_controller.dart';
 import '../widgets/account_widgets.dart';
-import '../widgets/add_to_playlist_sheet.dart';
 import '../widgets/country_picker.dart';
 import '../widgets/glass.dart';
 import '../widgets/live_station_tile.dart';
-import '../widgets/mix_card.dart';
-import '../widgets/segmented_pill.dart';
-import '../widgets/song_tile.dart';
 import '../widgets/station_card.dart';
 import '../widgets/stations_footer.dart';
 import '../widgets/surprise_radio_card.dart';
-import 'playlist_screen.dart';
 
-/// Inicio, para escuchar: «Radios en Vivo» y todas las emisoras del país, o
-/// los mixes, tus playlists y lo último que escuchaste, según el selector
-/// «Radios | Música». Buscar, filtrar y lo reciente están en Buscar.
+/// Inicio, para escuchar: «Radios en Vivo» y todas las emisoras del país.
+/// Buscar, filtrar y lo reciente están en Buscar.
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});
 
   @override
-  Widget build(BuildContext context) {
-    final mode = context.select<ShellController, ContentMode>((s) => s.mode);
-    return Column(
-      children: [
-        const _TopBar(),
-        Expanded(
-          child: switch (mode) {
-            ContentMode.radios => const _RadiosHome(),
-            ContentMode.music => const _MusicHome(),
-          },
-        ),
-      ],
-    );
-  }
+  Widget build(BuildContext context) => const Column(
+    children: [
+      _TopBar(),
+      Expanded(child: _RadiosHome()),
+    ],
+  );
 }
 
-/// Logo, selector «Radios | Música» y la foto de la cuenta (o, si la app no
-/// tiene cuentas, el botón de tema, que también está en Ajustes). Para buscar
-/// está la pestaña Buscar de abajo.
+/// Logo, nombre y la foto de la cuenta (o, si la app no tiene cuentas, el
+/// botón de tema, que también está en Ajustes).
 class _TopBar extends StatelessWidget {
   const _TopBar();
 
   @override
   Widget build(BuildContext context) {
-    final shell = context.watch<ShellController>();
     return SafeArea(
       bottom: false,
       child: Padding(
@@ -61,16 +43,16 @@ class _TopBar extends StatelessWidget {
         child: Row(
           children: [
             const _Logo(),
+            const SizedBox(width: 6),
             Expanded(
-              child: Center(
-                child: SegmentedPill<ContentMode>(
-                  key: TourTargets.mode,
-                  options: {
-                    ContentMode.radios: context.l10n.modeRadios,
-                    ContentMode.music: context.l10n.modeMusic,
-                  },
-                  selected: shell.mode,
-                  onChanged: shell.setMode,
+              child: Text(
+                AppConstants.appName,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  color: context.glass.textPrimary,
+                  fontSize: 22,
+                  fontWeight: FontWeight.w800,
                 ),
               ),
             ),
@@ -85,8 +67,7 @@ class _TopBar extends StatelessWidget {
   }
 }
 
-/// El logo de Auralis, del ancho de un botón para que el selector quede al
-/// centro.
+/// El logo de Auralis. El nombre va escrito al lado.
 class _Logo extends StatelessWidget {
   const _Logo();
 
@@ -100,7 +81,7 @@ class _Logo extends StatelessWidget {
           AppConstants.logoAssetPath,
           width: 36,
           height: 36,
-          semanticLabel: AppConstants.appName,
+          excludeFromSemantics: true,
         ),
       ),
     );
@@ -128,10 +109,6 @@ class ThemeToggleButton extends StatelessWidget {
     );
   }
 }
-
-// -----------------------------------------------------------------------------
-// Radios
-// -----------------------------------------------------------------------------
 
 class _RadiosHome extends StatelessWidget {
   const _RadiosHome();
@@ -234,157 +211,6 @@ class _OfflineNotice extends StatelessWidget {
               child: Text(
                 context.l10n.offlineNotice,
                 style: TextStyle(color: glass.textPrimary),
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-// -----------------------------------------------------------------------------
-// Música
-// -----------------------------------------------------------------------------
-
-class _MusicHome extends StatelessWidget {
-  const _MusicHome();
-
-  @override
-  Widget build(BuildContext context) {
-    final music = context.watch<MusicProvider>();
-    final shell = context.read<ShellController>();
-    final glass = context.glass;
-    final bottom = MediaQuery.paddingOf(context).bottom;
-    final recent = music.recentSongs.take(8).toList();
-    final l10n = context.l10n;
-
-    return ListView(
-      padding: EdgeInsets.only(bottom: bottom + 16),
-      children: [
-        SectionHeader(l10n.recommended),
-        if (music.mixes.isEmpty && music.mixesLoading)
-          const Padding(
-            padding: EdgeInsets.all(32),
-            child: Center(child: CircularProgressIndicator()),
-          )
-        else
-          MixCarousel(mixes: music.mixes),
-        SectionHeader(
-          l10n.yourPlaylists,
-          onSeeAll: music.playlists.isEmpty
-              ? null
-              : () => shell.selectTab(ShellTab.library),
-        ),
-        if (music.playlists.isEmpty)
-          const _CreatePlaylistCard()
-        else
-          SizedBox(
-            height: 176,
-            child: ListView.separated(
-              scrollDirection: Axis.horizontal,
-              padding: const EdgeInsets.symmetric(horizontal: 20),
-              itemCount: music.playlists.length,
-              separatorBuilder: (_, _) => const SizedBox(width: 14),
-              itemBuilder: (context, index) {
-                final playlist = music.playlists[index];
-                return SizedBox(
-                  width: 128,
-                  child: InkWell(
-                    borderRadius: BorderRadius.circular(12),
-                    onTap: () =>
-                        shell.push(PlaylistScreen(playlistId: playlist.id)),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        PlaylistCover(playlist: playlist, size: 128),
-                        const SizedBox(height: 6),
-                        Text(
-                          playlist.name,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: TextStyle(
-                            color: glass.textPrimary,
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                        Text(
-                          l10n.songCount(playlist.songs.length),
-                          style: TextStyle(
-                            color: glass.textSecondary,
-                            fontSize: 12,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                );
-              },
-            ),
-          ),
-        if (recent.isNotEmpty) ...[
-          SectionHeader(l10n.recentlyPlayed),
-          for (var i = 0; i < recent.length; i++)
-            SongTile(
-              song: recent[i],
-              onTap: () =>
-                  music.playSongs(recent, start: i, title: l10n.recentlyPlayed),
-            ),
-        ],
-      ],
-    );
-  }
-}
-
-class _CreatePlaylistCard extends StatelessWidget {
-  const _CreatePlaylistCard();
-
-  @override
-  Widget build(BuildContext context) {
-    final glass = context.glass;
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 20),
-      child: GlassPanel(
-        glow: AppColors.playlistGradient.first,
-        glowStrength: 0.4,
-        padding: const EdgeInsets.all(16),
-        onTap: () async {
-          final music = context.read<MusicProvider>();
-          final name = await showPlaylistNameDialog(context);
-          if (name != null) await music.createPlaylist(name);
-        },
-        child: Row(
-          children: [
-            const DecoratedBox(
-              decoration: BoxDecoration(
-                gradient: LinearGradient(colors: AppColors.playlistGradient),
-                shape: BoxShape.circle,
-              ),
-              child: Padding(
-                padding: EdgeInsets.all(10),
-                child: Icon(Icons.add_rounded, color: Colors.white),
-              ),
-            ),
-            const SizedBox(width: 14),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    context.l10n.createFirstPlaylist,
-                    style: TextStyle(
-                      color: glass.textPrimary,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                  Text(
-                    context.l10n.createFirstPlaylistHint,
-                    style: TextStyle(
-                      color: glass.textSecondary,
-                      fontSize: 12.5,
-                    ),
-                  ),
-                ],
               ),
             ),
           ],

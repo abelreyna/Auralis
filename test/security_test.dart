@@ -8,13 +8,9 @@ import 'package:http/testing.dart';
 import 'package:auralis/core/constants.dart';
 import 'package:auralis/core/security.dart';
 import 'package:auralis/core/validators.dart';
-import 'package:auralis/models/song.dart';
 import 'package:auralis/models/station_model.dart';
 import 'package:auralis/services/cache_store.dart';
 import 'package:auralis/services/guarded_client.dart';
-import 'package:auralis/services/storage_service.dart';
-import 'package:auralis/services/youtube_api_service.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
   group('direcciones', () {
@@ -76,13 +72,6 @@ void main() {
         expect(Station.fromJson(json).isValid, isTrue, reason: '$json');
       }
     });
-
-    test('las miniaturas solo vienen de YouTube', () {
-      expect(isYoutubeImageUrl('https://i.ytimg.com/vi/x/hq.jpg'), isTrue);
-      expect(isYoutubeImageUrl('http://i.ytimg.com/vi/x/hq.jpg'), isFalse);
-      expect(isYoutubeImageUrl('https://ytimg.com.malo.com/x'), isFalse);
-      expect(isYoutubeImageUrl('https://maloytimg.com/x'), isFalse);
-    });
   });
 
   test('los identificadores no pueden cambiar la dirección', () {
@@ -90,10 +79,6 @@ void main() {
     for (final id in ['rb_../json/stats', 'rb_a/b', 'rb_a?x', 'a b', '', 'ñ']) {
       expect(isValidStationId(id), isFalse, reason: id);
     }
-    expect(
-      const Song(videoId: "x');alert(1)//", title: 'a', artist: '').isValid,
-      isFalse,
-    );
   });
 
   test('cleanExternalText quita lo invisible y corta lo largo', () {
@@ -342,91 +327,6 @@ void main() {
       expect(directory.listSync().length, lessThanOrEqualTo(10));
       await cache.write('enorme', 'x' * 5000);
       expect(await cache.read('enorme'), isNull);
-    });
-  });
-
-  group('YouTube', () {
-    late StorageService storage;
-    setUp(() async {
-      SharedPreferences.setMockInitialValues({});
-      storage = await StorageService.create();
-    });
-
-    final song = {'id': 'abc', 'titulo': 'Motor y motivo', 'artista': 'G5'};
-
-    test('con servidor propio la clave no sale del servidor', () async {
-      final requests = <http.Request>[];
-      final api = YoutubeApiService(
-        storage: storage,
-        apiKey: 'clave-secreta',
-        proxyUrl: 'https://auralis.example.workers.dev',
-        appToken: () async => 'prueba',
-        identityHeaders: () async => {},
-        client: MockClient((request) async {
-          requests.add(request);
-          return http.Response(
-            jsonEncode({
-              'canciones': [
-                song,
-                {'id': '../x', 'titulo': 'malo'},
-              ],
-            }),
-            200,
-          );
-        }),
-      );
-      final songs = await api.search('motor');
-      expect(songs.map((s) => s.videoId), ['abc']);
-      final request = requests.single;
-      expect(request.url.host, 'auralis.example.workers.dev');
-      expect(request.url.path, '/v1/search');
-      expect('${request.url}${request.headers}', isNot(contains('secreta')));
-      expect(request.headers['X-Firebase-AppCheck'], 'prueba');
-      // Repetirla no gasta nada.
-      await api.search('  MOTOR ');
-      expect(requests, hasLength(1));
-    });
-
-    test('un teléfono no puede gastar el cupo de todos', () async {
-      var sent = 0;
-      final api = YoutubeApiService(
-        storage: storage,
-        proxyUrl: 'https://auralis.example.workers.dev',
-        identityHeaders: () async => {},
-        clock: () => DateTime(2026, 12, 15),
-        client: MockClient((_) async {
-          sent++;
-          return http.Response(
-            jsonEncode({
-              'canciones': [song],
-            }),
-            200,
-          );
-        }),
-      );
-      var refused = 0;
-      for (var i = 0; i < 100; i++) {
-        try {
-          await api.search('canción $i');
-        } on YoutubeException catch (error) {
-          expect(error.kind, YoutubeErrorKind.tooManySearches);
-          refused++;
-        }
-      }
-      expect(sent, AppConstants.youtubeSearchesPerDay);
-      expect(refused, 100 - AppConstants.youtubeSearchesPerDay);
-      // Lo ya buscado sigue funcionando.
-      expect(await api.search('canción 1'), hasLength(1));
-    });
-
-    test('un servidor sin HTTPS se ignora', () {
-      final api = YoutubeApiService(
-        storage: storage,
-        apiKey: '',
-        proxyUrl: 'http://auralis.example.com',
-        identityHeaders: () async => {},
-      );
-      expect(api.isConfigured, isFalse);
     });
   });
 }

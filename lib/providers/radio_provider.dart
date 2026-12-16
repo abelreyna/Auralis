@@ -9,6 +9,7 @@ import '../core/security.dart';
 import '../core/text_utils.dart';
 import '../l10n/l10n.dart';
 import '../models/radio_country.dart';
+import '../models/station_blocklist.dart';
 import '../models/station_model.dart';
 import '../services/audio_handler.dart';
 import '../services/deep_link_service.dart';
@@ -200,7 +201,31 @@ class RadioProvider extends ChangeNotifier {
   Future<void> loadStations() => _loadStations();
 
   /// Descarga las radios de nuevo (al deslizar la lista hacia abajo).
-  Future<void> refreshStations() => _loadStations(useCache: false);
+  Future<void> refreshStations() async {
+    await (_loadStations(useCache: false), loadBlocklist()).wait;
+  }
+
+  StationBlocklist _blocklist = const StationBlocklist();
+
+  /// Carga las emisoras retiradas: primero las que ya se conocían y luego la
+  /// lista al día. Ninguna se muestra ni se puede reproducir.
+  Future<void> loadBlocklist() async {
+    if (_blocklist.isEmpty) _applyBlocklist(await _api.cachedBlocklist());
+    _applyBlocklist(await _api.loadBlocklist());
+  }
+
+  void _applyBlocklist(StationBlocklist blocklist) {
+    if (blocklist.isEmpty && _blocklist.isEmpty) return;
+    _blocklist = blocklist;
+    _setStations(_stations);
+    notifyListeners();
+    final current = _current;
+    if (current != null && blocklist.blocks(current)) unawaited(stop());
+  }
+
+  List<Station> _allowed(List<Station> stations) => _blocklist.isEmpty
+      ? stations
+      : stations.where((station) => !_blocklist.blocks(station)).toList();
 
   Future<void> _loadStations({bool useCache = true}) async {
     final request = ++_loadRequest;
@@ -257,8 +282,8 @@ class RadioProvider extends ChangeNotifier {
   }
 
   void _setStations(List<Station> stations) {
-    _stations = stations;
-    _byId = {for (final station in stations) station.id: station};
+    _stations = _allowed(stations);
+    _byId = {for (final station in _stations) station.id: station};
     _liveStations = null;
     _filtered = null;
     _refreshFilterOptions();
@@ -443,12 +468,8 @@ class RadioProvider extends ChangeNotifier {
 
   bool isCurrent(Station station) => _current?.id == station.id;
 
-  /// Se llama al empezar a sonar una radio; `main.dart` cierra aquí la música
-  /// para que no suenen las dos a la vez.
-  VoidCallback? onPlaybackStart;
-
   Future<void> play(Station station) async {
-    onPlaybackStart?.call();
+    if (_blocklist.blocks(station)) return;
     _current = station;
     _status = PlaybackStatus.loading;
     _nowPlaying = null;
@@ -469,7 +490,6 @@ class RadioProvider extends ChangeNotifier {
         notifyListeners();
         await _player.pause();
       case PlaybackStatus.paused:
-        onPlaybackStart?.call();
         await _player.resume();
       case PlaybackStatus.idle:
       case PlaybackStatus.error:
@@ -556,7 +576,7 @@ class RadioProvider extends ChangeNotifier {
           if (country.code != previous) country.code,
       ]..shuffle(_random);
       for (final code in codes.take(_surpriseAttempts)) {
-        final stations = await _api.fetchRandomStations(code);
+        final stations = _allowed(await _api.fetchRandomStations(code));
         // Mientras se buscaba, el usuario puso otra radio o la detuvo.
         if (_current?.id != before) return true;
         if (stations.isEmpty) continue;
@@ -608,7 +628,11 @@ class RadioProvider extends ChangeNotifier {
 
   /// Favoritos en el orden en que se guardaron. Si una emisora ya no está en
   /// el catálogo se usa la copia guardada en el dispositivo.
-  List<Station> get favoriteStations => [
+  List<Station> get favoriteStations => _allowed(savedFavorites);
+
+  /// Todas las favoritas guardadas, también las retiradas, que no se muestran:
+  /// si una vuelve a la app, sigue siendo favorita.
+  List<Station> get savedFavorites => [
     for (final id in _favoriteIds) ?(_byId[id] ?? _favoriteSnapshots[id]),
   ];
 
@@ -628,7 +652,7 @@ class RadioProvider extends ChangeNotifier {
     _liveStations = null;
     notifyListeners();
     onLibraryChanged?.call();
-    await _storage.saveFavorites(favoriteStations);
+    await _storage.saveFavorites(savedFavorites);
   }
 
   /// Avisa que el usuario cambió sus favoritas (para subirlas a su cuenta).
@@ -645,7 +669,14 @@ class RadioProvider extends ChangeNotifier {
       ..addAll({for (final station in favorites) station.id: station});
     _liveStations = null;
     notifyListeners();
-    await _storage.saveFavorites(favoriteStations);
+    await _storage.saveFavorites(savedFavorites);
+  }
+
+  /// Quita de este teléfono lo que también está en la cuenta, al cerrar la
+  /// sesión. Incluye las playlists que dejaron las versiones con música.
+  Future<void> clearDeviceLibrary() async {
+    await replaceFavorites(const []);
+    await _storage.removeOldMusic();
   }
 
   // ---------------------------------------------------------------------------
@@ -656,9 +687,9 @@ class RadioProvider extends ChangeNotifier {
 
   /// Las últimas radios que sonaron, la más reciente primero. Si la emisora
   /// sigue en el catálogo se usan sus datos al día.
-  List<Station> get recentStations => [
+  List<Station> get recentStations => _allowed([
     for (final station in _recentStations) _byId[station.id] ?? station,
-  ];
+  ]);
 
   void _rememberRecent(Station station) {
     _recentStations
@@ -702,7 +733,7 @@ class RadioProvider extends ChangeNotifier {
         _byId[id] ??
         _favoriteSnapshots[id] ??
         await _api.fetchRadioBrowserStation(id);
-    if (station == null) {
+    if (station == null || _blocklist.blocks(station)) {
       _errorMessage = appStrings.sharedStationUnavailable;
       notifyListeners();
       return;

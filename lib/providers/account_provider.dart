@@ -7,14 +7,13 @@ import '../core/constants.dart';
 import '../core/validators.dart';
 import '../models/account.dart';
 import '../services/account_service.dart';
-import 'music_provider.dart';
 import 'radio_provider.dart';
 
 enum SyncStatus {
   /// Sin sesión.
   off,
 
-  /// Falta confirmar el correo: todavía no se guardan las playlists en la nube.
+  /// Falta confirmar el correo: todavía no se guarda nada en la nube.
   unverified,
   syncing,
   synced,
@@ -28,7 +27,7 @@ enum SyncStatus {
 }
 
 /// Cuenta de Google o de correo: inicio de sesión, perfil y sincronización de las
-/// playlists y las radios favoritas con la nube.
+/// radios favoritas con la nube.
 ///
 /// Al iniciar sesión se juntan los datos de la cuenta con los del teléfono
 /// sin perder nada. Después, cada cambio se sube a los pocos segundos y los
@@ -37,13 +36,11 @@ class AccountProvider extends ChangeNotifier {
   AccountProvider({
     required this._service,
     required this.radio,
-    required this.music,
     this.uploadDelay = const Duration(seconds: 2),
   });
 
   final AccountService? _service;
   final RadioProvider radio;
-  final MusicProvider music;
   final Duration uploadDelay;
 
   StreamSubscription<AccountUser?>? _userSubscription;
@@ -268,8 +265,8 @@ class AccountProvider extends ChangeNotifier {
     return UserProfile(firstName: firstName, lastName: lastName, age: age);
   }
 
-  /// Cierra la sesión. Con [clearDevice] también quita las playlists y las
-  /// favoritas de este teléfono (siguen en la cuenta).
+  /// Cierra la sesión. Con [clearDevice] también quita las favoritas de este
+  /// teléfono (siguen en la cuenta).
   Future<void> signOut({bool clearDevice = false}) async {
     final service = _service;
     if (service == null || !isSignedIn) return;
@@ -283,7 +280,7 @@ class AccountProvider extends ChangeNotifier {
       _stopSync();
       await service.signOut();
       _onUserChanged(null);
-      if (clearDevice) await _applyLibrary(const CloudLibrary());
+      if (clearDevice) await radio.clearDeviceLibrary();
     } finally {
       _setBusy(false);
     }
@@ -368,9 +365,13 @@ class AccountProvider extends ChangeNotifier {
   // Sincronización
   // ---------------------------------------------------------------------------
 
+  /// Playlists de versiones anteriores que hay en la cuenta
+  /// ([CloudLibrary.oldPlaylists]).
+  List<Map<String, dynamic>> _oldPlaylists = const [];
+
   CloudLibrary get _localLibrary => CloudLibrary(
-    playlists: music.playlists,
-    favorites: radio.favoriteStations,
+    favorites: radio.savedFavorites,
+    oldPlaylists: _oldPlaylists,
   );
 
   Future<void> _startSync(AccountUser user, int session) async {
@@ -380,7 +381,6 @@ class AccountProvider extends ChangeNotifier {
     _syncStatus = SyncStatus.syncing;
     notifyListeners();
     radio.onLibraryChanged = _scheduleUpload;
-    music.onLibraryChanged = _scheduleUpload;
     try {
       // El perfil: el guardado, o uno nuevo con los datos de Google.
       final saved = await service.loadProfile(user.uid);
@@ -398,7 +398,7 @@ class AccountProvider extends ChangeNotifier {
         return;
       }
 
-      // Las playlists y favoritas: se juntan las de la nube con las de aquí.
+      // Las favoritas: se juntan las de la nube con las de aquí.
       final cloud = await service.loadLibrary(user.uid);
       if (session != _session) return;
       final local = _localLibrary;
@@ -492,7 +492,7 @@ class AccountProvider extends ChangeNotifier {
   }
 
   Future<void> _applyLibrary(CloudLibrary library) async {
-    await music.replacePlaylists(library.playlists);
+    _oldPlaylists = library.oldPlaylists;
     await radio.replaceFavorites(library.favorites);
   }
 
@@ -518,13 +518,11 @@ class AccountProvider extends ChangeNotifier {
     unawaited(_librarySubscription?.cancel());
     _librarySubscription = null;
     _syncedData = null;
+    _oldPlaylists = const [];
     _merged = false;
     _merging = false;
     if (radio.onLibraryChanged == _scheduleUpload) {
       radio.onLibraryChanged = null;
-    }
-    if (music.onLibraryChanged == _scheduleUpload) {
-      music.onLibraryChanged = null;
     }
   }
 

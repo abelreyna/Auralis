@@ -2,11 +2,8 @@ import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:auralis/models/account.dart';
-import 'package:auralis/models/playlist.dart';
-import 'package:auralis/models/song.dart';
 import 'package:auralis/models/station_model.dart';
 import 'package:auralis/providers/account_provider.dart';
-import 'package:auralis/providers/music_provider.dart';
 import 'package:auralis/providers/radio_provider.dart';
 import 'package:auralis/services/account_service.dart';
 import 'package:auralis/services/radio_api_service.dart';
@@ -15,9 +12,16 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'helpers/fakes.dart';
 
-const _songA = Song(videoId: 'a', title: 'Canción A', artist: 'Artista');
-const _songB = Song(videoId: 'b', title: 'Canción B', artist: 'Artista');
-const _songC = Song(videoId: 'c', title: 'Canción C', artist: 'Artista');
+/// Playlists que dejó en la cuenta la versión 2.1.1.
+const _old = [
+  {
+    'id': 'p1',
+    'nombre': 'Fiesta',
+    'canciones': [
+      {'id': 'a', 'titulo': 'Canción A'},
+    ],
+  },
+];
 
 Station _station(String id) => Station(
   id: id,
@@ -37,7 +41,6 @@ void main() {
 
   late StorageService storage;
   late RadioProvider radio;
-  late MusicProvider music;
   late FakeAccountService cloud;
   late AccountProvider account;
 
@@ -50,16 +53,10 @@ void main() {
       player: FakeRadioPlayer(),
       device: FakeDeviceService(),
     );
-    music = createMusicProvider(
-      storage: storage,
-      youtube: FakeYoutube(),
-      video: FakeMusicVideoController(),
-    );
     cloud = FakeAccountService();
     account = AccountProvider(
       service: cloud,
       radio: radio,
-      music: music,
       uploadDelay: Duration.zero,
     )..start();
     addTearDown(account.dispose);
@@ -68,25 +65,15 @@ void main() {
   group('CloudLibrary', () {
     test('al juntar no se pierde nada de la nube ni del teléfono', () {
       final cloudLibrary = CloudLibrary(
-        playlists: const [
-          Playlist(id: 'p1', name: 'Fiesta', songs: [_songA]),
-          Playlist(id: 'p2', name: 'Viaje', songs: [_songB]),
-        ],
+        oldPlaylists: _old,
         favorites: [_station('r1')],
       );
-      final local = CloudLibrary(
-        playlists: const [
-          Playlist(id: 'p1', name: 'Fiesta', songs: [_songA, _songC]),
-          Playlist(id: 'p3', name: 'Solo aquí'),
-        ],
-        favorites: [_station('r2'), _station('r1')],
-      );
+      final local = CloudLibrary(favorites: [_station('r2'), _station('r1')]);
 
       final merged = CloudLibrary.merge(cloud: cloudLibrary, local: local);
 
-      expect(merged.playlists.map((p) => p.id), ['p1', 'p2', 'p3']);
-      expect(merged.playlists.first.songs, [_songA, _songC]);
       expect(merged.favorites.map((s) => s.id), ['r1', 'r2']);
+      expect(merged.oldPlaylists, _old);
       // Se guarda como texto y se lee igual.
       expect(CloudLibrary.decode(merged.encode())!.encode(), merged.encode());
     });
@@ -105,24 +92,17 @@ void main() {
   });
 
   test('sin la configuración de Firebase no hay cuenta', () {
-    final disabled = AccountProvider(service: null, radio: radio, music: music)
-      ..start();
+    final disabled = AccountProvider(service: null, radio: radio)..start();
     addTearDown(disabled.dispose);
     expect(disabled.isAvailable, isFalse);
     expect(disabled.isSignedIn, isFalse);
   });
 
   test('al iniciar sesión se crea el perfil y se juntan los datos', () async {
-    // En el teléfono: una playlist y una favorita.
-    await music.createPlaylist('Del teléfono', firstSong: _songC);
     await radio.toggleFavorite(_station('r2'));
     // En la cuenta: lo guardado desde otro teléfono.
-    cloud.libraries['uid-ana'] = CloudLibrary(
-      playlists: const [
-        Playlist(id: 'p1', name: 'De la nube', songs: [_songA]),
-      ],
-      favorites: [_station('r1')],
-    ).encode();
+    cloud.libraries['uid-ana'] = CloudLibrary(favorites: [_station('r1')])
+        .encode();
 
     expect(await account.signIn(), isTrue);
     await settle();
@@ -133,10 +113,8 @@ void main() {
     expect(cloud.profiles['uid-ana']!.firstName, 'Ana');
     expect(account.syncStatus, SyncStatus.synced);
 
-    expect(music.playlists.map((p) => p.name), ['De la nube', 'Del teléfono']);
     expect(radio.favoriteStations.map((s) => s.id), ['r1', 'r2']);
     final saved = CloudLibrary.decode(cloud.libraries['uid-ana'])!;
-    expect(saved.playlists, hasLength(2));
     expect(saved.favorites, hasLength(2));
   });
 
@@ -156,13 +134,11 @@ void main() {
     await settle();
     final uploads = cloud.libraryUploads;
 
-    await music.createPlaylist('Nueva', firstSong: _songB);
     await radio.toggleFavorite(_station('r9'));
     await settle();
 
     expect(cloud.libraryUploads, greaterThan(uploads));
     final saved = CloudLibrary.decode(cloud.libraries['uid-ana'])!;
-    expect(saved.playlists.single.name, 'Nueva');
     expect(saved.favorites.single.id, 'r9');
   });
 
@@ -172,19 +148,13 @@ void main() {
 
     cloud.changeFromOtherPhone(
       'uid-ana',
-      CloudLibrary(
-        playlists: const [
-          Playlist(id: 'p7', name: 'Del otro', songs: [_songA]),
-        ],
-        favorites: [_station('r5')],
-      ),
+      CloudLibrary(favorites: [_station('r5')]),
     );
     await settle();
 
-    expect(music.playlists.single.name, 'Del otro');
     expect(radio.favoriteStations.single.id, 'r5');
     // Y quedan guardados en este teléfono.
-    expect(storage.getPlaylists().single.name, 'Del otro');
+    expect(storage.getFavoriteIds(), ['r5']);
   });
 
   test('el nombre y la foto se pueden cambiar', () async {
@@ -207,7 +177,7 @@ void main() {
   test('al cerrar sesión se puede quitar todo del teléfono', () async {
     await account.signIn();
     await settle();
-    await music.createPlaylist('Mía', firstSong: _songA);
+    await radio.toggleFavorite(_station('r1'));
     await settle();
 
     await account.signOut(clearDevice: true);
@@ -215,10 +185,10 @@ void main() {
 
     expect(account.isSignedIn, isFalse);
     expect(cloud.signedOut, isTrue);
-    expect(music.playlists, isEmpty);
+    expect(radio.favoriteStations, isEmpty);
     // En la cuenta sigue.
     expect(
-      CloudLibrary.decode(cloud.libraries['uid-ana'])!.playlists,
+      CloudLibrary.decode(cloud.libraries['uid-ana'])!.favorites,
       hasLength(1),
     );
   });
@@ -226,16 +196,16 @@ void main() {
   test('al cerrar sesión se puede dejar todo en el teléfono', () async {
     await account.signIn();
     await settle();
-    await music.createPlaylist('Mía', firstSong: _songA);
+    await radio.toggleFavorite(_station('r1'));
     await settle();
 
     await account.signOut();
     await settle();
-    expect(music.playlists, hasLength(1));
+    expect(radio.favoriteStations, hasLength(1));
 
     // Ya sin sesión, los cambios no se suben.
     final uploads = cloud.libraryUploads;
-    await music.createPlaylist('Otra');
+    await radio.toggleFavorite(_station('r2'));
     await settle();
     expect(cloud.libraryUploads, uploads);
   });
@@ -243,7 +213,7 @@ void main() {
   test('eliminar la cuenta borra lo guardado en la nube', () async {
     await account.signIn();
     await settle();
-    await music.createPlaylist('Mía', firstSong: _songA);
+    await radio.toggleFavorite(_station('r1'));
     await settle();
 
     await account.deleteAccount();
@@ -253,7 +223,7 @@ void main() {
     expect(cloud.libraries, isEmpty);
     expect(cloud.profiles, isEmpty);
     // Lo del teléfono se queda.
-    expect(music.playlists, hasLength(1));
+    expect(radio.favoriteStations, hasLength(1));
   });
 
   group('cuenta con correo', () {
@@ -266,7 +236,7 @@ void main() {
     );
 
     test('guarda el perfil completo y espera la confirmación', () async {
-      await music.createPlaylist('Fiesta', firstSong: _songA);
+      await radio.toggleFavorite(_station('r1'));
       await register();
       await settle();
       const uid = 'uid-ana@example.com';
@@ -280,7 +250,7 @@ void main() {
       );
       // Nada de la biblioteca sube hasta confirmar el correo.
       expect(cloud.libraries, isEmpty);
-      await music.createPlaylist('Otra', firstSong: _songB);
+      await radio.toggleFavorite(_station('r2'));
       await settle();
       expect(cloud.libraries, isEmpty);
 
@@ -290,7 +260,7 @@ void main() {
       await settle();
       expect(account.syncStatus, SyncStatus.synced);
       expect(
-        CloudLibrary.decode(cloud.libraries[uid])!.playlists,
+        CloudLibrary.decode(cloud.libraries[uid])!.favorites,
         hasLength(2),
       );
       expect(account.profile.age, 28);
@@ -345,20 +315,59 @@ void main() {
     await account.signIn();
     await settle();
     final uploads = cloud.libraryUploads;
-    await music.replacePlaylists([
-      for (var p = 0; p < 20; p++)
-        Playlist(
-          id: 'p$p',
-          name: 'P$p',
-          songs: [
-            for (var i = 0; i < 1000; i++)
-              Song(videoId: 'v${p}_$i', title: 'Canción $i', artist: 'Artista'),
-          ],
+    await radio.replaceFavorites([
+      for (var i = 0; i < 5000; i++)
+        Station(
+          id: 'r$i',
+          nombre: 'Radio $i ${'x' * 100}',
+          urlStream: 'https://example.com/$i/${'y' * 100}',
         ),
     ]);
-    music.onLibraryChanged!();
+    radio.onLibraryChanged!();
     await settle();
     expect(account.syncStatus, SyncStatus.full);
     expect(cloud.libraryUploads, uploads);
+  });
+
+  group('playlists de la versión con música', () {
+    setUp(() {
+      cloud.libraries['uid-ana'] = CloudLibrary(
+        oldPlaylists: _old,
+        favorites: [_station('r1')],
+      ).encode();
+    });
+    CloudLibrary saved() => CloudLibrary.decode(cloud.libraries['uid-ana'])!;
+
+    test('siguen en la cuenta al cambiar las favoritas', () async {
+      await radio.toggleFavorite(_station('r2'));
+      await account.signIn();
+      await settle();
+      expect(saved().oldPlaylists, _old);
+
+      await radio.toggleFavorite(_station('r3'));
+      await settle();
+      expect(saved().favorites.map((s) => s.id), ['r1', 'r2', 'r3']);
+      expect(saved().oldPlaylists, _old);
+    });
+
+    test('al quitar lo del teléfono siguen en la cuenta, y otra cuenta no '
+        'las recibe', () async {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setString('playlists', '[]');
+      await account.signIn();
+      await settle();
+      await account.signOut(clearDevice: true);
+      await settle();
+      expect(prefs.containsKey('playlists'), isFalse);
+      expect(saved().oldPlaylists, _old);
+
+      cloud.nextUser = const AccountUser(uid: 'uid-luz', email: 'l@e.com');
+      await account.signIn();
+      await radio.toggleFavorite(_station('r8'));
+      await settle();
+      final luz = CloudLibrary.decode(cloud.libraries['uid-luz'])!;
+      expect(luz.favorites.single.id, 'r8');
+      expect(luz.oldPlaylists, isEmpty);
+    });
   });
 }

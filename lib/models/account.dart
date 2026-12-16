@@ -2,7 +2,6 @@ import 'dart:convert';
 
 import '../core/security.dart';
 import '../core/validators.dart';
-import 'playlist.dart';
 import 'station_model.dart';
 
 /// Cuenta (de Google o de correo) con la que se inició sesión.
@@ -122,9 +121,9 @@ class UserProfile {
   };
 }
 
-/// Lo que se guarda en la nube: las playlists y las radios favoritas.
+/// Lo que se guarda en la nube: las radios favoritas.
 class CloudLibrary {
-  const CloudLibrary({this.playlists = const [], this.favorites = const []});
+  const CloudLibrary({this.favorites = const [], this.oldPlaylists = const []});
 
   /// Lee el texto guardado en Firestore. Si está dañado devuelve `null`.
   static CloudLibrary? decode(String? data) {
@@ -140,10 +139,7 @@ class CloudLibrary {
       }
 
       return CloudLibrary(
-        playlists: list('playlists')
-            .map(Playlist.fromJson)
-            .where((playlist) => playlist.id.isNotEmpty)
-            .toList(),
+        oldPlaylists: list('playlists'),
         favorites: list('favorites')
             .map(Station.fromJson)
             .where((station) => station.isValid)
@@ -154,49 +150,31 @@ class CloudLibrary {
     }
   }
 
-  final List<Playlist> playlists;
   final List<Station> favorites;
 
-  bool get isEmpty => playlists.isEmpty && favorites.isEmpty;
-
-  int get songCount =>
-      playlists.fold(0, (total, playlist) => total + playlist.songs.length);
+  /// Playlists que se guardaron con la 2.1.1 o una versión anterior. Esta
+  /// versión no las usa, pero las devuelve tal cual: si no, se borrarían de la
+  /// cuenta (y de los teléfonos que aún no se actualizan) sin que el usuario
+  /// lo pidiera. Se eliminan junto con la cuenta.
+  final List<Map<String, dynamic>> oldPlaylists;
 
   /// Texto que se guarda en Firestore. Se compara tal cual para saber si algo
   /// cambió.
   String encode() => jsonEncode({
-    'playlists': playlists.map((playlist) => playlist.toJson()).toList(),
+    'playlists': oldPlaylists,
     'favorites': favorites.map((station) => station.toJson()).toList(),
   });
 
   /// Une lo que ya estaba en la cuenta con lo de este teléfono, sin perder
-  /// nada: primero lo de la nube y después lo que solo existía aquí. Las
-  /// playlists con el mismo id juntan sus canciones.
+  /// nada: primero lo de la nube y después lo que solo existía aquí.
   static CloudLibrary merge({
     required CloudLibrary cloud,
     required CloudLibrary local,
-  }) {
-    final localById = {
-      for (final playlist in local.playlists) playlist.id: playlist,
-    };
-    final cloudIds = {for (final playlist in cloud.playlists) playlist.id};
-    final playlists = [
-      for (final playlist in cloud.playlists)
-        if (localById[playlist.id] case final mine?)
-          playlist.copyWith(
-            songs: [
-              ...playlist.songs,
-              ...mine.songs.where((song) => !playlist.songs.contains(song)),
-            ],
-          )
-        else
-          playlist,
-      ...local.playlists.where((playlist) => !cloudIds.contains(playlist.id)),
-    ];
-    final favorites = [
+  }) => CloudLibrary(
+    oldPlaylists: cloud.oldPlaylists,
+    favorites: [
       ...cloud.favorites,
       ...local.favorites.where((station) => !cloud.favorites.contains(station)),
-    ];
-    return CloudLibrary(playlists: playlists, favorites: favorites);
-  }
+    ],
+  );
 }

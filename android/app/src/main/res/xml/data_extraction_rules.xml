@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Android 12 en adelante. Solo se copian los ajustes, playlists y favoritas;
+<!-- Android 12 en adelante. Solo se copian los ajustes y favoritas;
      nunca la sesión de la cuenta ni las cachés. -->
 <data-extraction-rules>
     <cloud-backup>

@@ -20,6 +20,8 @@ powershell -ExecutionPolicy Bypass -File tool\generar_promo.ps1
 
 ---
 
+> **Desde la 2.2.0 la app es solo de radio.** Para publicarla sigue la sección [Versión 2.2.0 (7)](#versión-220-7-solo-radio). Lo que más abajo habla de la música de YouTube es historia de las versiones 2.0.0 a 2.1.1.
+
 ## 1. 🔒 Crear la cuenta de desarrollador
 
 1. Entra a <https://play.google.com/console/signup> con la cuenta de Google que será la dueña de la app.
@@ -325,9 +327,9 @@ Súbelo a YouTube como «No listado» y pega el enlace en **Contenido de la apli
 ## Publicar actualizaciones
 
 1. Sube el número de versión en `pubspec.yaml`, por ejemplo `version: 2.0.1+4`. El número después de `+` siempre debe aumentar. En Play, el nombre de la versión se escribe `2.0.1 (4)`.
-2. Genera el paquete con el servidor de YouTube y la configuración de Firebase. No uses `youtube_api.json`: metería la clave en la app.
+2. Genera el paquete con la configuración de Firebase:
    ```
-   flutter build appbundle --release --dart-define-from-file=youtube_servidor.json --dart-define-from-file=firebase_config.json --obfuscate --split-debug-info=build/simbolos
+   flutter build appbundle --release --dart-define-from-file=firebase_config.json --obfuscate --split-debug-info=build/simbolos
    ```
 3. Sube `build/app/outputs/bundle/release/app-release.aab` en Play Console.
 
@@ -340,17 +342,25 @@ Antes de enviarla a revisión:
 3. En **Seguridad de los datos** agrega **Información personal → Otra información** (la edad): recopilada, no compartida, opcional, encriptada en tránsito; Funcionalidad de la app y Administración de la cuenta. En los métodos de creación de cuenta marca también **nombre de usuario y contraseña**.
 4. En **Acceso a la app** aclara que también se puede entrar con correo y contraseña, y que todo funciona sin cuenta.
 
+## Versión 2.2.0 (7): solo radio
+
+Se retiró la música de YouTube. Es la versión pensada para el primer lanzamiento a producción. Orden para publicarla:
+
+1. Prueba la app instalada desde la prueba cerrada: radios, favoritas, cuenta, temporizador y «¿Es tu emisora?».
+2. **Páginas web:** copia `play_store/web_2.2/*.html` sobre `docs/`, cambia `FECHA_DE_PUBLICACION` por la fecha y súbelo a `main`. Hasta entonces las páginas siguen describiendo la 2.1.1.
+3. **Ficha:** pega los textos de [ficha_auralis.md](ficha_auralis.md) y sube la imagen destacada y las capturas nuevas.
+4. **Contenido de la app** (revisa cada respuesta; la declaración es tuya):
+   - **Anuncios:** pasa a **No**. Era Sí por los anuncios de YouTube; la app no tiene propios. Solo cuando ninguna pista activa tenga una versión con música.
+   - **Seguridad de los datos:** quita las playlists y la búsqueda en YouTube. Sigue declarado el historial de búsqueda en la app, porque la búsqueda de una radio puede ir a Radio Browser, además de la ubicación aproximada (país), los datos de la cuenta y las favoritas.
+   - **Clasificación del contenido:** vuelve a llenarla; ya no hay videos elegidos por el usuario.
+5. **Producción:** elige los países y lanza primero a un porcentaje de usuarios.
+
+Cuando nadie use la 2.1.1: borra las claves de YouTube, apaga el servidor de Cloudflare y quita `assets/data/musica_peru.json`.
+
 ## Riesgos a tener en cuenta
 
-- **Marcas de las emisoras:** Google puede retirar la app si una emisora reclama por el uso de su nombre o logo. La descripción ya aclara que la app es un directorio independiente; si alguna emisora lo pide, quítala de `radios_peru.json`.
+- **Marcas de las emisoras:** Google puede retirar la app si una emisora reclama por el uso de su nombre o logo. La descripción ya aclara que la app es un directorio independiente; si alguna emisora lo pide, sigue «Retirar una emisora» del [README](../README.md#retirar-una-emisora).
 - **Streams caídos:** las URLs de las emisoras cambian con el tiempo. Revisa de vez en cuando que las del catálogo curado sigan sonando.
-- **Reglas de YouTube:** YouTube puede bloquear la clave si la app hace cosas que sus políticas prohíben:
-  - que suene con el video oculto o en segundo plano (la ventana flotante y la pantalla bloqueada sí están permitidas porque el video sigue a la vista; por eso la música se pausa con la pantalla apagada);
-  - que se tape el reproductor o sus anuncios;
-  - que se descargue el audio.
-
-  La app ya cumple esas reglas; mantenlas en cualquier cambio futuro.
-- **Videos que no se pueden insertar:** algunos dueños bloquean sus videos fuera de YouTube. La app los filtra al buscar y, si alguno falla, salta al siguiente.
 
 ## Versión 2.1.1 (6): la búsqueda pasa por el servidor
 

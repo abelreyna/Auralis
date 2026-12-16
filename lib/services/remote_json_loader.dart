@@ -12,7 +12,7 @@ import 'cache_store.dart';
 ///
 /// Con [freshFor], una copia más reciente que eso se usa sin ir a internet.
 ///
-/// Lo usan el catálogo de radios y el de mixes de música.
+/// Lo usan el catálogo de radios y la lista de emisoras retiradas.
 Future<(T, bool)> loadJsonWithFallback<T>({
   required http.Client client,
   required AssetBundle bundle,

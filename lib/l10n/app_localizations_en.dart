@@ -16,16 +16,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get tabSearch => 'Search';
 
   @override
-  String get tabLibrary => 'My Mix';
-
-  @override
   String get tabSettings => 'Settings';
-
-  @override
-  String get modeRadios => 'Radio';
-
-  @override
-  String get modeMusic => 'Music';
 
   @override
   String get lightMode => 'Light mode';
@@ -64,9 +55,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get next => 'Next';
 
   @override
-  String get previous => 'Previous';
-
-  @override
   String get save => 'Save';
 
   @override
@@ -82,12 +70,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get liveShort => 'LIVE';
 
   @override
-  String get youtube => 'YouTube';
-
-  @override
-  String get playlistButton => 'Playlist';
-
-  @override
   String get stationsLoadError => 'Couldn\'t load the stations';
 
   @override
@@ -95,9 +77,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get liveRadios => 'Live Radio';
-
-  @override
-  String get recommended => 'Recommended';
 
   @override
   String stationCount(int count) {
@@ -161,39 +140,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'Showing only the main catalog. Pull down to reload all stations.';
 
   @override
-  String get yourPlaylists => 'Your playlists';
-
-  @override
   String get recentlyPlayed => 'Recently played';
 
   @override
-  String get recentSearches => 'Recent searches';
-
-  @override
-  String get createFirstPlaylist => 'Create your first playlist';
-
-  @override
-  String get createFirstPlaylistHint =>
-      'Search for songs and save them with “+ Playlist”.';
-
-  @override
   String get allRegions => 'All regions';
-
-  @override
-  String get allGenres => 'All genres';
-
-  @override
-  String get newPlaylist => 'New playlist';
-
-  @override
-  String get playlists => 'Playlists';
-
-  @override
-  String get noPlaylistsYet =>
-      'You don\'t have any playlists yet. Search for songs and tap “+” to save them.';
-
-  @override
-  String get favoriteRadios => 'Favorite stations';
 
   @override
   String get noFavoritesYet =>
@@ -210,10 +160,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get removeFavorite => 'Remove from favorites';
-
-  @override
-  String get playlistNeedsSong =>
-      '“+ Playlist” turns on when the station shows the song that\'s playing.';
 
   @override
   String get stationPlayError => 'Couldn\'t play the station.';
@@ -247,129 +193,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get cancelSleepTimer => 'Cancel timer';
 
   @override
-  String get lockScreen => 'Lock screen';
-
-  @override
-  String get unlockScreen => 'Unlock screen';
-
-  @override
-  String get holdToUnlockHint => 'Press and hold';
-
-  @override
-  String get holdLockToUnlock => 'Press and hold the lock to unlock';
-
-  @override
-  String get openPlayer => 'Open player';
-
-  @override
-  String get closeMusic => 'Close music';
-
-  @override
-  String get minimize => 'Minimize';
-
-  @override
-  String get nowPlayingHeader => 'NOW PLAYING';
-
-  @override
-  String get shuffleOn => 'Turn on shuffle';
-
-  @override
-  String get shuffleOff => 'Turn off shuffle';
-
-  @override
   String get shuffle => 'Shuffle';
 
   @override
-  String get repeatList => 'Repeat list';
-
-  @override
-  String get repeatSong => 'Repeat song';
-
-  @override
-  String get noRepeat => 'Don\'t repeat';
-
-  @override
-  String get repeatThisSong => 'Repeat this song';
-
-  @override
-  String get stopRepeating => 'Stop repeating';
-
-  @override
-  String get youtubeMixNote => 'YouTube mix: songs play one after another.';
-
-  @override
-  String get upNext => 'Up next';
-
-  @override
-  String get addToPlaylist => 'Add to playlist';
-
-  @override
-  String alreadyInPlaylist(String name) {
-    return 'Already in “$name”';
-  }
-
-  @override
-  String addedToPlaylist(String name) {
-    return 'Added to “$name”';
-  }
-
-  @override
-  String songCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count songs',
-      one: '1 song',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String get playlistNameHint => 'Playlist name';
-
-  @override
-  String get defaultPlaylistName => 'My playlist';
-
-  @override
-  String get playingOnRadio => 'Playing on the radio';
-
-  @override
-  String chooseRadioSong(String query) {
-    return '“$query”. Choose the song to save it.';
-  }
-
-  @override
-  String get songNotFoundOnYoutube => 'This song wasn\'t found on YouTube.';
-
-  @override
-  String get playlistOptions => 'Playlist options';
-
-  @override
   String get rename => 'Rename';
-
-  @override
-  String get deletePlaylist => 'Delete playlist';
-
-  @override
-  String get deletePlaylistQuestion => 'Delete playlist?';
-
-  @override
-  String deletePlaylistMessage(String name) {
-    return '“$name” will be deleted from this phone. The songs stay on YouTube.';
-  }
-
-  @override
-  String get emptyPlaylist =>
-      'This playlist is empty. Search for songs and tap “+” to add them.';
-
-  @override
-  String get searchSongs => 'Search songs';
-
-  @override
-  String get removeFromPlaylist => 'Remove from playlist';
-
-  @override
-  String get songOrArtistHint => 'Song or artist';
 
   @override
   String get stationSearchHint => 'Search by name or frequency';
@@ -378,79 +205,17 @@ class AppLocalizationsEn extends AppLocalizations {
   String get clearSearch => 'Clear search';
 
   @override
-  String get searchUnavailable => 'Search unavailable';
-
-  @override
-  String get searchUnavailableMessage =>
-      'This version doesn\'t have YouTube search set up. The recommended mixes still play.';
-
-  @override
-  String get searchFailed => 'Couldn\'t search';
-
-  @override
-  String get tryWith => 'Try';
-
-  @override
   String get radioSearchTip =>
       'Type a station’s name or frequency, or pick a genre or a region. The stations you play will show up here.';
 
   @override
-  String get youtubeNote =>
-      'Songs come from YouTube and play in its player. When you leave the app they keep playing in a floating window; with the screen off they pause.';
-
-  @override
-  String get noSongResults => 'Try another song or artist name.';
-
-  @override
-  String get searchResults => 'Results';
-
-  @override
   String get voiceSearch => 'Voice search';
-
-  @override
-  String get voicePromptMusic => 'Say a song or artist';
 
   @override
   String get voicePromptRadio => 'Say a station name';
 
   @override
   String get voiceUnavailable => 'Voice search isn\'t available on this phone.';
-
-  @override
-  String playMix(String title) {
-    return 'Play $title';
-  }
-
-  @override
-  String get goToNowPlaying => 'Go to what\'s playing';
-
-  @override
-  String get youtubeMix => 'YouTube mix';
-
-  @override
-  String get loadingSongs => 'Loading songs…';
-
-  @override
-  String get newOrderEachTime => 'new order every time';
-
-  @override
-  String get shuffleAndPlay => 'Shuffle and play';
-
-  @override
-  String get noMixSongs => 'No songs were found for this mix.';
-
-  @override
-  String searchInMix(String title) {
-    return 'Search in $title';
-  }
-
-  @override
-  String filteredSongCount(int shown, int total) {
-    return '$shown of $total';
-  }
-
-  @override
-  String get noMixMatches => 'No song in this category matches your search.';
 
   @override
   String get settings => 'Settings';
@@ -526,53 +291,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get aboutLegalese =>
-      'Independent radio directory. Station names, logos and streams belong to each station. Music plays in the official YouTube player.';
-
-  @override
-  String get youtubeMusic => 'YouTube music';
-
-  @override
-  String get youtubeTermsNote =>
-      'By searching and listening to music you accept the YouTube Terms of Service. Google handles that data according to its privacy policy.';
-
-  @override
-  String get youtubeTerms => 'YouTube Terms of Service';
-
-  @override
-  String get googlePrivacy => 'Google Privacy Policy';
+      'Auralis is an independent radio directory: it does not represent any station and is not affiliated with them. Names, logos and streams belong to their owners.';
 
   @override
   String couldNotOpen(String url) {
     return 'Couldn\'t open $url';
   }
-
-  @override
-  String get youtubeNotConfigured =>
-      'Music search isn\'t available in this version. The recommended mixes still play.';
-
-  @override
-  String get youtubeQuotaExceeded =>
-      'The daily YouTube search limit was reached. Try again tomorrow; your playlists and the mixes keep playing.';
-
-  @override
-  String get youtubeKeyRejected =>
-      'YouTube didn\'t accept the search. Try again later or update the app.';
-
-  @override
-  String get youtubeNetwork =>
-      'Couldn\'t connect to YouTube. Check your connection.';
-
-  @override
-  String noSongsForMix(String title) {
-    return 'No songs were found for $title.';
-  }
-
-  @override
-  String get songUnavailableSkipping =>
-      'Song unavailable; skipping to the next one…';
-
-  @override
-  String get songCannotPlay => 'This song can\'t be played here.';
 
   @override
   String get sharedStationUnavailable =>
@@ -605,7 +329,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String shareAppText(String app, String links) {
-    return 'Listen to live radio from your country and around the world, plus YouTube music, with $app 📻\n\n$links';
+    return 'Listen to live radio from your country and around the world with $app 📻\n\n$links';
   }
 
   @override
@@ -677,14 +401,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get radioGenres => 'Genres';
 
   @override
-  String get genreFilterHint => 'Tap a genre to see its stations';
-
-  @override
-  String genreSelected(String genre) {
-    return '$genre, selected';
-  }
-
-  @override
   String get developedBy => 'Developed by';
 
   @override
@@ -714,11 +430,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get signInWithGoogle => 'Continue with Google';
 
   @override
-  String get accountBenefitsTitle => 'Your music on all your phones';
+  String get accountBenefitsTitle => 'Your stations on all your phones';
 
   @override
   String get accountBenefits =>
-      'Sign in and your playlists and favorite radios are saved to your account. Sign in on another phone and they will be ready.';
+      'Sign in and your favorite stations are saved to your account. Sign in on another phone and they will be ready.';
 
   @override
   String get syncSynced => 'Synced';
@@ -762,17 +478,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get savedInAccount => 'Saved in your account';
 
   @override
-  String playlistCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count playlists',
-      one: '1 playlist',
-    );
-    return '$_temp0';
-  }
-
-  @override
   String favoriteCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -791,7 +496,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get signOutMessage =>
-      'Your playlists and favorites stay saved in your account. Should we also remove them from this phone?';
+      'Your favorites stay saved in your account. Should we also remove them from this phone?';
 
   @override
   String get signOutKeep => 'Keep them here';
@@ -807,14 +512,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get deleteAccountMessage =>
-      'Your profile and the playlists and favorites saved in the cloud will be deleted forever. What\'s on this phone stays. This can\'t be undone.';
+      'Your profile and everything saved in the cloud will be deleted forever. What\'s on this phone stays. This can\'t be undone.';
 
   @override
   String get accountDeleted => 'Your account was deleted';
 
   @override
   String signedInAs(String name) {
-    return 'Hi, $name! Your playlists and favorites are now saved to your account.';
+    return 'Hi, $name! Your favorite stations are now saved to your account.';
   }
 
   @override
@@ -830,7 +535,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get accountDataNote =>
-      'We store your name, age, email, photo, playlists and favorite radios only for your account and to sync them between your phones. You can delete your account whenever you want.';
+      'We store your name, age, email, photo and favorite stations only for your account and to sync them between your phones. You can delete your account whenever you want.';
 
   @override
   String get accountPhoto => 'Profile photo';
@@ -857,22 +562,15 @@ class AppLocalizationsEn extends AppLocalizations {
       'A quick tour of each button. Tap \"Next\" to continue or \"Skip\" if you already know it.';
 
   @override
-  String get tourModeTitle => 'Radio or music';
-
-  @override
-  String get tourModeBody =>
-      'This button switches between live radio and your YouTube music. Home, Search and the third tab change with it.';
-
-  @override
   String get tourAccountTitle => 'Your account';
 
   @override
   String get tourAccountBody =>
-      'Your photo: change your photo and name here, and see that your playlists and favorites are saved to your account.';
+      'Your photo: change your photo and name here, and see that your favorite stations are saved to your account.';
 
   @override
   String get tourAccountSignedOutBody =>
-      'Sign in here with Google or your email to save your playlists and favorites to your account and have them on any phone.';
+      'Sign in here with Google or your email to save your favorite stations and have them on any phone.';
 
   @override
   String get tourCountryTitle => 'Radio country';
@@ -886,21 +584,21 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get tourLiveBody =>
-      'Tap a station to listen. Radio keeps playing even when you lock your phone, and you control it from the notification. Falling asleep to it? Set the sleep timer in the player and it turns off by itself.';
+      'Tap a station to listen. It keeps playing even when you lock your phone, and you control it from the notification. Falling asleep to it? Set the sleep timer in the player and it turns off by itself.';
 
   @override
   String get tourVoiceTitle => 'Search and voice';
 
   @override
   String get tourVoiceBody =>
-      'Search for a station or a song here: type it or tap the microphone and say it out loud. In Radio you also find genres, regions and the stations you played recently.';
+      'Search for a station here: type it or tap the microphone and say it out loud. You also find genres, regions and the stations you played recently.';
 
   @override
-  String get tourLibraryTitle => 'Favorites and My Mix';
+  String get tourLibraryTitle => 'Favorites';
 
   @override
   String get tourLibraryBody =>
-      'In Radio this tab keeps your favorite stations (tap a station\'s heart). In Music it\'s My Mix: your playlists and what you played.';
+      'This tab keeps your favorite stations. Tap a station\'s heart to add it.';
 
   @override
   String get tourSettingsTitle => 'Settings';
@@ -910,44 +608,15 @@ class AppLocalizationsEn extends AppLocalizations {
       'Light or dark theme, language, country, your account and this user guide, in case you want to see it again.';
 
   @override
-  String get tourImportant => 'Important';
-
-  @override
-  String get tourLockTitle => 'Lock with the padlock';
-
-  @override
-  String get tourLockBody =>
-      'Going for a run, a walk or putting your phone in your pocket with music on? Don\'t use your phone\'s lock button: when the screen turns off, YouTube pauses the music. Tap the Auralis padlock above the video instead: the screen locks, nothing gets tapped by accident and the music keeps playing. To unlock, press and hold the padlock. Radio doesn\'t need it: it keeps playing even when you lock your phone.';
-
-  @override
-  String get tourLockPhoneLabel => 'Your phone\'s lock button';
-
-  @override
-  String get tourLockPhoneResult => 'Music pauses';
-
-  @override
-  String get tourLockAppLabel => 'Auralis padlock';
-
-  @override
-  String get tourLockAppResult => 'Music keeps playing';
-
-  @override
-  String get tourFloatingTitle => 'Music over other apps';
-
-  @override
-  String get tourFloatingBody =>
-      'If you leave Auralis while a song is playing, the video keeps going in a floating window: chat, check your messages or browse without stopping the music. From that window you can skip songs, pause or lock with the padlock.';
-
-  @override
   String get tourDoneTitle => 'All set!';
 
   @override
   String get tourDoneBody =>
-      'With your Google account, your playlists and favorite stations are saved in the cloud: sign in on another phone and they\'ll be ready. And remember: to listen to music with your phone in your pocket, use the Auralis padlock, not the lock button. This tour is in Settings → User guide.';
+      'If you sign in, your favorite stations are saved in the cloud and will be ready on another phone. This tour is in Settings → User guide.';
 
   @override
   String get tourDoneBodyNoAccount =>
-      'You know the basics. Remember: to listen to music with your phone in your pocket, use the Auralis padlock, not the lock button. This tour is in Settings → User guide.';
+      'You know the basics. This tour is in Settings → User guide.';
 
   @override
   String welcomeTitle(String appName) {
@@ -956,28 +625,21 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get welcomeSubtitle =>
-      'Live radio and your YouTube music, all in one place.';
+      'Radio from your country and around the world, all in one place.';
 
   @override
   String get welcomeRadiosTitle => 'Live radio';
 
   @override
   String get welcomeRadiosBody =>
-      'From Peru and around the world, playing even with the screen off.';
-
-  @override
-  String get welcomeMusicTitle => 'Your music';
-
-  @override
-  String get welcomeMusicBody =>
-      'Mixes of official songs and your own playlists with anything you find on YouTube. With the padlock, your music keeps playing with your phone in your pocket.';
+      'They keep playing with the screen off or while you use another app.';
 
   @override
   String get welcomeCloudTitle => 'On all your phones';
 
   @override
   String get welcomeCloudBody =>
-      'Sign in with Google: your playlists and favorites are saved to your account and wait for you on any phone.';
+      'Sign in and your favorite stations are saved to your account, waiting for you on any phone.';
 
   @override
   String get notNow => 'Not now';
@@ -1000,7 +662,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get manualRadiosBody =>
-      'On Home, with \"Radio\" selected, tap any station to listen. It keeps playing if you leave the app or turn off the screen, and you pause or stop it from the notification. Pull the list down to refresh it.';
+      'On Home, tap any station to listen. It keeps playing if you leave the app or turn off the screen, and you pause or stop it from the notification. Pull the list down to refresh it.';
 
   @override
   String get manualCountryTitle => 'Countries, genres and regions';
@@ -1010,32 +672,18 @@ class AppLocalizationsEn extends AppLocalizations {
       'On Home, the button with the flag lets you explore stations from other countries. The app always opens with your country, which you choose in Settings. “Surprise station” plays a random one from anywhere in the world. In Search, genres and regions filter the stations; tap them again to clear them.';
 
   @override
-  String get manualMusicTitle => 'YouTube music';
-
-  @override
-  String get manualMusicBody =>
-      'Choose \"Music\" at the top. Tap a mix to hear official songs non-stop, or search for any song. As YouTube requires, the video is always visible and pauses if you leave the app; when you leave it can continue in a small floating window.';
-
-  @override
   String get manualSearchTitle => 'Search and voice search';
 
   @override
   String get manualSearchBody =>
-      'In Search, type a station or song name, or tap the microphone and say it out loud. Before you search you see what is recent: in Radio, genres, regions and the stations you played recently; in Music, the mixes and your recent searches.';
+      'In Search, type a station\'s name or frequency, or tap the microphone and say it out loud. Before you search you see genres, regions and the stations you played recently.';
 
   @override
   String get manualFavoritesTitle => 'My favorites';
 
   @override
   String get manualFavoritesBody =>
-      'Tap a station\'s heart to save it. You\'ll find them in the Favorites tab while in Radio.';
-
-  @override
-  String get manualPlaylistsTitle => 'Playlists and My Mix';
-
-  @override
-  String get manualPlaylistsBody =>
-      'With \"+ Playlist\" you save a song to your playlists, even the one playing on the radio. In My Mix you play them, in order or shuffled, and can reorder, rename or delete.';
+      'Tap a station\'s heart to save it. You\'ll find them in the Favorites tab.';
 
   @override
   String get manualPlayerTitle => 'Player and sleep timer';
@@ -1045,18 +693,11 @@ class AppLocalizationsEn extends AppLocalizations {
       'Tap the player at the bottom to open it. From there you share the station, add it to favorites or set the sleep timer so it turns off by itself.';
 
   @override
-  String get manualLockTitle => 'Padlock: music in your pocket';
-
-  @override
-  String get manualLockBody =>
-      'To listen to music while you run, walk or carry your phone in your pocket, use the Auralis padlock instead of your phone\'s lock button: with the screen off, YouTube pauses the music. The padlock is above the video, in the player and in the floating window. It locks the screen so nothing gets tapped by accident and the music keeps playing; the screen stays on at your phone\'s brightness. To unlock, press and hold the padlock.';
-
-  @override
   String get manualAccountTitle => 'Your account';
 
   @override
   String get manualAccountBody =>
-      'Sign in with Google or create an account with your email to save your playlists and favorite radios. On another phone, sign in with the same account and they will be ready. In My account you can change your photo, name and age, sign out or delete the account.';
+      'Sign in with Google or create an account with your email to save your favorite stations. On another phone, sign in with the same account and they will be ready. In My account you can change your photo, name and age, sign out or delete the account.';
 
   @override
   String get manualSettingsTitle => 'Settings';
@@ -1064,10 +705,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get manualSettingsBody =>
       'Light or dark theme, language, radio country, share the app, privacy policy and About, with the support contact.';
-
-  @override
-  String get youtubeTooManySearches =>
-      'You have made many new searches today. Your past searches, playlists and mixes still work; you can search more tomorrow.';
 
   @override
   String get signIn => 'Sign in';
@@ -1184,7 +821,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get verifyEmailBody =>
-      'Open the link we sent you. Until then, your playlists and favorites stay on this phone only.';
+      'Open the link we sent you. Until then, your favorites stay on this phone only.';
 
   @override
   String get verifyEmailDone => 'I confirmed it';
@@ -1206,12 +843,44 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get verifyEmailConfirmed =>
-      'Email confirmed. Your playlists and favorites are now saved to your account.';
+      'Email confirmed. Your favorites are now saved to your account.';
 
   @override
   String get syncFull =>
-      'Your library is too big for the account. Remove some songs or playlists to sync again.';
+      'Your list is too big for the account. Remove some favorites to sync again.';
 
   @override
   String get deleteAccountPassword => 'Enter your password to confirm';
+
+  @override
+  String get welcomeWorldTitle => 'From Peru and the world';
+
+  @override
+  String get welcomeWorldBody =>
+      'Explore other countries, search by genre or region, and let “Surprise radio” pick for you.';
+
+  @override
+  String get tourNewsTitle => 'Auralis is now all about radio';
+
+  @override
+  String get tourNewsBody =>
+      'We removed the YouTube music section to focus entirely on live radio. Your favorite stations are still here.';
+
+  @override
+  String get stationOwnerTitle => 'Is this your station?';
+
+  @override
+  String get stationOwnerBody =>
+      'Auralis is independent and only links to each station\'s public stream, without recording or changing it.\n\nIf you represent a station, write to us to correct its details or remove it from the app. Tell us your role and an official contact so we can confirm it.';
+
+  @override
+  String get writeEmail => 'Write email';
+
+  @override
+  String get stationOwnerSubject => 'Request about a station on Auralis';
+
+  @override
+  String stationOwnerMail(String station, String id) {
+    return 'Station: $station\nReference: $id\n\nWhat I request (correct details or remove the station):\n\nMy name and role:\n\nOfficial station contact:\n';
+  }
 }

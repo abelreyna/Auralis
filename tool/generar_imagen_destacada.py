@@ -119,15 +119,15 @@ def main():
     title = font('segoeuib.ttf', 92)
     d.text((56, 196), 'Auralis', font=title, fill=(255, 255, 255))
     tagline = font('segoeui.ttf', 31)
-    d.text((60, 312), 'Radios en vivo y tu música favorita,', font=tagline,
+    d.text((60, 312), 'Las radios del Perú y del mundo,', font=tagline,
            fill=(236, 232, 252))
-    d.text((60, 352), 'en todos tus teléfonos', font=tagline, fill=(236, 232, 252))
+    d.text((60, 352), 'en vivo y en un solo lugar', font=tagline, fill=(236, 232, 252))
 
     # Chips.
     chip_font = font('seguisb.ttf', 21) if os.path.exists(
         os.path.join(FONTS, 'seguisb.ttf')) else font('segoeuib.ttf', 21)
     x, y = 60, 416
-    for label in ('Radios en vivo', 'Música', 'Playlists', 'Tu cuenta'):
+    for label in ('En vivo', 'Por género', 'Por región', 'Favoritas'):
         w = d.textlength(label, font=chip_font) + 32
         rounded(bg, (x, y, x + w, y + 42), 21, fill=(255, 255, 255, 26),
                 outline=(196, 165, 255, 150), width=2)
@@ -145,16 +145,8 @@ def main():
     glow(bg, (px0 + 120, py0 - 20, px1 + 40, py0 + 200), VIOLET, 40, 200)
     d = ImageDraw.Draw(bg)
 
-    # Selector «Radios | Música».
-    sx0, sy = px0 + 60, py0 + 34
-    rounded(bg, (sx0, sy, sx0 + 180, sy + 38), 19, fill=(255, 255, 255, 30),
-            outline=(255, 255, 255, 40), width=1)
-    rounded(bg, (sx0 + 4, sy + 4, sx0 + 92, sy + 34), 15, fill=(255, 255, 255, 46))
-    d = ImageDraw.Draw(bg)
-    small = font('segoeuib.ttf', 15)
-    d.text((sx0 + 22, sy + 9), 'Radios', font=small, fill=(255, 255, 255))
-    d.text((sx0 + 108, sy + 9), 'Música', font=font('segoeui.ttf', 15),
-           fill=(180, 176, 200))
+    d.text((px0 + 28, py0 + 40), 'Auralis', font=font('segoeuib.ttf', 26),
+           fill=(255, 255, 255))
 
     d.text((px0 + 28, py0 + 92), 'Radios en Vivo', font=font('segoeuib.ttf', 22),
            fill=(255, 255, 255))

@@ -2,7 +2,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:auralis/core/station_classifier.dart';
 import 'package:auralis/l10n/l10n.dart';
-import 'package:auralis/models/music_mix.dart';
 import 'package:auralis/providers/language_provider.dart';
 import 'package:auralis/providers/radio_provider.dart';
 import 'package:auralis/services/audio_handler.dart';
@@ -61,28 +60,6 @@ void main() {
       expect(language.languageCode, 'es');
       expect(storage.getLanguage(), isNull);
       expect(appStrings.tabHome, 'Inicio');
-    });
-
-    test('los mixes muestran su título en el idioma de la app', () async {
-      final mix = MusicMix.fromJson({
-        'id': 'mix',
-        'titulo': 'Salsa para bailar',
-        'descripcion': 'Clásicos',
-        'consulta': 'salsa',
-        'traducciones': {
-          'en': {'titulo': 'Salsa to dance to', 'descripcion': 'Classics'},
-          'pt': {'titulo': 'Salsa para dançar'},
-        },
-      });
-      final language = create(const [Locale('en')]);
-      expect(mix.title, 'Salsa to dance to');
-      expect(mix.description, 'Classics');
-      await language.setLanguage('pt');
-      expect(mix.title, 'Salsa para dançar');
-      // Sin traducción de la descripción, queda la de español.
-      expect(mix.description, 'Clásicos');
-      await language.setLanguage('es');
-      expect(mix.title, 'Salsa para bailar');
     });
   });
 

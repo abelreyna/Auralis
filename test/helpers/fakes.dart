@@ -1,22 +1,15 @@
 import 'dart:async';
 import 'dart:convert';
-import 'dart:math';
 
 import 'package:flutter/foundation.dart';
-import 'package:flutter/widgets.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:auralis/core/constants.dart';
 import 'package:auralis/models/account.dart';
 import 'package:auralis/models/station_model.dart';
-import 'package:auralis/providers/music_provider.dart';
 import 'package:auralis/services/account_service.dart';
 import 'package:auralis/services/audio_handler.dart';
 import 'package:auralis/services/device_service.dart';
-import 'package:auralis/services/music_catalog_service.dart';
-import 'package:auralis/services/music_video_controller.dart';
-import 'package:auralis/services/storage_service.dart';
-import 'package:auralis/services/youtube_api_service.dart';
 
 /// Reproductor falso que registra las llamadas sin usar plugins nativos.
 class FakeRadioPlayer implements RadioPlayer {
@@ -181,12 +174,16 @@ http.Client fakeHttpClient({
   List<Map<String, Object>>? radioBrowser = sampleRadioBrowser,
   List<Map<String, Object>>? countries = sampleCountries,
   List<String>? requestedCountries,
+  String? blocklist,
   int germanStations = 0,
 }) {
   return MockClient((request) async {
     final url = request.url.toString();
     if (url == AppConstants.curatedJsonUrl) {
       return curated == null ? http.Response('', 503) : _json(curated);
+    }
+    if (url == AppConstants.blocklistUrl && blocklist != null) {
+      return http.Response(blocklist, 200);
     }
     if (request.url.path.startsWith('/json/stations/byuuid/')) {
       final uuid = request.url.pathSegments.last;
@@ -279,259 +276,6 @@ class FakeDeviceService extends DeviceService {
     return voiceText;
   }
 }
-
-// -----------------------------------------------------------------------------
-// Música
-// -----------------------------------------------------------------------------
-
-/// Reproductor de video falso: registra las órdenes y deja emitir estados.
-class FakeMusicVideoController implements MusicVideoController {
-  final StreamController<VideoState> _states = StreamController.broadcast();
-
-  final List<String> loaded = [];
-  final List<String> playlists = [];
-  int plays = 0;
-  int pauses = 0;
-  int stops = 0;
-  int nexts = 0;
-  int replays = 0;
-  int previouses = 0;
-  bool? shuffle;
-  bool? loop;
-
-  @override
-  VideoInfo? currentVideo;
-
-  void emit(VideoState state) => _states.add(state);
-
-  @override
-  Stream<VideoState> get stateStream => _states.stream;
-
-  @override
-  void loadVideo(String videoId) {
-    loaded.add(videoId);
-    currentVideo = VideoInfo(videoId: videoId);
-  }
-
-  @override
-  void loadPlaylist(String playlistId, {bool shuffle = false}) {
-    playlists.add(playlistId);
-    this.shuffle = shuffle;
-  }
-
-  @override
-  void play() => plays++;
-  @override
-  void pause() => pauses++;
-  @override
-  void stop() => stops++;
-  @override
-  void replay() => replays++;
-  @override
-  void nextVideo() => nexts++;
-  @override
-  void previousVideo() => previouses++;
-  @override
-  void setShuffle(bool shuffle) => this.shuffle = shuffle;
-  @override
-  void setLoop(bool loop) => this.loop = loop;
-
-  @override
-  Widget buildView() =>
-      const ColoredBox(key: videoViewKey, color: Color(0xFF000000));
-
-  /// Para encontrar el video falso en las pruebas de widgets.
-  static const Key videoViewKey = ValueKey('video-falso');
-
-  @override
-  void dispose() => _states.close();
-}
-
-/// Video de la API de YouTube (`videos.list`) de ejemplo.
-Map<String, Object> youtubeVideo(
-  String id,
-  String title,
-  String channel, {
-  String duration = 'PT3M30S',
-  bool embeddable = true,
-  List<String>? allowedIn,
-  List<String>? blockedIn,
-}) => {
-  'id': id,
-  'snippet': {
-    'title': title,
-    'channelTitle': channel,
-    'thumbnails': {
-      'high': {'url': 'https://i.ytimg.com/vi/$id/hqdefault.jpg'},
-    },
-  },
-  'contentDetails': {
-    'duration': duration,
-    if (allowedIn != null || blockedIn != null)
-      'regionRestriction': {'allowed': ?allowedIn, 'blocked': ?blockedIn},
-  },
-  'status': {'embeddable': embeddable},
-};
-
-final List<Map<String, Object>> sampleVideos = [
-  youtubeVideo(
-    'vid_motor',
-    'Grupo 5 - Motor y Motivo (Video Oficial)',
-    'Grupo 5',
-    duration: 'PT4M5S',
-  ),
-  youtubeVideo(
-    'vid_paloma',
-    'Agua Marina - Paloma Ajena',
-    'Agua Marina - Topic',
-    duration: 'PT3M58S',
-  ),
-  youtubeVideo(
-    'vid_bloqueado',
-    'Video que no se puede insertar',
-    'Otro canal',
-    embeddable: false,
-  ),
-];
-
-/// API de YouTube falsa: cada búsqueda devuelve [searchIds] y registra las
-/// peticiones para contar el cupo gastado.
-class FakeYoutube {
-  FakeYoutube({List<Map<String, Object>>? videos})
-    : videos = {
-        for (final video in videos ?? sampleVideos)
-          video['id']! as String: video,
-      };
-
-  final Map<String, Map<String, Object>> videos;
-  final List<http.Request> requests = [];
-
-  /// Ids que devuelve la búsqueda; por defecto, todos los videos.
-  List<String>? searchIds;
-
-  /// Videos de cada playlist; las que no están aquí traen todos los videos.
-  final Map<String, List<String>> playlistVideos = {};
-
-  /// Playlists que YouTube no encuentra (borradas o privadas).
-  final Set<String> missingPlaylists = {};
-
-  /// Respuesta de error que se devuelve en lugar de los datos.
-  http.Response? failure;
-
-  int count(String endpoint) =>
-      requests.where((r) => r.url.path == '/youtube/v3/$endpoint').length;
-
-  http.Client get client => MockClient((request) async {
-    requests.add(request);
-    final failure = this.failure;
-    if (failure != null) return failure;
-    switch (request.url.path) {
-      case '/youtube/v3/search':
-        return _json({
-          'items': [
-            for (final id in searchIds ?? videos.keys)
-              {
-                'id': {'kind': 'youtube#video', 'videoId': id},
-              },
-          ],
-        });
-      case '/youtube/v3/playlistItems':
-        final playlistId = request.url.queryParameters['playlistId']!;
-        if (missingPlaylists.contains(playlistId)) {
-          return _json({
-            'error': {
-              'code': 404,
-              'errors': [
-                {'reason': 'playlistNotFound'},
-              ],
-            },
-          }, 404);
-        }
-        return _json({
-          'items': [
-            for (final id in playlistVideos[playlistId] ?? videos.keys)
-              {
-                'contentDetails': {'videoId': id},
-              },
-          ],
-        });
-      case '/youtube/v3/videos':
-        final ids = request.url.queryParameters['id']!.split(',');
-        return _json({
-          'items': [for (final id in ids) ?videos[id]],
-        });
-    }
-    return http.Response('', 404);
-  });
-
-  static http.Response quotaExceeded() => _json({
-    'error': {
-      'code': 403,
-      'errors': [
-        {'reason': 'quotaExceeded', 'domain': 'youtube.quota'},
-      ],
-    },
-  }, 403);
-}
-
-/// Mixes de ejemplo: uno con dos playlists de YouTube y otro que usa
-/// búsqueda.
-const List<Map<String, Object>> sampleMixes = [
-  {
-    'id': 'mix_cumbia',
-    'titulo': 'Cumbia peruana',
-    'descripcion': 'Grupo 5, Agua Marina y más',
-    'color': '#FF8A3D',
-    'fuentes': ['PLcumbia'],
-    'playlist_id': 'PLnectar',
-    'consulta': 'cumbia peruana',
-  },
-  {
-    'id': 'mix_salsa',
-    'titulo': 'Salsa para bailar',
-    'descripcion': 'Clásicos y salsa romántica',
-    'color': '#FF4D6D',
-    'playlist_id': '',
-    'consulta': 'salsa clásica',
-  },
-];
-
-/// Sirve [mixes] como `musica_peru.json` de GitHub (503 si es `null`).
-http.Client fakeMixesClient({List<Map<String, Object>>? mixes = sampleMixes}) =>
-    MockClient((request) async {
-      if (request.url.toString() == AppConstants.musicCatalogUrl) {
-        return mixes == null ? http.Response('', 503) : _json(mixes);
-      }
-      return http.Response('', 404);
-    });
-
-/// Servicio de YouTube con la API falsa y sin el canal nativo de identidad.
-YoutubeApiService fakeYoutubeService(
-  StorageService storage,
-  FakeYoutube youtube, {
-  String apiKey = 'clave-de-prueba',
-  DateTime Function()? clock,
-}) => YoutubeApiService(
-  storage: storage,
-  client: youtube.client,
-  apiKey: apiKey,
-  identityHeaders: () async => const {'X-Android-Package': 'com.prueba'},
-  clock: clock,
-);
-
-MusicProvider createMusicProvider({
-  required StorageService storage,
-  required FakeYoutube youtube,
-  required FakeMusicVideoController video,
-  String apiKey = 'clave-de-prueba',
-  Random? random,
-}) => MusicProvider(
-  youtube: fakeYoutubeService(storage, youtube, apiKey: apiKey),
-  catalog: MusicCatalogService(storage: storage, client: fakeMixesClient()),
-  storage: storage,
-  video: video,
-  random: random,
-);
 
 /// Cuenta de Google y nube falsas: guardan todo en memoria.
 class FakeAccountService implements AccountService {

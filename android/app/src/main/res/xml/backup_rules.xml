@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Android 11 y anteriores. Solo se copian los ajustes, playlists y favoritas;
+<!-- Android 11 y anteriores. Solo se copian los ajustes y favoritas;
      nunca la sesión de la cuenta ni las cachés. -->
 <full-backup-content>
     <include domain="sharedpref" path="FlutterSharedPreferences.xml" />
