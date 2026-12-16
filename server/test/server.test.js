@@ -34,6 +34,7 @@ class FakeStorage {
 function fakeYoutube() {
   const calls = { search: 0, videos: 0, playlistItems: 0 };
   let failure = null;
+  let catalog = null;
   const fetcher = async (href, options) => {
     const url = new URL(href);
     const path = url.pathname.split('/').pop();
@@ -43,6 +44,14 @@ function fakeYoutube() {
     assert.ok(!href.includes(SECRET));
     await new Promise(setImmediate);
     if (failure) return Response.json(failure.body, { status: failure.status });
+    if (catalog) {
+      const songs = catalog.map(([title, artist], i) => ({
+        id: `v${i}-${title.replace(/\W/g, '')}`,
+        snippet: { title, channelTitle: artist, thumbnails: {} },
+      }));
+      if (path === 'videos') return Response.json({ items: songs });
+      return Response.json({ items: songs.map(({ id }) => ({ id: { videoId: id }, contentDetails: { videoId: id } })) });
+    }
     if (path === 'search') return Response.json({ items: [{ id: { videoId: 'abc' } }, { id: {} }] });
     if (path === 'playlistItems')
       return Response.json({ items: [{ contentDetails: { videoId: 'abc' } }] });
@@ -57,13 +66,13 @@ function fakeYoutube() {
       ],
     });
   };
-  return { calls, fetcher, fail: (value) => (failure = value) };
+  return { calls, fetcher, fail: (value) => (failure = value), serve: (songs) => (catalog = songs) };
 }
 
 function setup(vars = {}) {
   const youtube = fakeYoutube();
   const time = { now: Date.UTC(2026, 11, 15, 18) };
-  const env = { YOUTUBE_API_KEY: SECRET, DAILY_UNITS: '8000', DAILY_PER_CLIENT: '100', ...vars };
+  const env = { YOUTUBE_API_KEY: SECRET, DAILY_SEARCHES: '80', DAILY_UNITS: '8000', DAILY_PER_CLIENT: '100', ...vars };
   const storage = new FakeStorage();
   const store = new SongStore({ storage, env, fetcher: youtube.fetcher, clock: () => time.now });
   return { store, storage, youtube, time, env };
@@ -123,7 +132,7 @@ test('una avalancha de búsquedas distintas no pasa del cupo', async () => {
     Array.from({ length: 3000 }, (_, i) => store.songs(search(`canción ${i}`), `c${i}`)),
   );
   const done = results.filter((result) => result.status === 'ok').length;
-  assert.equal(done, Math.floor(8000 / 101));
+  assert.equal(done, 80);
   assert.equal(youtube.calls.search, done);
   assert.ok(results.every(({ status }) => status === 'ok' || status === 'quota'));
 });
@@ -154,15 +163,105 @@ test('sin cupo se usa la copia anterior y no se insiste', async () => {
 });
 
 test('el cupo se renueva al día siguiente y la limpieza borra lo viejo', async () => {
-  const { store, storage, time } = setup({ DAILY_UNITS: '101' });
+  const { store, storage, time } = setup({ DAILY_SEARCHES: '1' });
   assert.equal((await store.songs(search('a'), 'c')).status, 'ok');
   assert.equal((await store.songs(search('b'), 'c')).status, 'quota');
   time.now += 24 * 3600 * 1000;
   assert.equal((await store.songs(search('b'), 'c')).status, 'ok');
   for (let i = 0; i < 1500; i++) storage.data.set(`n:2020-01-01:${i}`, 1);
-  assert.equal(await store.cleanUp(), 4);
+  // Dos búsquedas, las cuatro cuentas de hoy y las canciones del país.
+  assert.equal(await store.cleanUp(), 7);
   time.now += 40 * 24 * 3600 * 1000;
   assert.equal(await store.cleanUp(), 0);
+});
+
+const grupo5 = Array.from({ length: 12 }, (_, i) => [`Canción número ${i}`, 'Grupo 5']);
+
+test('busca primero entre las canciones guardadas, sin gastar cupo', async () => {
+  const { store, youtube } = setup();
+  youtube.serve([...grupo5, ['Homenaje al Grupo 5', 'Otro canal']]);
+  await store.songs(search('motor y motivo'), 'a');
+  assert.equal(youtube.calls.search, 1);
+
+  const found = await store.songs(search('GRUPO 5'), 'b');
+  assert.equal(found.status, 'ok');
+  assert.equal(found.songs.length, 13);
+  assert.equal(found.songs.at(-1).artista, 'Otro canal');
+  assert.equal((await store.songs(search('canciones del Grupo 5'), 'b')).status, 'ok');
+  assert.equal(youtube.calls.search, 2, '«canciones» no está en los títulos');
+
+  // Una canción concreta, otro país o solo palabras comunes: se pregunta.
+  for (const query of [
+    search('homenaje grupo 5'),
+    { ...search('grupo 5'), region: 'US' },
+    search('de la'),
+  ]) {
+    const before = youtube.calls.search;
+    await store.songs(query, 'c');
+    assert.equal(youtube.calls.search, before + 1);
+  }
+});
+
+test('las canciones guardadas sobreviven a un reinicio y caducan', async () => {
+  const { store, storage, youtube, time, env } = setup();
+  youtube.serve(grupo5);
+  await store.songs({ type: 'playlist', id: 'PL1', region: 'PE' }, 'a');
+  const again = () =>
+    new SongStore({ storage, env, fetcher: youtube.fetcher, clock: () => time.now });
+  assert.equal((await again().songs(search('grupo 5'), 'a')).songs.length, 12);
+  assert.equal(youtube.calls.search, 0);
+
+  // A la semana ya no bastan, pero sirven si se acabó el cupo.
+  time.now += 8 * 24 * 3600 * 1000;
+  youtube.fail({ status: 403, body: { error: { errors: [{ reason: 'quotaExceeded' }] } } });
+  assert.equal((await again().songs(search('grupo 5'), 'a')).status, 'ok');
+  assert.equal(youtube.calls.search, 1);
+  // YouTube no deja guardar sus datos más de 30 días.
+  time.now += 23 * 24 * 3600 * 1000;
+  assert.equal((await again().songs(search('grupo 5'), 'a')).status, 'quota');
+
+  storage.data.set('i:PE', new TextEncoder().encode('{roto'));
+  assert.equal((await again().songs(search('grupo 5'), 'a')).status, 'quota');
+});
+
+test('unas pocas conexiones no agotan las búsquedas de todos', async () => {
+  const { store } = setup();
+  const made = [];
+  for (let person = 0; person < 4; person++) {
+    let done = 0;
+    for (let i = 0; i < 30; i++) {
+      if ((await store.songs(search(`tema ${person} ${i}`), `p${person}`)).status === 'ok') done++;
+    }
+    made.push(done);
+  }
+  assert.ok(made[0] <= 20);
+  assert.ok(made.reduce((a, b) => a + b) < 60, `${made}`);
+  assert.equal((await store.songs(search('quinta persona'), 'p5')).status, 'ok');
+});
+
+test('sin búsquedas, los mixes siguen cargando', async () => {
+  const { store } = setup({ DAILY_SEARCHES: '0' });
+  assert.equal((await store.songs(search('a'), 'c')).status, 'quota');
+  const mix = { type: 'playlist', id: 'PL1', region: 'PE' };
+  assert.equal((await store.songs(mix, 'c')).status, 'ok');
+});
+
+test('la biblioteca de un país no crece sin límite', async () => {
+  const { store, storage } = setup();
+  for (let i = 0; i < 70; i++) {
+    await store.library.add(
+      'PE',
+      Array.from({ length: 50 }, (_, j) => ({
+        id: `${i}-${j}`,
+        titulo: 'ñ'.repeat(200),
+        artista: 'Ñ'.repeat(120),
+        miniatura: 'https://i.ytimg.com/vi/x/hqdefault.jpg',
+      })),
+    );
+  }
+  assert.ok(storage.data.get('i:PE').length <= 600_000);
+  const saved = await store.library.load('PE');
+  assert.ok(saved.has('69-49') && !saved.has('0-0'));
 });
 
 const request = (path, options) => new Request(`https://x.dev${path}`, options);

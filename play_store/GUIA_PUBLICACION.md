@@ -194,8 +194,8 @@ flutter build appbundle --release --dart-define-from-file=youtube_api.json
 
 ### 2. Cupo de YouTube
 
-- El cupo gratuito es de **10 000 unidades al día para todos los usuarios juntos**.
-  - Una búsqueda cuesta 100 unidades (más 1 por los datos de los videos), así que alcanza para unas **99 búsquedas diarias en total**.
+- El cupo gratuito es de **100 búsquedas nuevas al día para todos los usuarios juntos**, más 10 000 unidades para el resto de consultas.
+  - El servidor usa 80 y deja el resto a las versiones que aún consultan directo. Cuando ya nadie las use, sube `DAILY_SEARCHES` a 95 en `server/wrangler.jsonc`.
   - Cada teléfono guarda sus búsquedas 7 días y no las repite.
 - Un mix **con** `playlist_id` en `assets/data/musica_peru.json` suena sin gastar cupo. Un mix **sin** `playlist_id` gasta una búsqueda la primera vez que alguien lo toca.
   - Conviene llenar los `playlist_id` con playlists públicas de YouTube. Se pueden cambiar en GitHub sin publicar otra versión.

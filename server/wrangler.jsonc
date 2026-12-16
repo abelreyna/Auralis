@@ -8,8 +8,12 @@
   // Sin registro de las búsquedas de los usuarios.
   "observability": { "enabled": false },
   "vars": {
-    // Unidades de YouTube que se pueden gastar al día (el cupo es de 10 000; el
-    // resto queda para las versiones de la app que aún consultan directo).
+    // Búsquedas nuevas al día para todos. YouTube da 100; el resto queda para
+    // las versiones de la app que aún consultan directo. Súbelo si YouTube
+    // amplía el cupo.
+    "DAILY_SEARCHES": "80",
+    // Unidades de YouTube al día para lo demás: playlists y datos de los
+    // videos (el cupo es de 10 000).
     "DAILY_UNITS": "8000",
     // Consultas nuevas al día desde una misma conexión. Varias personas pueden
     // compartir una (los operadores de celular lo hacen).

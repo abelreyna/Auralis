@@ -5,7 +5,9 @@ Busca canciones en YouTube para la app. La clave de YouTube queda aquí, como se
 Qué hace:
 
 - **Caché para todos:** si 5000 personas buscan lo mismo, se gasta una sola búsqueda. Dura 7 días (3 en los mixes).
-- **Límites:** 60 peticiones por minuto y 100 consultas nuevas al día por conexión, y un tope diario de unidades de YouTube para todos (`DAILY_UNITS`).
+- **Primero lo guardado:** si ya hay 10 canciones o más del mismo país con las palabras buscadas, responde con ellas sin preguntar a YouTube. Sin cupo, le bastan 5. Nada se guarda más de 30 días, como pide YouTube.
+- **Límites:** 60 peticiones por minuto y 100 consultas nuevas al día por conexión. Para todos, 80 búsquedas nuevas al día (`DAILY_SEARCHES`; YouTube da 100) y un tope de unidades para lo demás (`DAILY_UNITS`).
+- **Reparto:** cada conexión puede usar hasta la cuarta parte de las búsquedas que quedan, y siempre al menos 3 mientras haya.
 - **Solo la app:** comprueba Firebase App Check. Sin esa prueba responde 401.
 - Solo acepta dos consultas (`/v1/search` y `/v1/playlist`), con datos comprobados. No sirve para pedir otra cosa con la clave.
 - No guarda quién buscó ni su dirección IP.
