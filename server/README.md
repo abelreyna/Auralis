@@ -12,6 +12,8 @@ Qué hace:
 
 Pruebas, que incluyen ataques simulados: `npm test`.
 
+Publicado el 15 de diciembre de 2026 en <https://auralis.auralis-radio.workers.dev>. El límite por minuto es aproximado: Cloudflare tarda unos segundos en aplicarlo.
+
 ## Publicarlo (gratis, en Cloudflare)
 
 1. Crea una cuenta en <https://dash.cloudflare.com/sign-up>. El plan gratuito alcanza: 100 000 peticiones al día.

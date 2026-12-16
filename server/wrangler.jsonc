@@ -17,8 +17,8 @@
     // Firebase App Check: con «true» solo entra la app instalada desde Play.
     "REQUIRE_APP_CHECK": "true",
     // Número del proyecto e ID de la app de Firebase (no son secretos).
-    "FIREBASE_PROJECT_NUMBER": "",
-    "FIREBASE_APP_ID": ""
+    "FIREBASE_PROJECT_NUMBER": "556650345475",
+    "FIREBASE_APP_ID": "1:556650345475:android:66fef054398935c8b0ca36"
   },
   "durable_objects": {
     "bindings": [{ "name": "CENTRAL", "class_name": "Central" }]
