@@ -325,9 +325,9 @@ Súbelo a YouTube como «No listado» y pega el enlace en **Contenido de la apli
 ## Publicar actualizaciones
 
 1. Sube el número de versión en `pubspec.yaml`, por ejemplo `version: 2.0.1+4`. El número después de `+` siempre debe aumentar. En Play, el nombre de la versión se escribe `2.0.1 (4)`.
-2. Genera el paquete con la clave de YouTube y la configuración de Firebase:
+2. Genera el paquete con el servidor de YouTube y la configuración de Firebase. No uses `youtube_api.json`: metería la clave en la app.
    ```
-   flutter build appbundle --release --dart-define-from-file=youtube_api.json --dart-define-from-file=firebase_config.json --obfuscate --split-debug-info=build/simbolos
+   flutter build appbundle --release --dart-define-from-file=youtube_servidor.json --dart-define-from-file=firebase_config.json --obfuscate --split-debug-info=build/simbolos
    ```
 3. Sube `build/app/outputs/bundle/release/app-release.aab` en Play Console.
 
@@ -351,3 +351,9 @@ Antes de enviarla a revisión:
 
   La app ya cumple esas reglas; mantenlas en cualquier cambio futuro.
 - **Videos que no se pueden insertar:** algunos dueños bloquean sus videos fuera de YouTube. La app los filtra al buscar y, si alguno falla, salta al siguiente.
+
+## Versión 2.1.1 (6): la búsqueda pasa por el servidor
+
+La clave de YouTube ya no va dentro de la app: las búsquedas pasan por el servidor de Auralis en Cloudflare ([`server/`](../server/README.md)), que solo responde a la app instalada desde Play. Por eso un APK instalado por cable no puede buscar canciones.
+
+No borres la clave «Auralis Android» mientras alguien use la 2.1.0 o una versión anterior.

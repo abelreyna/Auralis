@@ -13,7 +13,7 @@ abstract final class AppConstants {
   static const String logoAssetPath = 'assets/images/auralis_logo.png';
 
   /// Debe coincidir con `version` de `pubspec.yaml`.
-  static const String appVersion = '2.1.0';
+  static const String appVersion = '2.1.1';
 
   /// Versión del recorrido guiado. Se sube cuando se agregan pasos: quien ya
   /// vio uno anterior ve solo los pasos nuevos (los de `TourStep.since` mayor

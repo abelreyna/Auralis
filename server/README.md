@@ -30,5 +30,5 @@ Publicado el 15 de diciembre de 2026 en <https://auralis.auralis-radio.workers.d
    npx wrangler secret put YOUTUBE_API_KEY
    ```
    El último pide la clave: pégala ahí, no en un archivo.
-5. Copia la dirección que muestra (`https://auralis.….workers.dev`) en `YOUTUBE_PROXY_URL` de `youtube_api.json`, deja `YOUTUBE_API_KEY` vacía y compila la app.
+5. Copia la dirección que muestra (`https://auralis.….workers.dev`) en `YOUTUBE_PROXY_URL` de `youtube_servidor.json` y compila la app con ese archivo en lugar de `youtube_api.json`, que lleva la clave.
 6. Cuando casi nadie use las versiones 2.0.x, borra la clave vieja en Google Cloud.
