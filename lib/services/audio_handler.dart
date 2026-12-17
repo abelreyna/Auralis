@@ -167,6 +167,7 @@ class RadioAudioHandler extends BaseAudioHandler implements RadioPlayer {
   @override
   Future<void> playStation(Station station) async {
     _station = station;
+    unawaited(_linkControls());
     _pausedAt = null;
     _pausedOffline = false;
     _failed = false;
@@ -211,6 +212,7 @@ class RadioAudioHandler extends BaseAudioHandler implements RadioPlayer {
       // play() termina cuando se detiene la reproducción, por eso no se espera.
       if (request != _request) return;
       unawaited(player.play());
+      unawaited(_linkControls());
       _opening = false;
       _sync();
     } on PlayerInterruptedException {
@@ -241,6 +243,17 @@ class RadioAudioHandler extends BaseAudioHandler implements RadioPlayer {
     } else {
       _pausedAt = null;
       unawaited(_player.play());
+      unawaited(_linkControls());
+    }
+  }
+
+  /// Si la app se reabrió justo después de cerrarla, los botones de la
+  /// notificación quedaban sin respuesta (ver `AudioControlsLink.java`).
+  Future<void> _linkControls() async {
+    try {
+      await _appChannel.invokeMethod<void>('linkControls');
+    } on Object {
+      // Solo hace falta en Android.
     }
   }
 

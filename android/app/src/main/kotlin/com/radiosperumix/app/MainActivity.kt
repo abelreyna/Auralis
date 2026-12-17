@@ -6,6 +6,7 @@ import android.content.Context
 import android.content.Intent
 import android.speech.RecognizerIntent
 import android.telephony.TelephonyManager
+import com.ryanheise.audioservice.AudioControlsLink
 import com.ryanheise.audioservice.AudioServiceActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
@@ -33,6 +34,11 @@ class MainActivity : AudioServiceActivity() {
                     "close" -> {
                         appContext.getSystemService(ActivityManager::class.java)
                             .appTasks.forEach { it.finishAndRemoveTask() }
+                        result.success(null)
+                    }
+                    // Al sonar una radio: los botones de la notificación.
+                    "linkControls" -> {
+                        AudioControlsLink.restore()
                         result.success(null)
                     }
                     // País donde está el teléfono, para mostrar sus radios.

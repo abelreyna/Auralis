@@ -72,3 +72,8 @@ kotlin {
 flutter {
     source = "../.."
 }
+
+dependencies {
+    // Ya la incluye audio_service; aquí solo para compilar AudioControlsLink.
+    compileOnly("androidx.media:media:1.7.0")
+}
