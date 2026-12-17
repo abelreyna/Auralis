@@ -144,14 +144,11 @@ class RadioApiService {
     final page = await _cachedPage(_pageKey(countryCode, 0));
     if (page == null || page.$1.stations.isEmpty) return null;
     var curated = const <Station>[];
-    var isFresh = page.$2;
     if (_usesCurated(countryCode)) {
       final entry = await _cache.read(AppConstants.curatedCacheKey);
       if (entry == null) return null;
       curated = parseCuratedJson(entry.body);
       if (curated.isEmpty) return null;
-      isFresh =
-          isFresh && entry.isFresh(_clock(), AppConstants.catalogCacheTtl);
     }
     return (
       catalog: StationCatalog(
@@ -161,8 +158,21 @@ class RadioApiService {
         curatedFromNetwork: false,
         radioBrowserAvailable: true,
       ),
-      isFresh: isFresh,
+      isFresh: page.$2,
     );
+  }
+
+  /// Vuelve a pedir la lista propia, que pesa poco, aunque el resto del
+  /// catálogo guardado sea reciente: así los logos y señales corregidos llegan
+  /// al abrir la app. `null` si no cambió.
+  Future<StationCatalog?> refreshCurated(String countryCode) async {
+    if (!_usesCurated(countryCode)) return null;
+    final before = await _cache.read(AppConstants.curatedCacheKey);
+    final (_, fromNetwork) = await _loadCurated();
+    if (!fromNetwork) return null;
+    final after = await _cache.read(AppConstants.curatedCacheKey);
+    if (after == null || after.body == before?.body) return null;
+    return (await cachedCatalog(countryCode))?.catalog;
   }
 
   static bool _usesCurated(String countryCode) =>
@@ -265,7 +275,7 @@ class RadioApiService {
   }
 
   /// Logos corregidos: primero los que ya están en el teléfono y después los de
-  /// GitHub, como mucho una descarga cada [AppConstants.catalogCacheTtl].
+  /// GitHub.
   Future<void> loadLogos() async {
     try {
       final entry = await _cache.read(AppConstants.logosCacheKey);
@@ -283,7 +293,6 @@ class RadioApiService {
         clock: _clock,
         parse: StationLogos.parse,
         isUsable: (value) => value.isNotEmpty,
-        freshFor: AppConstants.catalogCacheTtl,
       );
       if (logos.isNotEmpty) StationLogos.corrections.value = logos;
     } on Object {

@@ -278,6 +278,15 @@ class RadioProvider extends ChangeNotifier {
           if (request != _loadRequest) return;
           if (cached.isFresh) {
             _scheduleCatalogSearch(delay: Duration.zero);
+            final updated = await _api.refreshCurated(countryCode);
+            if (request != _loadRequest || updated == null) return;
+            if (_catalogLoaded > shown.received) {
+              // Se conservan las radios que el usuario cargó mientras tanto.
+              final byId = {for (final s in updated.stations) s.id: s};
+              _setStations([for (final s in _stations) byId[s.id] ?? s]);
+            } else {
+              _showCatalog(updated);
+            }
             return;
           }
         }

@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:auralis/core/constants.dart';
 import 'package:auralis/core/station_logos.dart';
 import 'package:auralis/models/station_model.dart';
+import 'package:auralis/providers/radio_provider.dart';
 import 'package:auralis/services/radio_api_service.dart';
 import 'package:auralis/services/storage_service.dart';
 import 'package:flutter/services.dart';
@@ -10,6 +11,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+
+import 'helpers/fakes.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -72,6 +75,39 @@ void main() {
     expect(
       curated.where((s) => s.urlLogo.isEmpty).map((s) => s.nombre),
       isEmpty,
+    );
+  });
+
+  test('un logo nuevo llega al abrir la app, con la lista guardada aún '
+      'reciente', () async {
+    final storage = await StorageService.create();
+    Future<RadioProvider> open(String logo) async {
+      final provider = RadioProvider(
+        storage: storage,
+        api: RadioApiService(
+          storage: storage,
+          client: fakeHttpClient(
+            curated: [
+              {...sampleCurated.first, 'url_logo': logo},
+            ],
+          ),
+        ),
+        player: FakeRadioPlayer(),
+        device: FakeDeviceService(),
+      );
+      addTearDown(provider.dispose);
+      await provider.loadStations();
+      return provider;
+    }
+
+    final id = sampleCurated.first['id'];
+    String logoIn(RadioProvider provider) =>
+        provider.stations.firstWhere((s) => s.id == id).urlLogo;
+
+    expect(logoIn(await open('')), isEmpty);
+    expect(
+      logoIn(await open('https://example.com/nuevo.png')),
+      'https://example.com/nuevo.png',
     );
   });
 }

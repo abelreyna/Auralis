@@ -10,8 +10,6 @@ import 'cache_store.dart';
 /// descargada ([cacheKey]) y, si todo falla, la copia empaquetada en la app
 /// ([assetPath]). Devuelve el resultado y si vino de la red.
 ///
-/// Con [freshFor], una copia más reciente que eso se usa sin ir a internet.
-///
 /// Lo usan el catálogo de radios y la lista de emisoras retiradas.
 Future<(T, bool)> loadJsonWithFallback<T>({
   required http.Client client,
@@ -23,14 +21,8 @@ Future<(T, bool)> loadJsonWithFallback<T>({
   required T Function(String body) parse,
   required bool Function(T value) isUsable,
   required DateTime Function() clock,
-  Duration freshFor = Duration.zero,
 }) async {
   final cached = await cache.read(cacheKey);
-  if (cached != null && cached.isFresh(clock(), freshFor)) {
-    final value = parse(cached.body);
-    if (isUsable(value)) return (value, false);
-  }
-
   try {
     final response = await client
         .get(
