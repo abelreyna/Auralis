@@ -309,6 +309,39 @@ void main() {
       },
     );
 
+    testWidgets('anterior y siguiente cambian de radio sin moverse', (
+      tester,
+    ) async {
+      await pumpApp(tester, realPhone: true);
+      final stations = provider.stations;
+      await provider.play(stations.first, from: stations);
+      await tester.pumpAndSettle();
+      await tester.tap(inMiniPlayer(find.text(stations.first.nombre)));
+      await tester.pumpAndSettle();
+
+      final next = find.byTooltip('Radio siguiente');
+      final place = tester.getCenter(next);
+      await tester.tap(next);
+      await tester.pumpAndSettle();
+      expect(find.text(stations[1].nombre), findsOneWidget);
+
+      player.emitNowPlaying('Una canción con un título muy largo ' * 4);
+      await tester.pumpAndSettle();
+      expect(tester.getCenter(next), place);
+
+      await tester.tap(find.byTooltip('Radio anterior'));
+      await tester.pumpAndSettle();
+      expect(provider.currentStation, stations.first);
+      await tester.tap(find.byTooltip('Radio al azar'));
+      await tester.pumpAndSettle();
+      expect(provider.currentStation, isNot(stations.first));
+
+      // En horizontal todo se alcanza desplazando.
+      tester.view.physicalSize = const Size(2388, 1080);
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+    });
+
     testWidgets('las favoritas aparecen en Mis favoritos', (tester) async {
       await pumpApp(tester);
       await openTab(tester, 'Favoritos');

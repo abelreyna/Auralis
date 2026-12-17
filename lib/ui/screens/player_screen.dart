@@ -40,7 +40,6 @@ class PlayerScreen extends StatelessWidget {
       return const AppBackground();
     }
 
-    final glass = context.glass;
     final playing = provider.status == PlaybackStatus.playing;
     final nowPlaying = provider.nowPlaying;
 
@@ -70,81 +69,134 @@ class PlayerScreen extends StatelessWidget {
         body: SafeArea(
           child: LayoutBuilder(
             builder: (context, constraints) {
-              // En pantallas bajas el logo se achica para dejar ver los botones.
+              // Los botones no se mueven al cambiar de radio, aunque una tenga
+              // el nombre más largo o transmita la canción. Con la pantalla
+              // muy baja (en horizontal) se desplaza todo junto.
+              final fixed = constraints.maxHeight >= 520;
+              final infoHeight = constraints.maxHeight - _bottomHeight;
               final artSize = min(
                 constraints.maxWidth - 96,
-                constraints.maxHeight * 0.42,
+                infoHeight - _textHeight,
               ).clamp(120.0, 300.0);
-              return SingleChildScrollView(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 20,
-                  vertical: 16,
-                ),
-                child: ConstrainedBox(
-                  constraints: BoxConstraints(
-                    minHeight: constraints.maxHeight - 32,
+              final info = Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  GlassPanel(
+                    radius: 30,
+                    glow: AppColors.live,
+                    glowStrength: playing ? 1 : 0.3,
+                    padding: const EdgeInsets.all(12),
+                    child: Hero(
+                      tag: 'logo-${station.id}',
+                      child: StationLogo(
+                        station: station,
+                        size: artSize,
+                        borderRadius: 20,
+                      ),
+                    ),
                   ),
+                  const SizedBox(height: 20),
+                  _StationInfo(station: station),
+                  const SizedBox(height: 12),
+                  ConstrainedBox(
+                    constraints: const BoxConstraints(minHeight: 78),
+                    child: _LiveMetadata(
+                      status: provider.status,
+                      nowPlaying: nowPlaying,
+                      errorMessage: provider.errorMessage,
+                    ),
+                  ),
+                ],
+              );
+              const bottom = Padding(
+                padding: EdgeInsets.symmetric(horizontal: 20),
+                child: _BottomControls(),
+              );
+              if (!fixed) {
+                return SingleChildScrollView(
+                  padding: const EdgeInsets.symmetric(vertical: 12),
                   child: Column(
-                    mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                     children: [
-                      GlassPanel(
-                        radius: 32,
-                        glow: AppColors.live,
-                        glowStrength: playing ? 1 : 0.3,
-                        padding: const EdgeInsets.all(20),
-                        child: Hero(
-                          tag: 'logo-${station.id}',
-                          child: StationLogo(
-                            station: station,
-                            size: artSize,
-                            borderRadius: 24,
-                          ),
-                        ),
+                      Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 20),
+                        child: info,
                       ),
-                      const SizedBox(height: 28),
-                      _StationInfo(station: station),
-                      const SizedBox(height: 16),
-                      _LiveMetadata(
-                        status: provider.status,
-                        nowPlaying: nowPlaying,
-                        errorMessage: provider.errorMessage,
-                      ),
-                      const SizedBox(height: 24),
-                      _Controls(station: station),
-                      const SizedBox(height: 24),
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          const Flexible(child: _SleepTimerButton()),
-                          const SizedBox(width: 8),
-                          IconButton(
-                            tooltip: context.l10n.stop,
-                            iconSize: 32,
-                            onPressed: provider.stop,
-                            icon: Icon(
-                              Icons.stop_rounded,
-                              color: glass.textSecondary,
-                            ),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 12),
-                      TextButton(
-                        onPressed: () =>
-                            showStationOwner(context, station: station),
-                        child: Text(
-                          context.l10n.stationOwnerTitle,
-                          style: TextStyle(color: glass.textSecondary),
-                        ),
-                      ),
+                      bottom,
                     ],
                   ),
-                ),
+                );
+              }
+              return Column(
+                children: [
+                  Expanded(
+                    child: LayoutBuilder(
+                      builder: (context, area) => SingleChildScrollView(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 20,
+                          vertical: 12,
+                        ),
+                        child: ConstrainedBox(
+                          constraints: BoxConstraints(
+                            minHeight: area.maxHeight - 24,
+                            minWidth: double.infinity,
+                          ),
+                          child: info,
+                        ),
+                      ),
+                    ),
+                  ),
+                  bottom,
+                ],
               );
             },
           ),
         ),
       ),
+    );
+  }
+
+  /// Lo que ocupan los botones de abajo y los textos bajo el logo, para darle
+  /// al logo el resto.
+  static const double _bottomHeight = 210;
+  static const double _textHeight = 225;
+}
+
+/// Los botones de la radio, el temporizador y el enlace para emisoras.
+class _BottomControls extends StatelessWidget {
+  const _BottomControls();
+
+  @override
+  Widget build(BuildContext context) {
+    final station = context.select<RadioProvider, Station?>(
+      (p) => p.currentStation,
+    );
+    if (station == null) return const SizedBox.shrink();
+    final glass = context.glass;
+    return Column(
+      children: [
+        _Controls(station: station),
+        const SizedBox(height: 16),
+        Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            const Flexible(child: _SleepTimerButton()),
+            const SizedBox(width: 8),
+            IconButton(
+              tooltip: context.l10n.stop,
+              iconSize: 32,
+              onPressed: context.read<RadioProvider>().stop,
+              icon: Icon(Icons.stop_rounded, color: glass.textSecondary),
+            ),
+          ],
+        ),
+        TextButton(
+          onPressed: () => showStationOwner(context, station: station),
+          child: Text(
+            context.l10n.stationOwnerTitle,
+            style: TextStyle(color: glass.textSecondary),
+          ),
+        ),
+      ],
     );
   }
 }
