@@ -28,6 +28,9 @@ class StationCard extends StatelessWidget {
       (p) => p.isCurrent(station) ? p.status : null,
     );
     final isCurrent = status != null;
+    final country = context.select<RadioProvider, String?>(
+      (p) => p.foreignCountry(station),
+    );
 
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 5),
@@ -60,6 +63,7 @@ class StationCard extends StatelessWidget {
                     const SizedBox(height: 2),
                     Text(
                       [
+                        ?country,
                         station.subtitle,
                         genreLabel(context.l10n, station.genero),
                       ].where((part) => part.isNotEmpty).join(' · '),

@@ -20,6 +20,7 @@ class Station {
     this.genero = genreVariado,
     this.urlLogo = '',
     this.esDestacada = false,
+    this.pais = '',
     this.source = StationSource.curated,
   });
 
@@ -40,6 +41,7 @@ class Station {
       urlStream: readUrl('url_stream'),
       urlLogo: _logo(readUrl('url_logo')),
       esDestacada: json['es_destacada'] == true,
+      pais: _country(read('pais')),
       source: source,
     );
   }
@@ -65,6 +67,7 @@ class Station {
       genero: inferGenre(read('tags', maxLength: 400), name),
       urlStream: resolved.isNotEmpty ? resolved : readUrl('url'),
       urlLogo: _logo(readUrl('favicon')),
+      pais: _country(country),
       source: StationSource.radioBrowser,
     );
   }
@@ -72,6 +75,9 @@ class Station {
   /// Un logo con una dirección rara no impide escuchar la emisora: se muestran
   /// sus iniciales.
   static String _logo(String url) => isPublicWebUrl(url) ? url : '';
+
+  static String _country(String code) =>
+      RegExp(r'^[A-Z]{2}$').hasMatch(code) ? code : '';
 
   final String id;
   final String nombre;
@@ -81,6 +87,9 @@ class Station {
   final String urlStream;
   final String urlLogo;
   final bool esDestacada;
+
+  /// Código del país («PE»), o vacío si no se sabe.
+  final String pais;
   final StationSource source;
 
   /// Texto normalizado sobre el que se aplica el buscador.
@@ -118,6 +127,7 @@ class Station {
     'url_stream': urlStream,
     'url_logo': urlLogo,
     'es_destacada': esDestacada,
+    if (pais.isNotEmpty) 'pais': pais,
   };
 
   @override

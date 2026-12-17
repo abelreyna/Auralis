@@ -68,16 +68,30 @@ class RadioProvider extends ChangeNotifier {
   /// País de las radios que se muestran: el del usuario o el que explora.
   String get countryCode => _exploredCountry ?? homeCountryCode;
 
+  /// Se muestran las radios de todos los países juntos.
+  bool get isWorldwide => countryCode == AppConstants.worldCode;
+
   /// Países con radios, de más a menos radios. Vacío hasta llamar a
   /// [loadCountries].
   List<RadioCountry> get countries => _countries;
   bool get isLoadingCountries => _loadingCountries;
 
   /// Nombre de un país en el idioma de la app («PE» → «Perú»).
-  String countryName(String code) =>
-      _countryNames[code] ??
-      _countries.where((country) => country.code == code).firstOrNull?.name ??
-      code;
+  String countryName(String code) => code == AppConstants.worldCode
+      ? appStrings.wholeWorld
+      : _countryNames[code] ??
+            _countries
+                .where((country) => country.code == code)
+                .firstOrNull
+                ?.name ??
+            code;
+
+  /// «🇧🇴 Bolivia» si la radio es de otro país; `null` si es del país del
+  /// usuario o no se sabe.
+  String? foreignCountry(Station station) =>
+      station.pais.isEmpty || station.pais == homeCountryCode
+      ? null
+      : '${countryFlag(station.pais)} ${countryName(station.pais)}';
 
   /// Carga los nombres de los países en [language] («es», «en», «pt»).
   Future<void> loadCountryNames(String language) async {
@@ -115,21 +129,26 @@ class RadioProvider extends ChangeNotifier {
   }
 
   /// Muestra las radios de otro país sin guardarlo: al abrir la app de nuevo
-  /// se vuelve al país del usuario. `null` vuelve ya mismo.
-  Future<void> exploreCountry(String? code) async {
+  /// se vuelve al país del usuario. `null` vuelve ya mismo. Con [keepQuery]
+  /// repite allí la búsqueda que ya estaba escrita.
+  Future<void> exploreCountry(String? code, {bool keepQuery = false}) async {
     final previous = countryCode;
     final explored = code?.toUpperCase();
     _exploredCountry = explored == homeCountryCode ? null : explored;
-    await _showCountry(previous);
+    await _showCountry(previous, keepQuery: keepQuery);
   }
 
+  /// Repite la búsqueda escrita en las radios de todos los países.
+  Future<void> searchWorldwide() =>
+      exploreCountry(AppConstants.worldCode, keepQuery: true);
+
   /// Si el país cambió, quita los filtros y descarga sus radios.
-  Future<void> _showCountry(String previous) async {
+  Future<void> _showCountry(String previous, {bool keepQuery = false}) async {
     if (countryCode == previous) {
       notifyListeners();
       return;
     }
-    _query = '';
+    if (!keepQuery) _query = '';
     _region = null;
     _genre = null;
     _catalogLoaded = 0;
@@ -157,10 +176,17 @@ class RadioProvider extends ChangeNotifier {
   int get catalogLoaded => _catalogLoaded;
 
   /// Emisoras que tiene el catálogo del país, o `null` si no se sabe.
-  int? get catalogTotal => _countries
-      .where((country) => country.code == countryCode)
-      .firstOrNull
-      ?.stationCount;
+  int? get catalogTotal => isWorldwide
+      ? worldStationCount
+      : _countries
+            .where((country) => country.code == countryCode)
+            .firstOrNull
+            ?.stationCount;
+
+  /// Emisoras de todos los países, o `null` si aún no se sabe.
+  int? get worldStationCount => _countries.isEmpty
+      ? null
+      : _countries.fold<int>(0, (sum, c) => sum + c.stationCount);
 
   /// Quedan emisoras del país por descargar.
   bool get hasMoreStations => _hasMoreStations;
@@ -184,6 +210,8 @@ class RadioProvider extends ChangeNotifier {
   List<Station> get liveStations => _liveStations ??= _pickLiveStations();
 
   List<Station> _pickLiveStations() {
+    // En «Todo el mundo», las más escuchadas, sin dar prioridad a un país.
+    if (isWorldwide) return _stations.take(liveStationsLimit).toList();
     final seen = <String>{};
     return [
       ...featuredStations,
@@ -244,7 +272,11 @@ class RadioProvider extends ChangeNotifier {
           _isLoading = false;
           notifyListeners();
           await _playPending();
-          if (cached.isFresh || request != _loadRequest) return;
+          if (request != _loadRequest) return;
+          if (cached.isFresh) {
+            _scheduleCatalogSearch(delay: Duration.zero);
+            return;
+          }
         }
       }
       final catalog = await _api.loadCatalog(countryCode: countryCode);
@@ -263,7 +295,10 @@ class RadioProvider extends ChangeNotifier {
         notifyListeners();
       }
     }
-    if (request == _loadRequest) await _playPending();
+    if (request != _loadRequest) return;
+    // La lista nueva reemplazó lo que ya había encontrado la búsqueda.
+    _scheduleCatalogSearch(delay: Duration.zero);
+    await _playPending();
   }
 
   void _showCatalog(StationCatalog catalog) {
@@ -314,17 +349,35 @@ class RadioProvider extends ChangeNotifier {
 
   /// Busca también entre las emisoras del país que aún no se descargaron,
   /// cuando el usuario deja de escribir.
-  void _scheduleCatalogSearch() {
+  void _scheduleCatalogSearch({
+    Duration delay = const Duration(milliseconds: 600),
+  }) {
     _searchTimer?.cancel();
-    if (!_hasMoreStations || _query.length < 3) return;
-    _searchTimer = Timer(const Duration(milliseconds: 600), () async {
+    final search = ++_searchRequest;
+    final needed = _hasMoreStations && _query.length >= 3;
+    if (needed != _isSearching) {
+      _isSearching = needed;
+      notifyListeners();
+    }
+    if (!needed) return;
+    _searchTimer = Timer(delay, () async {
       final request = _loadRequest;
       final found = await _api.searchByName(countryCode, _query);
-      if (request != _loadRequest || found.isEmpty) return;
-      _setStations(RadioApiService.mergeStations(_stations, found));
+      if (request == _loadRequest && found.isNotEmpty) {
+        _setStations(RadioApiService.mergeStations(_stations, found));
+      }
+      if (search == _searchRequest) _isSearching = false;
       notifyListeners();
     });
   }
+
+  int _searchRequest = 0;
+  bool _isSearching = false;
+
+  /// Todavía se está buscando en el catálogo completo: si aún no hay
+  /// resultados, pueden llegar.
+  bool get isSearchingCatalog =>
+      _query.isNotEmpty && (_isSearching || (_isLoading && !hasStations));
 
   // ---------------------------------------------------------------------------
   // Buscador y filtros
@@ -415,12 +468,15 @@ class RadioProvider extends ChangeNotifier {
     _query = '';
     _region = null;
     _genre = null;
+    _isSearching = false;
+    _searchTimer?.cancel();
     notifyListeners();
   }
 
   void _refreshFilterOptions() {
+    // Las regiones de todos los países juntos serían miles.
     _regions = {
-      for (final station in _stations)
+      for (final station in isWorldwide ? const <Station>[] : _stations)
         if (station.region.isNotEmpty) station.region,
     }.toList()..sort(compareNormalized);
 

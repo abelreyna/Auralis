@@ -109,6 +109,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get missingStation => '¿Falta una radio?';
 
   @override
+  String get missingStationHint => 'Agrégala al catálogo público';
+
+  @override
   String get addStationTitle => 'Agregar una radio';
 
   @override
@@ -253,6 +256,18 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get languageAutomaticHint => 'El idioma de tu teléfono';
+
+  @override
+  String get wholeWorld => 'Todo el mundo';
+
+  @override
+  String get searchWorldwide => 'Buscar en todo el mundo';
+
+  @override
+  String get searchWorldwideHint => 'Encuentra radios de cualquier país';
+
+  @override
+  String get wholeWorldHint => 'Radios de todos los países juntos';
 
   @override
   String get radioCountry => 'País de las radios';
@@ -584,7 +599,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get tourCountryBody =>
-      'Este botón elige de qué país son las radios: el tuyo o cualquier otro del mundo. Al abrir la app vuelves siempre al tuyo, que se cambia en Ajustes.';
+      'Este botón elige de qué país son las radios: el tuyo, cualquier otro o «Todo el mundo». Al abrir la app vuelves siempre al tuyo, que se cambia en Ajustes.';
 
   @override
   String get tourLiveTitle => 'Radios en vivo';
@@ -676,7 +691,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get manualCountryBody =>
-      'En Inicio, el botón con la bandera te deja explorar las radios de otros países. La app siempre abre con tu país, que eliges en Ajustes. Con «Radio sorpresa» suena una al azar de cualquier parte del mundo. En Buscar, los géneros y las regiones filtran las emisoras; tócalos otra vez para quitarlos.';
+      'En Inicio, el botón con la bandera te deja explorar las radios de otros países. Con «Todo el mundo», Buscar encuentra radios de cualquier país. La app siempre abre con tu país, que eliges en Ajustes. Con «Radio sorpresa» suena una al azar de cualquier parte del mundo. En Buscar, los géneros y las regiones filtran las emisoras; tócalos otra vez para quitarlos.';
 
   @override
   String get manualSearchTitle => 'Buscar y búsqueda por voz';

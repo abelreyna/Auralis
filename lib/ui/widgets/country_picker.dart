@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
+import '../../core/constants.dart';
 import '../../core/text_utils.dart';
 import '../../core/theme.dart';
 import '../../l10n/l10n.dart';
@@ -11,7 +12,10 @@ import 'glass.dart';
 
 /// Bandera y nombre del país de las radios. Abre el selector de país.
 class CountryButton extends StatelessWidget {
-  const CountryButton({super.key});
+  const CountryButton({super.key, this.keepQuery = false});
+
+  /// Repite la búsqueda escrita en el país que se elija.
+  final bool keepQuery;
 
   @override
   Widget build(BuildContext context) {
@@ -28,7 +32,8 @@ class CountryButton extends StatelessWidget {
         excludeSemantics: true,
         child: GlassPanel(
           radius: 18,
-          onTap: () => showCountryPicker(context, explore: true),
+          onTap: () =>
+              showCountryPicker(context, explore: true, keepQuery: keepQuery),
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 170),
             child: Padding(
@@ -69,7 +74,11 @@ class CountryButton extends StatelessWidget {
 /// cualquier país con radios, con buscador. Con [explore] (el botón de Inicio)
 /// el país es solo para esta vez; sin él (Ajustes) es el país del usuario, con
 /// el que siempre abre la app.
-Future<void> showCountryPicker(BuildContext context, {bool explore = false}) {
+Future<void> showCountryPicker(
+  BuildContext context, {
+  bool explore = false,
+  bool keepQuery = false,
+}) {
   final radio = context.read<RadioProvider>();
   radio.loadCountries();
   return showModalBottomSheet<void>(
@@ -80,15 +89,16 @@ Future<void> showCountryPicker(BuildContext context, {bool explore = false}) {
     useSafeArea: true,
     builder: (_) => ChangeNotifierProvider<RadioProvider>.value(
       value: radio,
-      child: _CountryPickerSheet(explore: explore),
+      child: _CountryPickerSheet(explore: explore, keepQuery: keepQuery),
     ),
   );
 }
 
 class _CountryPickerSheet extends StatefulWidget {
-  const _CountryPickerSheet({required this.explore});
+  const _CountryPickerSheet({required this.explore, required this.keepQuery});
 
   final bool explore;
+  final bool keepQuery;
 
   @override
   State<_CountryPickerSheet> createState() => _CountryPickerSheetState();
@@ -100,7 +110,9 @@ class _CountryPickerSheetState extends State<_CountryPickerSheet> {
   void _choose(String? code) {
     Navigator.of(context).pop();
     final radio = context.read<RadioProvider>();
-    widget.explore ? radio.exploreCountry(code) : radio.setCountry(code);
+    widget.explore
+        ? radio.exploreCountry(code, keepQuery: widget.keepQuery)
+        : radio.setCountry(code);
   }
 
   @override
@@ -121,12 +133,16 @@ class _CountryPickerSheetState extends State<_CountryPickerSheet> {
       for (final country in radio.countries) country.code: country,
     };
     for (final code in [radio.countryCode, home, ?detected]) {
+      if (code == AppConstants.worldCode) continue;
       byCode.putIfAbsent(
         code,
         () => RadioCountry(code: code, name: code, stationCount: 0),
       );
     }
     final terms = normalizeText(_filter);
+    const world = AppConstants.worldCode;
+    final worldCount = radio.worldStationCount;
+    final showWorld = explore && normalizeText(l10n.wholeWorld).contains(terms);
     final countries =
         byCode.values
             .where(
@@ -219,6 +235,24 @@ class _CountryPickerSheetState extends State<_CountryPickerSheet> {
                         : null,
                     selected: choice == null,
                     onTap: () => _choose(null),
+                  ),
+                if (showWorld)
+                  ListTile(
+                    leading: Text(
+                      countryFlag(world),
+                      style: const TextStyle(fontSize: 26),
+                    ),
+                    title: Text(l10n.wholeWorld),
+                    subtitle: Text(
+                      worldCount == null
+                          ? l10n.wholeWorldHint
+                          : l10n.stationCount(worldCount),
+                    ),
+                    trailing: choice == world
+                        ? const Icon(Icons.check_rounded)
+                        : null,
+                    selected: choice == world,
+                    onTap: () => _choose(world),
                   ),
                 if (terms.isEmpty) const Divider(height: 1),
                 for (final country in countries)

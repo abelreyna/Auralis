@@ -108,6 +108,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get missingStation => 'Missing a station?';
 
   @override
+  String get missingStationHint => 'Add it to the public catalog';
+
+  @override
   String get addStationTitle => 'Add a station';
 
   @override
@@ -248,6 +251,18 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get languageAutomaticHint => 'Your phone\'s language';
+
+  @override
+  String get wholeWorld => 'Worldwide';
+
+  @override
+  String get searchWorldwide => 'Search worldwide';
+
+  @override
+  String get searchWorldwideHint => 'Find stations from any country';
+
+  @override
+  String get wholeWorldHint => 'Stations from every country together';
 
   @override
   String get radioCountry => 'Radio country';
@@ -577,7 +592,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get tourCountryBody =>
-      'This button chooses which country the stations are from: yours or any other in the world. The app always opens with yours, which you change in Settings.';
+      'This button chooses which country the stations are from: yours, any other or “Worldwide”. The app always opens with yours, which you change in Settings.';
 
   @override
   String get tourLiveTitle => 'Live radio';
@@ -669,7 +684,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get manualCountryBody =>
-      'On Home, the button with the flag lets you explore stations from other countries. The app always opens with your country, which you choose in Settings. “Surprise station” plays a random one from anywhere in the world. In Search, genres and regions filter the stations; tap them again to clear them.';
+      'On Home, the button with the flag lets you explore stations from other countries. With “Worldwide”, Search finds stations from any country. The app always opens with your country, which you choose in Settings. “Surprise station” plays a random one from anywhere in the world. In Search, genres and regions filter the stations; tap them again to clear them.';
 
   @override
   String get manualSearchTitle => 'Search and voice search';

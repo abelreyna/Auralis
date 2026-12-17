@@ -109,6 +109,9 @@ class AppLocalizationsPt extends AppLocalizations {
   String get missingStation => 'Falta uma rádio?';
 
   @override
+  String get missingStationHint => 'Adicione-a ao catálogo público';
+
+  @override
   String get addStationTitle => 'Adicionar uma rádio';
 
   @override
@@ -252,6 +255,18 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get languageAutomaticHint => 'O idioma do seu celular';
+
+  @override
+  String get wholeWorld => 'Mundo todo';
+
+  @override
+  String get searchWorldwide => 'Buscar no mundo todo';
+
+  @override
+  String get searchWorldwideHint => 'Encontre rádios de qualquer país';
+
+  @override
+  String get wholeWorldHint => 'Rádios de todos os países juntas';
 
   @override
   String get radioCountry => 'País das rádios';
@@ -582,7 +597,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get tourCountryBody =>
-      'Este botão escolhe de que país são as rádios: o seu ou qualquer outro do mundo. O app sempre abre com o seu, que você muda em Ajustes.';
+      'Este botão escolhe de que país são as rádios: o seu, qualquer outro ou “Mundo todo”. O app sempre abre com o seu, que você muda em Ajustes.';
 
   @override
   String get tourLiveTitle => 'Rádios ao vivo';
@@ -674,7 +689,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get manualCountryBody =>
-      'Em Início, o botão com a bandeira permite explorar as rádios de outros países. O app sempre abre com o seu país, que você escolhe em Ajustes. Com “Rádio surpresa” toca uma ao acaso de qualquer parte do mundo. Em Buscar, gêneros e regiões filtram as rádios; toque de novo para tirar.';
+      'Em Início, o botão com a bandeira permite explorar as rádios de outros países. Com “Mundo todo”, Buscar encontra rádios de qualquer país. O app sempre abre com o seu país, que você escolhe em Ajustes. Com “Rádio surpresa” toca uma ao acaso de qualquer parte do mundo. Em Buscar, gêneros e regiões filtram as rádios; toque de novo para tirar.';
 
   @override
   String get manualSearchTitle => 'Busca e busca por voz';

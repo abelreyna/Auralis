@@ -172,11 +172,11 @@ class _StationInfo extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final glass = context.glass;
-    // De qué país es la radio sorpresa.
+    // De qué país es, si no es del país del usuario.
     final country = context.select<RadioProvider, String?>((p) {
       final code = p.surpriseCountry;
       return code == null
-          ? null
+          ? p.foreignCountry(station)
           : '${countryFlag(code)} ${p.countryName(code)}';
     });
     final details = [

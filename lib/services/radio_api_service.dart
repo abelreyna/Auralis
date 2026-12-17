@@ -4,6 +4,7 @@ import 'dart:isolate';
 import 'package:flutter/services.dart';
 import 'package:http/http.dart' as http;
 
+import '../core/text_utils.dart';
 import '../core/constants.dart';
 import '../core/security.dart';
 import '../core/station_keys.dart';
@@ -143,7 +144,7 @@ class RadioApiService {
     if (page == null || page.$1.stations.isEmpty) return null;
     var curated = const <Station>[];
     var isFresh = page.$2;
-    if (countryCode == AppConstants.curatedCountryCode) {
+    if (_usesCurated(countryCode)) {
       final entry = await _cache.read(AppConstants.curatedCacheKey);
       if (entry == null) return null;
       curated = parseCuratedJson(entry.body);
@@ -153,7 +154,7 @@ class RadioApiService {
     }
     return (
       catalog: StationCatalog(
-        stations: mergeStations(curated, page.$1.stations),
+        stations: _mergeCatalog(countryCode, curated, page.$1.stations),
         received: page.$1.received,
         hasMore: page.$1.hasMore,
         curatedFromNetwork: false,
@@ -162,6 +163,20 @@ class RadioApiService {
       isFresh: isFresh,
     );
   }
+
+  static bool _usesCurated(String countryCode) =>
+      countryCode == AppConstants.curatedCountryCode ||
+      countryCode == AppConstants.worldCode;
+
+  /// En «Todo el mundo» van primero las más escuchadas y las curadas del Perú
+  /// quedan al final, para que también se encuentren al buscar.
+  static List<Station> _mergeCatalog(
+    String countryCode,
+    List<Station> curated,
+    List<Station> automated,
+  ) => countryCode == AppConstants.worldCode
+      ? mergeStations(const [], [...automated, ...curated])
+      : mergeStations(curated, automated);
 
   static String _pageKey(String countryCode, int offset) =>
       'radios:1:$countryCode:$offset';
@@ -185,14 +200,18 @@ class RadioApiService {
   Future<StationCatalog> loadCatalog({
     String countryCode = AppConstants.defaultCountryCode,
   }) async {
-    final curatedFuture = countryCode == AppConstants.curatedCountryCode
+    final curatedFuture = _usesCurated(countryCode)
         ? _loadCurated()
         : Future.value((const <Station>[], false));
     final automatedFuture = fetchRadioBrowserPage(countryCode);
     final (curated, fromNetwork) = await curatedFuture;
     final automated = await automatedFuture;
     return StationCatalog(
-      stations: mergeStations(curated, automated?.stations ?? const []),
+      stations: _mergeCatalog(
+        countryCode,
+        curated,
+        automated?.stations ?? const [],
+      ),
       received: automated?.received ?? 0,
       hasMore: automated?.hasMore ?? false,
       curatedFromNetwork: fromNetwork,
@@ -268,13 +287,40 @@ class RadioApiService {
     final key = 'busqueda:1:$countryCode:${query.toLowerCase()}';
     final cached = await _cachedPage(key, AppConstants.stationSearchCacheTtl);
     if (cached != null && cached.$2) return cached.$1.stations;
-    final page = await _searchStations(
+    var page = await _searchStations(
       countryCode,
       AppConstants.radioBrowserSearchLimit,
       {'name': query},
       cacheKey: key,
     );
+    // Radio Browser busca la frase exacta: «radio uyuni» no encuentra «Radio
+    // Folklorica Uyuni». Se prueba con la palabra principal y la app filtra
+    // después por todas.
+    final word = _mainWord(query);
+    if (page != null && page.received == 0 && word != null) {
+      page = await _searchStations(
+        countryCode,
+        AppConstants.radioBrowserSearchLimit,
+        {'name': word},
+        cacheKey: key,
+      );
+    }
     return (page ?? cached?.$1)?.stations ?? const [];
+  }
+
+  /// La palabra más larga de una búsqueda de varias, sin las que llevan casi
+  /// todas las radios. `null` si no hay otra que probar.
+  static String? _mainWord(String query) {
+    const common = {'radio', 'radios', 'fm', 'am', 'online', 'stereo'};
+    final words = query
+        .split(RegExp(r'\s+'))
+        .where(
+          (word) => word.length >= 3 && !common.contains(normalizeText(word)),
+        )
+        .toList();
+    if (words.isEmpty) return null;
+    final word = words.reduce((a, b) => b.length > a.length ? b : a);
+    return word == query ? null : word;
   }
 
   /// Algunas emisoras de un país, al azar.
@@ -292,7 +338,7 @@ class RadioApiService {
     for (final host in [..._hosts]) {
       try {
         final uri = Uri.https(host, '/json/stations/search', {
-          'countrycode': countryCode,
+          if (countryCode != AppConstants.worldCode) 'countrycode': countryCode,
           'hidebroken': 'true',
           'order': 'clickcount',
           'reverse': 'true',
@@ -434,7 +480,7 @@ class RadioApiService {
   }
 
   static List<Station> parseCuratedJson(String body) =>
-      _parseList(body, Station.fromJson);
+      _parseList(body, (json) => Station.fromJson({'pais': 'PE', ...json}));
 
   static List<Station> parseRadioBrowserJson(String body) =>
       _parseList(body, Station.fromRadioBrowser);
@@ -470,17 +516,23 @@ class RadioApiService {
     final result = <Station>[];
     final seenIds = <String>{};
     final seenStreams = <String>{};
-    final seenNames = <String, Set<String>>{};
+    final seenNames = <String, List<Station>>{};
 
     bool isDuplicate(Station station) {
       if (seenIds.contains(station.id)) return true;
       if (seenStreams.contains(station.streamKey)) return true;
-      final name = station.nameKey;
-      final regions = seenNames[name];
-      if (name.isEmpty || regions == null) return false;
-      return station.region.isEmpty ||
-          regions.contains('') ||
-          regions.contains(station.region);
+      final sameName = seenNames[station.nameKey];
+      if (station.nameKey.isEmpty || sameName == null) return false;
+      // Dos radios con el mismo nombre en países distintos no son la misma.
+      return sameName.any(
+        (other) =>
+            (station.pais.isEmpty ||
+                other.pais.isEmpty ||
+                station.pais == other.pais) &&
+            (station.region.isEmpty ||
+                other.region.isEmpty ||
+                station.region == other.region),
+      );
     }
 
     void add(Station station) {
@@ -489,7 +541,7 @@ class RadioApiService {
       seenStreams.add(station.streamKey);
       final name = station.nameKey;
       if (name.isNotEmpty) {
-        seenNames.putIfAbsent(name, () => <String>{}).add(station.region);
+        seenNames.putIfAbsent(name, () => <Station>[]).add(station);
       }
     }
 

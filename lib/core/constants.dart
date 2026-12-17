@@ -95,6 +95,9 @@ abstract final class AppConstants {
   /// de Radio Browser solo cuando se eligen las radios de este país.
   static const String curatedCountryCode = 'PE';
 
+  /// «Todo el mundo» en el selector de país: las radios de todos juntos.
+  static const String worldCode = 'WORLD';
+
   /// Países que aparecen en el selector: los que tienen al menos estas radios
   /// en Radio Browser.
   static const int radioBrowserMinStations = 5;

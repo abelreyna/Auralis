@@ -19,6 +19,7 @@ La especificación completa está en [documentacion_proyecto_radio.md](documenta
 - **Búsqueda por voz:** el micrófono de cada buscador abre el reconocimiento de voz del teléfono; lo dicho se escribe y se busca solo. Mientras se habla, la radio se pausa. La app no graba audio ni pide el permiso de micrófono.
 - **Inicio y Buscar sin repetirse:** Inicio es para escuchar (Radios en Vivo y todas las emisoras del país). Buscar es para encontrar: el buscador, los géneros de radio (tarjetas con el brillo de cada género), las regiones y las radios escuchadas hace poco. Buscar está solo en la barra de abajo.
 - **Mis favoritos:** la tercera pestaña, con las radios guardadas con el corazón.
+- **Todo el mundo:** opción del selector de país (en Inicio y en Buscar) que busca por nombre en todos los países a la vez.
 - **¿Es tu emisora?** En Ajustes y en el reproductor: abre un correo para que el dueño de una emisora pida cambios o su retiro (ver [Retirar una emisora](#retirar-una-emisora)).
 - **Cuenta (opcional, Firebase), con Google o con correo:**
   - El registro con correo pide nombre, apellido, edad, correo y contraseña; cada campo se comprueba (`lib/core/validators.dart`) y hay que confirmar el correo para sincronizar.

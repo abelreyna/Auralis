@@ -7,6 +7,7 @@ import '../../core/text_utils.dart';
 import '../../core/theme.dart';
 import '../../l10n/l10n.dart';
 import '../../providers/radio_provider.dart';
+import '../widgets/country_picker.dart';
 import '../widgets/genre_card.dart';
 import '../widgets/glass.dart';
 import '../widgets/search_field.dart';
@@ -89,7 +90,17 @@ double _bottomSpace(BuildContext context) =>
 /// dentro de él). Los que coinciden con la búsqueda pasan adelante.
 List<Widget> _genreSlivers(BuildContext context, RadioProvider provider) {
   final genres = provider.genres;
-  if (genres.isEmpty) return const [];
+  const country = CountryButton(keepQuery: true);
+  if (genres.isEmpty) {
+    return const [
+      SliverToBoxAdapter(
+        child: Padding(
+          padding: EdgeInsets.only(top: 12),
+          child: Align(alignment: Alignment.centerRight, child: country),
+        ),
+      ),
+    ];
+  }
   final l10n = context.l10n;
   final terms = normalizeText(provider.query)
       .split(RegExp(r'\s+'))
@@ -104,7 +115,9 @@ List<Widget> _genreSlivers(BuildContext context, RadioProvider provider) {
       ? genres
       : [...genres.where(matches), ...genres.where((genre) => !matches(genre))];
   return [
-    SliverToBoxAdapter(child: SectionHeader(l10n.radioGenres)),
+    SliverToBoxAdapter(
+      child: SectionHeader(l10n.radioGenres, trailing: country),
+    ),
     SliverToBoxAdapter(child: GenreCarousel(genres: sorted)),
   ];
 }
@@ -122,8 +135,10 @@ class _RadioResults extends StatelessWidget {
         const SliverToBoxAdapter(child: RegionFilter()),
         if (provider.hasActiveFilters)
           ..._matchSlivers(context, provider)
-        else
+        else ...[
+          const SliverToBoxAdapter(child: AddStationCard()),
           ..._recentSlivers(context, provider),
+        ],
         SliverPadding(padding: EdgeInsets.only(bottom: _bottomSpace(context))),
       ],
     );
@@ -133,6 +148,16 @@ class _RadioResults extends StatelessWidget {
   List<Widget> _matchSlivers(BuildContext context, RadioProvider provider) {
     final l10n = context.l10n;
     final results = provider.filteredStations;
+    if (results.isEmpty && provider.isSearchingCatalog) {
+      return const [
+        SliverToBoxAdapter(
+          child: Padding(
+            padding: EdgeInsets.all(48),
+            child: Center(child: CircularProgressIndicator()),
+          ),
+        ),
+      ];
+    }
     return [
       SliverToBoxAdapter(
         child: SectionHeader(
@@ -143,7 +168,10 @@ class _RadioResults extends StatelessWidget {
           ),
         ),
       ),
-      if (results.isEmpty)
+      // Si no hay resultados va primero, para que no quede bajo la barra.
+      if (results.isEmpty) ...[
+        const SliverToBoxAdapter(child: SearchWorldCard()),
+        const SliverToBoxAdapter(child: AddStationCard()),
         SliverToBoxAdapter(
           child: MessageView(
             icon: Icons.search_off_rounded,
@@ -152,13 +180,16 @@ class _RadioResults extends StatelessWidget {
             actionLabel: l10n.clearFilters,
             onAction: provider.clearFilters,
           ),
-        )
-      else
+        ),
+      ] else ...[
         SliverList.builder(
           itemCount: results.length,
           itemBuilder: (context, index) => StationCard(station: results[index]),
         ),
-      const SliverToBoxAdapter(child: StationsFooter()),
+        const SliverToBoxAdapter(child: SearchWorldCard()),
+        const SliverToBoxAdapter(child: AddStationCard()),
+      ],
+      const SliverToBoxAdapter(child: StationsFooter(showAdd: false)),
     ];
   }
 

@@ -153,6 +153,22 @@ void main() {
       );
     });
 
+    testWidgets('en Buscar se puede agregar una radio que falta', (
+      tester,
+    ) async {
+      await pumpApp(tester);
+      await openTab(tester, 'Buscar');
+      expect(find.text('¿Falta una radio?'), findsOneWidget);
+
+      // También cuando la búsqueda no encuentra nada.
+      await tester.enterText(find.byType(TextField), 'radio inexistente');
+      await tester.pumpAndSettle();
+      expect(find.text('Sin resultados'), findsOneWidget);
+      await tester.tap(find.text('¿Falta una radio?'));
+      await tester.pumpAndSettle();
+      expect(find.text('Abrir Radio Browser'), findsOneWidget);
+    });
+
     testWidgets('Buscar filtra las emisoras', (tester) async {
       await pumpApp(tester);
       await openTab(tester, 'Buscar');

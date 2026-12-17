@@ -234,6 +234,41 @@ void main() {
       expect(radio.countryCode, 'PE');
     });
 
+    test('«Todo el mundo» busca en las radios de todos los países', () async {
+      final radio = create();
+      addTearDown(radio.dispose);
+      await radio.loadStations();
+      radio.setQuery('radio uyuni');
+      expect(radio.filteredStations, isEmpty);
+
+      // Repite la búsqueda, aunque la frase exacta no exista.
+      await radio.searchWorldwide();
+      expect(radio.query, 'radio uyuni');
+      expect(radio.isWorldwide, isTrue);
+      expect(radio.isSearchingCatalog, isTrue);
+      await Future<void>.delayed(const Duration(milliseconds: 100));
+      expect(radio.isSearchingCatalog, isFalse);
+      // Mismo nombre en dos países: son dos radios.
+      expect(radio.filteredStations.map((s) => s.pais), ['BO', 'CL']);
+      expect(radio.foreignCountry(radio.filteredStations.first), '🇧🇴 BO');
+
+      radio.clearFilters();
+      expect(radio.liveStations.first.nombre, 'World 0');
+      expect(radio.regions, isEmpty);
+      // Las curadas del Perú también se encuentran, sin marcar otro país.
+      radio.setQuery('moda');
+      final moda = radio.filteredStations.single;
+      expect(moda.id, 'pe_moda_lima');
+      expect(radio.foreignCountry(moda), isNull);
+      await Future<void>.delayed(const Duration(milliseconds: 800));
+
+      // No cambia el país del usuario.
+      expect(radio.homeCountryCode, 'PE');
+      await radio.exploreCountry(null);
+      expect(radio.countryCode, 'PE');
+      expect(radio.regions, isNotEmpty);
+    });
+
     test('un país grande se carga por partes, hasta el final', () async {
       final radio = RadioProvider(
         api: RadioApiService(

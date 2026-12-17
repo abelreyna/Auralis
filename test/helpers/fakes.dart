@@ -218,7 +218,32 @@ http.Client fakeHttpClient({
               .toList(),
         );
       }
+      final name = request.url.queryParameters['name']?.toLowerCase();
+      if (country == null && name != null) {
+        // «Todo el mundo»: solo se encuentra buscando la frase exacta.
+        return _json([
+          for (final (code, uuid) in const [('BO', 'bo-1'), ('CL', 'cl-1')])
+            if ('radio folklorica uyuni'.contains(name))
+              {
+                'stationuuid': uuid,
+                'name': 'Radio Folklorica Uyuni',
+                'url': 'https://example.com/$uuid',
+                'countrycode': code,
+                'tags': 'folk',
+              },
+        ]);
+      }
       return _json(switch (country) {
+        null => [
+          for (var i = 0; i < 500; i++)
+            {
+              'stationuuid': 'world$i',
+              'name': 'World $i',
+              'url': 'https://world.example/$i',
+              'countrycode': 'GB',
+              'state': 'London',
+            },
+        ],
         'PE' => radioBrowser,
         'US' => sampleRadioBrowserUS,
         _ => const <Object>[],

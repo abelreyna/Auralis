@@ -274,6 +274,12 @@ abstract class AppLocalizations {
   /// **'¿Falta una radio?'**
   String get missingStation;
 
+  /// No description provided for @missingStationHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Agrégala al catálogo público'**
+  String get missingStationHint;
+
   /// No description provided for @addStationTitle.
   ///
   /// In es, this message translates to:
@@ -537,6 +543,30 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'El idioma de tu teléfono'**
   String get languageAutomaticHint;
+
+  /// No description provided for @wholeWorld.
+  ///
+  /// In es, this message translates to:
+  /// **'Todo el mundo'**
+  String get wholeWorld;
+
+  /// No description provided for @searchWorldwide.
+  ///
+  /// In es, this message translates to:
+  /// **'Buscar en todo el mundo'**
+  String get searchWorldwide;
+
+  /// No description provided for @searchWorldwideHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Encuentra radios de cualquier país'**
+  String get searchWorldwideHint;
+
+  /// No description provided for @wholeWorldHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Radios de todos los países juntos'**
+  String get wholeWorldHint;
 
   /// No description provided for @radioCountry.
   ///
@@ -1104,7 +1134,7 @@ abstract class AppLocalizations {
   /// No description provided for @tourCountryBody.
   ///
   /// In es, this message translates to:
-  /// **'Este botón elige de qué país son las radios: el tuyo o cualquier otro del mundo. Al abrir la app vuelves siempre al tuyo, que se cambia en Ajustes.'**
+  /// **'Este botón elige de qué país son las radios: el tuyo, cualquier otro o «Todo el mundo». Al abrir la app vuelves siempre al tuyo, que se cambia en Ajustes.'**
   String get tourCountryBody;
 
   /// No description provided for @tourLiveTitle.
@@ -1260,7 +1290,7 @@ abstract class AppLocalizations {
   /// No description provided for @manualCountryBody.
   ///
   /// In es, this message translates to:
-  /// **'En Inicio, el botón con la bandera te deja explorar las radios de otros países. La app siempre abre con tu país, que eliges en Ajustes. Con «Radio sorpresa» suena una al azar de cualquier parte del mundo. En Buscar, los géneros y las regiones filtran las emisoras; tócalos otra vez para quitarlos.'**
+  /// **'En Inicio, el botón con la bandera te deja explorar las radios de otros países. Con «Todo el mundo», Buscar encuentra radios de cualquier país. La app siempre abre con tu país, que eliges en Ajustes. Con «Radio sorpresa» suena una al azar de cualquier parte del mundo. En Buscar, los géneros y las regiones filtran las emisoras; tócalos otra vez para quitarlos.'**
   String get manualCountryBody;
 
   /// No description provided for @manualSearchTitle.
