@@ -38,7 +38,7 @@ Auralis (antes **Radios Perú Mix**) es un directorio y reproductor de emisoras 
 
 ## Versiones anteriores a la 2.2.0
 
-Hasta la 2.1.1 la app tenía una sección de música. Su código está en la etiqueta [`musica-youtube-2.1.1`](https://github.com/abelreyna/Auralis/tree/musica-youtube-2.1.1).
+Hasta la 2.1.1 la app tenía una sección de música. Su código está en la rama [`version-2.1.1`](https://github.com/abelreyna/Auralis/tree/version-2.1.1).
 
 Esto queda **solo para quien aún use la 2.1.1** y se borra cuando nadie la tenga:
 

@@ -1,6 +1,6 @@
 # Servidor de Auralis
 
-> **Solo lo usa la 2.1.1.** Desde la 2.2.0 la app no tiene música. Apágalo cuando nadie use esa versión. `youtube_servidor.json` está en la etiqueta `musica-youtube-2.1.1`.
+> **Solo lo usa la 2.1.1.** Desde la 2.2.0 la app no tiene música. Apágalo cuando nadie use esa versión. `youtube_servidor.json` está en la rama `version-2.1.1`.
 
 Busca canciones en YouTube para la app. La clave de YouTube queda aquí, como secreto: no va dentro de la app, de donde cualquiera podría sacarla.
 
