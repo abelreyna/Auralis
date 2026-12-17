@@ -1,4 +1,6 @@
-# 📻 Auralis
+<img src="assets/icon/icon.png" alt="Ícono de Auralis" width="96">
+
+# Auralis
 
 Auralis (antes **Radios Perú Mix**) es un directorio y reproductor de emisoras de radio en vivo del Perú y del mundo, para **Android** e **iOS**. Está en español, inglés y portugués. Está hecho con **Flutter**.
 
