@@ -192,7 +192,7 @@ $shadowText = New-Object System.Drawing.SolidBrush((Argb 90 0 0 0))
 "Generando capturas promocionales:"
 foreach ($s in $cfg.capturas) {
     $W = 1080; $H = 1920
-    $bmp = New-Object System.Drawing.Bitmap($W, $H, [System.Drawing.Imaging.PixelFormat]::Format32bppArgb)
+    $bmp = New-Object System.Drawing.Bitmap($W, $H, [System.Drawing.Imaging.PixelFormat]::Format24bppRgb)
     $g = New-Graphics $bmp
     Fill-Backdrop $g $W $H
     Draw-Rings $g 1015 150 @(110, 190, 270, 350) 7 28

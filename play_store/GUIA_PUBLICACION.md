@@ -32,7 +32,7 @@ powershell -ExecutionPolicy Bypass -File tool\generar_promo.ps1
    ```
 2. **Pruébala instalada desde Play:** radios, anterior y siguiente, favoritas, cuenta, temporizador y «¿Es tu emisora?».
 3. **Páginas web:** copia `play_store/web_2.2/*.html` sobre `docs/`, cambia `FECHA_DE_PUBLICACION` por la fecha y súbelo a `main`. Hasta entonces las páginas describen la 2.1.1, que es la que se puede instalar.
-4. **Ficha:** pega los textos de [ficha_auralis.md](ficha_auralis.md) y sube la imagen destacada y las capturas nuevas.
+4. **Ficha:** pega los textos de [ficha_auralis.md](ficha_auralis.md) y cambia las capturas por las seis de `screenshots/` y sube la imagen destacada.
 5. 🔒 **Contenido de la app:** revisa cada respuesta de la tabla de abajo; la declaración es tuya.
 6. 🔒 **Producción:** elige los países y lanza primero a un porcentaje de usuarios.
 

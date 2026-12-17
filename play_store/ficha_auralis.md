@@ -73,7 +73,7 @@ Muchas más radios con su logo.
 | --- | --- |
 | Ícono (512 × 512) | `play_store/icon-512.png` |
 | Gráfico de funciones (1024 × 500) | `play_store/feature-graphic.png` |
-| Capturas de teléfono (9:16) | Las de `play_store/screenshots/`. **Pendiente:** son de la 2.1; hay que tomarlas de nuevo con la 2.2.0 |
+| Capturas de teléfono (9:16) | Las seis de `play_store/screenshots/`, en el orden de su número. Son de la 2.2.0 |
 
 ## Política de privacidad
 

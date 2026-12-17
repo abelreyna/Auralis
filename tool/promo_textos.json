@@ -12,13 +12,18 @@
     },
     {
       "captura": "02-reproductor",
-      "titulo": "Sigue sonando\ncon la pantalla apagada",
-      "subtitulo": "Contrólala desde la notificación y programa el temporizador para dormir"
+      "titulo": "Cambia de radio\nsin buscar",
+      "subtitulo": "Anterior, siguiente o una al azar; sigue sonando con la pantalla apagada"
     },
     {
       "captura": "03-buscar",
       "titulo": "Encuentra tu radio\nal toque",
       "subtitulo": "Busca por nombre, frecuencia o voz, y explora por género o región"
+    },
+    {
+      "captura": "04-mundo",
+      "titulo": "Radios de\ntodo el mundo",
+      "subtitulo": "Busca por nombre en todos los países a la vez"
     },
     {
       "captura": "05-favoritos",
