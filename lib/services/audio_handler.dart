@@ -517,8 +517,20 @@ class RadioAudioHandler extends BaseAudioHandler implements RadioPlayer {
     );
   }
 
+  /// El último título recibido y la emisora que lo envió.
+  ({String raw, String? stationId})? _lastIcy;
+
   void _onIcyMetadata(IcyMetadata? metadata) {
-    final title = cleanIcyTitle(metadata?.info?.title, _station?.nombre);
+    final raw = metadata?.info?.title ?? '';
+    final last = _lastIcy;
+    final stationId = _station?.id;
+    // Al cambiar de emisora, just_audio repite el título de la anterior hasta
+    // que la nueva envía el suyo.
+    if (raw.isNotEmpty && last?.raw == raw && last?.stationId != stationId) {
+      return;
+    }
+    if (raw.isNotEmpty) _lastIcy = (raw: raw, stationId: stationId);
+    final title = cleanIcyTitle(raw, _station?.nombre);
     _nowPlaying.add(title);
     final current = mediaItem.value;
     if (current != null) {
