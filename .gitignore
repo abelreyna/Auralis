@@ -49,6 +49,7 @@ app.*.map.json
 
 # Paquete y video para Google Play (pesados; se regeneran)
 /play_store/*.aab
+/play_store/simbolos-*.zip
 /play_store/*.mp4
 
 # Claves de firma: nunca subirlas
