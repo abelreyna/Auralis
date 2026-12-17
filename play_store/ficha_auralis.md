@@ -1,6 +1,6 @@
 # Ficha de Play Store de Auralis (versión 2.2.0, solo radio)
 
-Textos de la ficha de Play Store en español (Latinoamérica, es-419). **No los cambies antes de publicar la 2.2.0**: la ficha debe describir la versión que se puede instalar. Se pegan tal cual en Play Console → **Fichas de Play Store → Ficha predeterminada**.
+Textos de la ficha de Play Store en español (Latinoamérica, es-419). Se pegan tal cual en Play Console → **Fichas de Play Store → Ficha predeterminada**.
 
 ## Nombre de la aplicación (máx. 30)
 

@@ -9,7 +9,6 @@ Auralis es una app de radio. Se llamó **Radios Perú Mix** hasta la 1.0.1; el i
 | `feature-graphic.png` | Imagen destacada (1024 × 500): `python tool/generar_imagen_destacada.py` |
 | `screenshots/*.png` | Capturas promocionales (1080 × 1920) |
 | `capturas_app/*.png` | Capturas reales de la app (1080 × 2160) con las que se arman las promocionales |
-| `web_2.2/*.html` | Páginas web que se publican junto con la 2.2.0 |
 | [`SEGURIDAD.md`](SEGURIDAD.md) | Ajustes de Firebase, App Check y claves |
 
 Para actualizar las capturas promocionales, reemplaza las de `capturas_app/` y ejecuta:
@@ -21,29 +20,18 @@ powershell -ExecutionPolicy Bypass -File tool\generar_promo.ps1
 ## Estado
 
 - Cuenta de desarrollador verificada (comerciante) y acceso a producción concedido el 16 de diciembre de 2026.
-- En la prueba cerrada está la 2.1.1 (6), que todavía tiene la sección de música.
-- La **2.2.0 (7), solo radio**, está en `main` sin publicar. Es la pensada para el primer lanzamiento a producción.
-
-## Publicar la 2.2.0 (7)
-
-1. **Genera el paquete** y súbelo a la prueba cerrada. Queda en `build/app/outputs/bundle/release/app-release.aab`:
-   ```
-   flutter build appbundle --release --dart-define-from-file=firebase_config.json --obfuscate --split-debug-info=build/simbolos
-   ```
-2. **Pruébala instalada desde Play:** radios, anterior y siguiente, favoritas, cuenta, temporizador y «¿Es tu emisora?».
-3. **Páginas web:** copia `play_store/web_2.2/*.html` sobre `docs/`, cambia `FECHA_DE_PUBLICACION` por la fecha y súbelo a `main`. Hasta entonces las páginas describen la 2.1.1, que es la que se puede instalar.
-4. **Ficha:** pega los textos de [ficha_auralis.md](ficha_auralis.md) y cambia las capturas por las seis de `screenshots/` y sube la imagen destacada.
-5. 🔒 **Contenido de la app:** revisa cada respuesta de la tabla de abajo; la declaración es tuya.
-6. 🔒 **Producción:** elige los países y lanza primero a un porcentaje de usuarios.
+- La **2.2.0 (7), solo radio**, se envió a revisión el 17 de diciembre de 2026, a producción (178 países, primer lanzamiento público) y a la prueba cerrada. Cuando Google la apruebe, se publica sola.
+- Hasta entonces, la prueba cerrada sigue con la 2.1.1 (6), que todavía tiene la sección de música.
+- Las páginas web, la ficha y la declaración de Anuncios ya son las de la 2.2.
 
 ### Contenido de la app
 
 | Sección | Qué responder en la 2.2.0 |
 | --- | --- |
 | **Política de privacidad** | `https://abelreyna.github.io/Auralis/privacidad.html` |
-| **Anuncios** | Pasa a **No**, cuando ninguna pista activa tenga la 2.1.1 (era Sí por el reproductor de música). |
+| **Anuncios** | **No** |
 | **Acceso a la app** | Todo funciona sin iniciar sesión. Si piden instrucciones: «El inicio de sesión es opcional: toca Ajustes → Continuar con Google, o crea una cuenta con correo y contraseña. Toda la app funciona sin cuenta.» |
-| **Clasificación del contenido** | Vuelve a llenarla: radio en vivo de terceros (puede haber canciones con letras explícitas), sin videos, sin comunicación entre usuarios, sin compras. |
+| **Clasificación del contenido** | La del 30 de octubre sigue vigente: contenido en línea y posible lenguaje ofensivo moderado. Vuelve a llenarla si la app cambia de contenido |
 | **Público objetivo** | 13 años o más. No marques menores de 13. |
 | **Eliminación de la cuenta** | `https://abelreyna.github.io/Auralis/privacidad.html#eliminar-cuenta`. También en la app: **Mi cuenta → Eliminar cuenta**. |
 | **App de noticias, gubernamental, financiera o de salud** | **No** |
@@ -72,7 +60,11 @@ El video de demostración es `play_store/video-servicio-primer-plano.mp4` (no es
 ## Publicar actualizaciones
 
 1. Sube `version` en `pubspec.yaml` (por ejemplo `2.2.1+8`) y `appVersion` en `lib/core/constants.dart`. El número después de `+` siempre debe aumentar. En Play se escribe `2.2.1 (8)`.
-2. Genera el paquete con el comando de arriba y súbelo en Play Console.
+2. Genera el paquete y súbelo en Play Console. Queda en `build/app/outputs/bundle/release/app-release.aab`:
+   ```
+   flutter build appbundle --release --dart-define-from-file=firebase_config.json --obfuscate --split-debug-info=build/simbolos
+   ```
+3. Si cambia lo que la app hace con los datos, actualiza antes `docs/privacidad.html` y su fecha.
 
 Las radios, los logos corregidos y las emisoras retiradas (`assets/data/*.json`) se actualizan desde `main` sin publicar otra versión.
 
