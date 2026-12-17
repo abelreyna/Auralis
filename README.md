@@ -6,7 +6,7 @@
 
 </div>
 
-Auralis (antes **Radios Perú Mix**) es un directorio y reproductor de emisoras de radio en vivo del Perú y del mundo, para **Android** e **iOS**. Está en español, inglés y portugués. Está hecho con **Flutter**.
+Auralis es un directorio y reproductor de emisoras de radio en vivo del Perú y del mundo, para **Android** e **iOS**. Está en español, inglés y portugués. Está hecho con **Flutter**.
 
 ## Funcionalidades
 
@@ -37,18 +37,8 @@ Auralis (antes **Radios Perú Mix**) es un directorio y reproductor de emisoras 
 - **Manual de usuario** en Ajustes, con el botón para ver el recorrido otra vez.
 - **Temporizador de apagado** de 15, 30, 45 o 60 minutos.
 - **Diseño de vidrio con brillos de neón**, en modo oscuro (predeterminado), claro o según el sistema.
-- **Compartir** la app o la emisora actual. El enlace `auralis://station/<id>` abre la app reproduciendo esa emisora (los de antes, `radiosperumix://station/<id>`, también).
+- **Compartir** la app o la emisora actual. El enlace `auralis://station/<id>` abre la app reproduciendo esa emisora.
 - **Sin publicidad propia** ni SDK de anuncios.
-
-## Versiones anteriores a la 2.2.0
-
-Hasta la 2.1.1 la app tenía una sección de música. Su código está en la rama [`version-2.1.1`](https://github.com/abelreyna/Auralis/tree/version-2.1.1).
-
-Esto queda **solo para quien aún use la 2.1.1** y se borra cuando nadie la tenga:
-
-- `assets/data/musica_peru.json`: esa versión lo descarga de aquí.
-- [`server/`](server/README.md), el servidor de Cloudflare, y sus claves.
-- `CloudLibrary.oldPlaylists`: conserva las playlists de las cuentas, sin usarlas. En el teléfono, la app borra los datos de esa sección al abrirse.
 
 ## Requisitos
 

@@ -98,6 +98,8 @@ Las radios, los logos corregidos y las emisoras retiradas (`assets/data/*.json`)
 
 ## Cuando nadie use la 2.1.1
 
+El código de la 2.1.1 está en la rama [`version-2.1.1`](https://github.com/abelreyna/Auralis/tree/version-2.1.1); sus cambios se hacen ahí. En `main` quedan, solo para quien aún la use, la lista de música (esa versión la descarga de `main`) y el servidor. Además, `CloudLibrary.oldPlaylists` conserva las playlists de las cuentas, sin usarlas.
+
 Borra las claves de YouTube en Google Cloud, apaga el servidor de Cloudflare y quita del proyecto `server/`, `assets/data/musica_peru.json`, `youtube_api.json` y la sección 6 de la política. Antes no: la música de esas versiones dejaría de funcionar.
 
 ## Riesgos a tener en cuenta
