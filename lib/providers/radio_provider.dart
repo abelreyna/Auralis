@@ -35,7 +35,12 @@ class RadioProvider extends ChangeNotifier {
     _subscriptions
       ..add(player.statusStream.listen(_onStatus))
       ..add(player.nowPlayingStream.listen(_onNowPlaying))
-      ..add(player.errorStream.listen(_onPlayerError));
+      ..add(player.errorStream.listen(_onPlayerError))
+      ..add(
+        player.skipStream.listen(
+          (skip) => skip == RadioSkip.next ? playNext() : playPrevious(),
+        ),
+      );
   }
 
   final RadioApiService _api;
@@ -526,9 +531,6 @@ class RadioProvider extends ChangeNotifier {
   Station? get currentStation => _current;
   PlaybackStatus get status => _status;
   bool get isPlaying => _status == PlaybackStatus.playing;
-  bool get isBusy =>
-      _status == PlaybackStatus.loading ||
-      _status == PlaybackStatus.reconnecting;
 
   /// Canción o programa en curso según los metadatos ICY de la emisora.
   String? get nowPlaying => _nowPlaying;
@@ -538,7 +540,16 @@ class RadioProvider extends ChangeNotifier {
 
   bool isCurrent(Station station) => _current?.id == station.id;
 
-  Future<void> play(Station station) async {
+  /// Pone la radio que eligió el usuario. [from] es la lista donde la tocó:
+  /// Anterior y Siguiente la recorren en ese orden.
+  Future<void> play(Station station, {List<Station>? from}) async {
+    _queue = from ?? const [];
+    _jumps.clear();
+    _retry = null;
+    await _start(station);
+  }
+
+  Future<void> _start(Station station) async {
     if (_blocklist.blocks(station)) return;
     _current = station;
     _status = PlaybackStatus.loading;
@@ -546,7 +557,7 @@ class RadioProvider extends ChangeNotifier {
     _errorMessage = null;
     _rememberRecent(station);
     notifyListeners();
-    await _player.playStation(station);
+    await _player.playStation(station, skipOnError: _retry != null);
   }
 
   /// Play/Pausa de la emisora actual. Si estaba en error, reintenta.
@@ -564,12 +575,13 @@ class RadioProvider extends ChangeNotifier {
         await _player.resume();
       case PlaybackStatus.idle:
       case PlaybackStatus.error:
-        await play(station);
+        await _start(station);
     }
   }
 
   /// Detiene el audio y oculta el mini reproductor.
   Future<void> stop() async {
+    _retry = null;
     await _player.stopPlayback();
     _current = null;
     _status = PlaybackStatus.idle;
@@ -594,8 +606,8 @@ class RadioProvider extends ChangeNotifier {
     _status = status;
     if (status == PlaybackStatus.playing) {
       _errorMessage = null;
-      // La sorpresa ya suena: si se corta después, no se cambia de radio sola.
-      _surpriseRetries = 0;
+      // Ya suena: si se corta después, no se cambia de radio sola.
+      _retry = null;
     }
     notifyListeners();
   }
@@ -607,15 +619,115 @@ class RadioProvider extends ChangeNotifier {
   }
 
   // ---------------------------------------------------------------------------
+  // Anterior, siguiente y al azar
+  // ---------------------------------------------------------------------------
+
+  /// Radios que se prueban, contando la primera, si la que toca no conecta.
+  static const int _skipAttempts = 3;
+
+  /// Lista donde se eligió la radio que suena. Vacía si no salió de ninguna.
+  List<Station> _queue = const [];
+
+  /// Saltos al azar, para que Anterior vuelva a la radio de antes.
+  final List<({String to, Station from, List<Station> queue})> _jumps = [];
+  static const int _maxJumps = 50;
+
+  /// Qué probar si la radio que se está abriendo no conecta, y cuántas veces.
+  Future<bool> Function()? _retry;
+  int _retriesLeft = 0;
+
+  /// La lista que recorren Anterior y Siguiente: donde se eligió la radio o,
+  /// si ya no está ahí, las radios del país que se muestra.
+  List<Station> get _neighbours {
+    final id = _current?.id;
+    final queue = _allowed(_queue);
+    return queue.length > 1 && queue.any((station) => station.id == id)
+        ? queue
+        : _stations;
+  }
+
+  /// Hay otras radios a las que pasar.
+  bool get canSkip =>
+      _current != null && (_stations.length > 1 || _queue.length > 1);
+
+  /// La siguiente radio de la lista; después de la última, la primera. Con una
+  /// radio sorpresa, otra sorpresa.
+  Future<void> playNext() async {
+    if (surpriseCountry != null && await playSurprise()) return;
+    await _step(1);
+  }
+
+  /// La radio de antes si se llegó por azar; si no, la anterior de la lista.
+  Future<void> playPrevious() async {
+    final jump = _jumps.lastOrNull;
+    if (jump == null || jump.to != _current?.id) return _step(-1);
+    _jumps.removeLast();
+    _queue = jump.queue;
+    _retry = () => _move(-1);
+    _retriesLeft = _skipAttempts - 1;
+    await _start(jump.from);
+  }
+
+  /// Una radio cualquiera del país que se muestra.
+  Future<void> playRandom() => _change(_jumpRandom);
+
+  Future<void> _step(int direction) => _change(() => _move(direction));
+
+  /// Cambia de radio con [change] y, si la nueva no conecta, lo repite.
+  Future<bool> _change(Future<bool> Function() change) async {
+    _retry = change;
+    _retriesLeft = _skipAttempts - 1;
+    final changed = await change();
+    if (!changed) _retry = null;
+    return changed;
+  }
+
+  Future<bool> _move(int direction) async {
+    final list = _neighbours;
+    final index = list.indexWhere((station) => station.id == _current?.id);
+    if (_current == null || list.isEmpty || (index == 0 && list.length == 1)) {
+      return false;
+    }
+    final target = index == -1
+        ? (direction > 0 ? 0 : list.length - 1)
+        : (index + direction) % list.length;
+    unawaited(_start(list[target]));
+    return true;
+  }
+
+  Future<bool> _jumpRandom() async {
+    final others = [
+      for (final station in _stations)
+        if (station.id != _current?.id) station,
+    ];
+    if (others.isEmpty) return false;
+    _jumpTo(others[_random.nextInt(others.length)]);
+    return true;
+  }
+
+  void _jumpTo(Station station) {
+    var from = _current;
+    var queue = _queue;
+    final last = _jumps.lastOrNull;
+    if (last != null && last.to == from?.id && !isPlaying) {
+      // Esa no llegó a sonar: Anterior vuelve a la de antes.
+      _jumps.removeLast();
+      from = last.from;
+      queue = last.queue;
+    }
+    if (from != null) {
+      _jumps.add((to: station.id, from: from, queue: queue));
+      if (_jumps.length > _maxJumps) _jumps.removeAt(0);
+    }
+    unawaited(_start(station));
+  }
+
+  // ---------------------------------------------------------------------------
   // Radio sorpresa
   // ---------------------------------------------------------------------------
 
-  /// Radios que se prueban si la sorteada no conecta.
-  static const int _surpriseAttempts = 3;
-
   final Random _random = Random();
   ({String stationId, String country})? _surprise;
-  int _surpriseRetries = 0;
   bool _isFindingSurprise = false;
 
   bool get isFindingSurprise => _isFindingSurprise;
@@ -631,8 +743,7 @@ class RadioProvider extends ChangeNotifier {
   /// no se encontró ninguna.
   Future<bool> playSurprise() async {
     if (_isFindingSurprise) return true;
-    _surpriseRetries = _surpriseAttempts - 1;
-    return _findSurprise();
+    return _change(_findSurprise);
   }
 
   Future<bool> _findSurprise() async {
@@ -646,7 +757,7 @@ class RadioProvider extends ChangeNotifier {
         for (final country in _countries)
           if (country.code != previous) country.code,
       ]..shuffle(_random);
-      for (final code in codes.take(_surpriseAttempts)) {
+      for (final code in codes.take(_skipAttempts)) {
         final stations = _allowed(await _api.fetchRandomStations(code));
         // Mientras se buscaba, el usuario puso otra radio o la detuvo.
         if (_current?.id != before) return true;
@@ -654,7 +765,7 @@ class RadioProvider extends ChangeNotifier {
         final station = stations.first;
         _surprise = (stationId: station.id, country: code);
         _isFindingSurprise = false;
-        unawaited(play(station));
+        _jumpTo(station);
         return true;
       }
       return false;
@@ -665,9 +776,14 @@ class RadioProvider extends ChangeNotifier {
   }
 
   Future<void> _onPlayerError(String message) async {
-    if (surpriseCountry != null && _surpriseRetries > 0) {
-      _surpriseRetries--;
-      if (await _findSurprise()) return;
+    final retry = _retry;
+    if (retry != null) {
+      // En el último intento, si tampoco conecta se avisa.
+      if (--_retriesLeft <= 0) _retry = null;
+      if (await retry()) return;
+      // No hay otra: se quita la notificación, que esperaba una más.
+      _retry = null;
+      unawaited(_player.stopPlayback());
     }
     _status = PlaybackStatus.error;
     _errorMessage = message;
@@ -744,11 +860,8 @@ class RadioProvider extends ChangeNotifier {
   }
 
   /// Quita de este teléfono lo que también está en la cuenta, al cerrar la
-  /// sesión. Incluye las playlists que dejaron las versiones con música.
-  Future<void> clearDeviceLibrary() async {
-    await replaceFavorites(const []);
-    await _storage.removeOldMusic();
-  }
+  /// sesión.
+  Future<void> clearDeviceLibrary() => replaceFavorites(const []);
 
   // ---------------------------------------------------------------------------
   // Escuchadas hace poco

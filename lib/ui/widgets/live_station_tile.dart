@@ -37,7 +37,7 @@ class LiveStationsGrid extends StatelessWidget {
         ),
         itemCount: stations.length,
         itemBuilder: (context, index) =>
-            LiveStationTile(station: stations[index]),
+            LiveStationTile(station: stations[index], from: stations),
       ),
     );
   }
@@ -45,9 +45,12 @@ class LiveStationsGrid extends StatelessWidget {
 
 /// Tarjeta de vidrio de una emisora con «● EN VIVO» y brillo de neón.
 class LiveStationTile extends StatelessWidget {
-  const LiveStationTile({super.key, required this.station});
+  const LiveStationTile({super.key, required this.station, this.from});
 
   final Station station;
+
+  /// La lista donde está, que recorren Anterior y Siguiente.
+  final List<Station>? from;
 
   @override
   Widget build(BuildContext context) {
@@ -77,8 +80,9 @@ class LiveStationTile extends StatelessWidget {
         glow: glow,
         glowStrength: isCurrent ? 1 : 0.6,
         radius: 18,
-        onTap: () =>
-            isCurrent ? provider.togglePlayPause() : provider.play(station),
+        onTap: () => isCurrent
+            ? provider.togglePlayPause()
+            : provider.play(station, from: from),
         child: Padding(
           padding: const EdgeInsets.fromLTRB(10, 8, 10, 10),
           child: Column(

@@ -32,7 +32,6 @@ dependencies:
   url_launcher: ^6.3.2
   # Caché de logos
   cached_network_image: ^4.0.5
-  cupertino_icons: ^1.0.8
   # Widgets de Material (desde Flutter 3.50 ya no vienen en flutter/material.dart)
   material_ui: ^1.11.1
   firebase_core: ^5.2.0

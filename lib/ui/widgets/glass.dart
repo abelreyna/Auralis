@@ -180,7 +180,7 @@ class LiveBadge extends StatelessWidget {
   }
 }
 
-/// Botón con el degradado violeta-rosa de «+ Playlist».
+/// Botón con el degradado violeta-rosa de la marca.
 class GradientButton extends StatelessWidget {
   const GradientButton({
     super.key,
@@ -202,11 +202,11 @@ class GradientButton extends StatelessWidget {
       opacity: enabled ? 1 : 0.45,
       child: DecoratedBox(
         decoration: BoxDecoration(
-          gradient: const LinearGradient(colors: AppColors.playlistGradient),
+          gradient: const LinearGradient(colors: AppColors.brandGradient),
           borderRadius: BorderRadius.circular(40),
           boxShadow: [
             BoxShadow(
-              color: AppColors.playlistGradient.last.withValues(alpha: 0.35),
+              color: AppColors.brandGradient.last.withValues(alpha: 0.35),
               blurRadius: 14,
             ),
           ],

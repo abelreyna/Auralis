@@ -33,7 +33,7 @@ class AccountAvatar extends StatelessWidget {
       image: true,
       child: CircleAvatar(
         radius: radius,
-        backgroundColor: AppColors.playlistGradient.first,
+        backgroundColor: AppColors.brandGradient.first,
         foregroundImage: image,
         // Si la foto no carga, quedan las iniciales.
         onForegroundImageError: image == null ? null : (_, _) {},

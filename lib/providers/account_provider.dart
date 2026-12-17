@@ -78,9 +78,6 @@ class AccountProvider extends ChangeNotifier {
   SyncStatus _syncStatus = SyncStatus.off;
   SyncStatus get syncStatus => _syncStatus;
 
-  DateTime? _lastSync;
-  DateTime? get lastSync => _lastSync;
-
   /// Nombre para mostrar: el del perfil, o el de Google, o el correo.
   String get displayName {
     final name = _profile.fullName;
@@ -498,7 +495,6 @@ class AccountProvider extends ChangeNotifier {
 
   void _markSynced() {
     _syncStatus = SyncStatus.synced;
-    _lastSync = DateTime.now();
     notifyListeners();
   }
 

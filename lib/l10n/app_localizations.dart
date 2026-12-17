@@ -184,6 +184,24 @@ abstract class AppLocalizations {
   /// **'Detener'**
   String get stop;
 
+  /// No description provided for @previousStation.
+  ///
+  /// In es, this message translates to:
+  /// **'Radio anterior'**
+  String get previousStation;
+
+  /// No description provided for @nextStation.
+  ///
+  /// In es, this message translates to:
+  /// **'Radio siguiente'**
+  String get nextStation;
+
+  /// No description provided for @randomStation.
+  ///
+  /// In es, this message translates to:
+  /// **'Radio al azar'**
+  String get randomStation;
+
   /// No description provided for @next.
   ///
   /// In es, this message translates to:
@@ -1332,7 +1350,7 @@ abstract class AppLocalizations {
   /// No description provided for @manualPlayerBody.
   ///
   /// In es, this message translates to:
-  /// **'Toca el reproductor de abajo para abrirlo. Desde ahí compartes la radio, la marcas como favorita o pones el temporizador para que se apague sola.'**
+  /// **'Toca el reproductor de abajo para abrirlo. Con las flechas pasas a la radio anterior o a la siguiente de la lista, y con las flechas cruzadas suena una al azar. Desde ahí también compartes la radio, la marcas como favorita o pones el temporizador para que se apague sola.'**
   String get manualPlayerBody;
 
   /// No description provided for @manualAccountTitle.
@@ -1644,7 +1662,7 @@ abstract class AppLocalizations {
   /// No description provided for @tourNewsBody.
   ///
   /// In es, this message translates to:
-  /// **'Retiramos la sección de música de YouTube para dedicarnos por completo a las radios en vivo. Tus radios favoritas siguen igual.'**
+  /// **'Ya no incluye la sección de música: ahora todo gira en torno a las radios en vivo. Tus radios favoritas siguen igual.'**
   String get tourNewsBody;
 
   /// No description provided for @stationOwnerTitle.

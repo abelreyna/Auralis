@@ -197,6 +197,27 @@ void main() {
         expect(radio.status, PlaybackStatus.error);
       });
 
+      test('Anterior vuelve a la radio de antes', () async {
+        final radio = surprise(countries: sampleCountries);
+        await radio.loadStations();
+        final first = radio.stations.first;
+        await radio.play(first);
+        await pumpEventQueue();
+        await radio.playSurprise();
+        await pumpEventQueue();
+        await radio.playPrevious();
+        expect(radio.currentStation, first);
+      });
+
+      test('sin otra sorpresa, Siguiente sigue con las del país', () async {
+        final radio = surprise();
+        await radio.loadStations();
+        await radio.playSurprise();
+        await pumpEventQueue();
+        await radio.playNext();
+        expect(radio.currentStation, radio.stations.first);
+      });
+
       test('si no hay otra para probar, muestra el error', () async {
         final radio = surprise();
         await radio.loadStations();

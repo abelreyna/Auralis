@@ -42,6 +42,111 @@ void main() {
     device = FakeDeviceService();
   });
 
+  test('al abrir se borra lo que dejó la sección de música', () async {
+    SharedPreferences.setMockInitialValues({
+      'playlists': '[]',
+      'youtube_cache': '{}',
+      'recent_songs': '[]',
+      'favorite_ids': ['pe_rpp_lima'],
+    });
+    final saved = await StorageService.create();
+    final prefs = await SharedPreferences.getInstance();
+    expect(prefs.getKeys(), {'favorite_ids'});
+    expect(saved.getFavoriteIds(), ['pe_rpp_lima']);
+  });
+
+  group('anterior, siguiente y al azar', () {
+    List<String> played() => [for (final s in player.played) s.id];
+
+    test(
+      'recorren la lista donde se eligió la radio y dan la vuelta',
+      () async {
+        final provider = await createProvider();
+        final all = provider.stations;
+        final list = [all[2], all[0], all[1]];
+        expect(provider.canSkip, isFalse);
+
+        await provider.play(list[0], from: list);
+        expect(provider.canSkip, isTrue);
+        await provider.playNext();
+        await provider.playNext();
+        await provider.playNext();
+        await provider.playPrevious();
+        expect(played(), [
+          for (final i in [0, 1, 2, 0, 2]) list[i].id,
+        ]);
+      },
+    );
+
+    test('sin lista propia siguen las radios del país', () async {
+      final provider = await createProvider();
+      await provider.play(provider.stations.first);
+      await provider.playNext();
+      expect(provider.currentStation, provider.stations[1]);
+      await provider.playPrevious();
+      await provider.playPrevious();
+      expect(provider.currentStation, provider.stations.last);
+    });
+
+    test('tras una al azar, Anterior vuelve a la de antes', () async {
+      final provider = await createProvider();
+      final list = provider.stations.take(2).toList();
+      await provider.play(list[1], from: list);
+      await pumpEventQueue();
+      await provider.playRandom();
+      await pumpEventQueue();
+      expect(provider.currentStation, isNot(list[1]));
+      await provider.playPrevious();
+      expect(provider.currentStation, list[1]);
+      await provider.playNext();
+      expect(provider.currentStation, list[0]);
+    });
+
+    test('se saltan las que no conectan, pero no para siempre', () async {
+      final provider = await createProvider();
+      final list = provider.stations;
+      expect(list, hasLength(4));
+      await provider.play(list[0], from: list);
+      await pumpEventQueue();
+
+      player.dead.add(list[1].id);
+      await provider.playNext();
+      await pumpEventQueue();
+      expect(provider.currentStation, list[2]);
+      expect(provider.status, PlaybackStatus.playing);
+
+      // Todas caídas: prueba tres y avisa.
+      player.dead.addAll(list.map((s) => s.id));
+      player.played.clear();
+      await provider.playNext();
+      await pumpEventQueue();
+      expect(played(), [list[3].id, list[0].id, list[1].id]);
+      expect(player.skipOnError, isFalse);
+      expect(provider.status, PlaybackStatus.error);
+      expect(provider.errorMessage, isNotNull);
+    });
+
+    test('la que eligió el usuario no se cambia sola si falla', () async {
+      final provider = await createProvider();
+      player.dead.add(provider.stations.first.id);
+      await provider.play(provider.stations.first, from: provider.stations);
+      await pumpEventQueue();
+      expect(player.played, hasLength(1));
+      expect(provider.status, PlaybackStatus.error);
+    });
+
+    test('responden a la notificación y a los auriculares', () async {
+      final provider = await createProvider();
+      await provider.play(provider.stations.first);
+      player.emitSkip(RadioSkip.next);
+      await pumpEventQueue();
+      expect(provider.currentStation, provider.stations[1]);
+      player.emitSkip(RadioSkip.previous);
+      await pumpEventQueue();
+      expect(provider.currentStation, provider.stations.first);
+    });
+  });
+
   group('filtros', () {
     test('expone regiones y géneros presentes en orden', () async {
       final provider = await createProvider();

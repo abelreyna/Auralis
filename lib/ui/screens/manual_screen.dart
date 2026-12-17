@@ -69,7 +69,7 @@ class ManualScreen extends StatelessWidget {
           ),
           children: [
             GlassPanel(
-              glow: AppColors.playlistGradient.last,
+              glow: AppColors.brandGradient.last,
               glowStrength: 0.5,
               child: Padding(
                 padding: const EdgeInsets.all(16),
@@ -124,7 +124,7 @@ class _ManualSection extends StatelessWidget {
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Icon(icon, color: AppColors.playlistGradient.first, size: 28),
+              Icon(icon, color: AppColors.brandGradient.first, size: 28),
               const SizedBox(width: 14),
               Expanded(
                 child: Column(

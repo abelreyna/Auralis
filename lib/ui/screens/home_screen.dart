@@ -185,7 +185,7 @@ class _RadiosHome extends StatelessWidget {
           SliverList.builder(
             itemCount: stations.length,
             itemBuilder: (context, index) =>
-                StationCard(station: stations[index]),
+                StationCard(station: stations[index], from: stations),
           ),
           const SliverToBoxAdapter(child: StationsFooter()),
           SliverPadding(padding: EdgeInsets.only(bottom: bottom + 16)),

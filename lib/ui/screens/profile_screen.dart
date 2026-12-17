@@ -474,9 +474,7 @@ class _PhotoButton extends StatelessWidget {
                 shape: BoxShape.circle,
                 boxShadow: [
                   BoxShadow(
-                    color: AppColors.playlistGradient.first.withValues(
-                      alpha: 0.5,
-                    ),
+                    color: AppColors.brandGradient.first.withValues(alpha: 0.5),
                     blurRadius: 24,
                   ),
                 ],
@@ -489,7 +487,7 @@ class _PhotoButton extends StatelessWidget {
               child: DecoratedBox(
                 decoration: const BoxDecoration(
                   shape: BoxShape.circle,
-                  gradient: LinearGradient(colors: AppColors.playlistGradient),
+                  gradient: LinearGradient(colors: AppColors.brandGradient),
                 ),
                 child: const Padding(
                   padding: EdgeInsets.all(8),

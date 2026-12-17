@@ -2,11 +2,11 @@ import 'package:material_ui/material_ui.dart';
 
 /// Colores fijos de la marca y del brillo de neón.
 abstract final class AppColors {
-  /// Rojo de la bandera del Perú: marca la emisora o canción que suena.
+  /// Rojo de la bandera del Perú: marca la emisora que suena.
   static const Color live = Color(0xFFE5243B);
 
-  /// Degradado del botón «+ Playlist».
-  static const List<Color> playlistGradient = [
+  /// Degradado de la marca, del violeta al rosa.
+  static const List<Color> brandGradient = [
     Color(0xFF8B5CF6),
     Color(0xFFEC4899),
   ];

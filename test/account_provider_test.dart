@@ -352,13 +352,10 @@ void main() {
 
     test('al quitar lo del teléfono siguen en la cuenta, y otra cuenta no '
         'las recibe', () async {
-      final prefs = await SharedPreferences.getInstance();
-      await prefs.setString('playlists', '[]');
       await account.signIn();
       await settle();
       await account.signOut(clearDevice: true);
       await settle();
-      expect(prefs.containsKey('playlists'), isFalse);
       expect(saved().oldPlaylists, _old);
 
       cloud.nextUser = const AccountUser(uid: 'uid-luz', email: 'l@e.com');

@@ -1,7 +1,7 @@
 /// Configuración global de Auralis.
 ///
-/// Todo lo que pueda cambiar entre versiones (URLs, servidores, banderas de
-/// monetización) se centraliza aquí para no tener que buscarlo en el código.
+/// Todo lo que pueda cambiar entre versiones (URLs, servidores, límites) se
+/// centraliza aquí para no tener que buscarlo en el código.
 abstract final class AppConstants {
   static const String appName = 'Auralis';
 
@@ -17,7 +17,7 @@ abstract final class AppConstants {
 
   /// Versión del recorrido guiado. Se sube cuando hay algo nuevo que contar:
   /// quien ya vio uno anterior ve solo el aviso de novedades.
-  /// - 1 y 2: botones de la app y música de YouTube (hasta la 2.1.1).
+  /// - 1 y 2: botones de la app (hasta la 2.1.1).
   /// - 3: Auralis se dedica solo a la radio (2.2.0).
   static const int tourVersion = 3;
 
@@ -147,14 +147,6 @@ abstract final class AppConstants {
   /// se compartieron siguen funcionando.
   static const String legacyDeepLinkScheme = 'radiosperumix';
   static const String deepLinkStationHost = 'station';
-
-  // ---------------------------------------------------------------------------
-  // Monetización (AdMob)
-  // ---------------------------------------------------------------------------
-
-  /// Interruptor de anuncios. La v1.0 sale sin publicidad y sin el SDK de
-  /// AdMob; el README explica cómo agregarlo y activar los banners.
-  static const bool enableAds = false;
 
   // ---------------------------------------------------------------------------
   // Reproductor

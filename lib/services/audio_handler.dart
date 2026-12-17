@@ -16,6 +16,9 @@ import 'reconnector.dart';
 /// [reconnecting]: ya sonaba, se cortó y se está recuperando sola.
 enum PlaybackStatus { idle, loading, playing, reconnecting, paused, error }
 
+/// Hacia dónde cambiar de radio con Anterior y Siguiente.
+enum RadioSkip { previous, next }
+
 /// Contrato del reproductor de radio. La app usa [RadioAudioHandler]; las
 /// pruebas pueden usar una implementación falsa sin plugins nativos.
 abstract interface class RadioPlayer {
@@ -31,7 +34,14 @@ abstract interface class RadioPlayer {
   /// Tiempo restante del temporizador de apagado, o `null` si está inactivo.
   ValueListenable<Duration?> get sleepRemaining;
 
-  Future<void> playStation(Station station);
+  /// Anterior y Siguiente de la notificación, la pantalla de bloqueo, los
+  /// auriculares o el auto.
+  Stream<RadioSkip> get skipStream;
+
+  /// Con [skipOnError], si la emisora no conecta se va a probar otra: el
+  /// servicio sigue en primer plano, porque Android no deja volver a ponerlo
+  /// con la pantalla apagada.
+  Future<void> playStation(Station station, {bool skipOnError = false});
   Future<void> pause();
   Future<void> resume();
 
@@ -45,7 +55,7 @@ abstract interface class RadioPlayer {
 ///
 /// `audio_service` mantiene la reproducción activa con la pantalla apagada y
 /// publica la notificación nativa (Android) y los controles de la pantalla de
-/// bloqueo (iOS) con Play/Pausa y Cerrar.
+/// bloqueo (iOS) con Anterior, Play/Pausa, Siguiente y Cerrar.
 class RadioAudioHandler extends BaseAudioHandler implements RadioPlayer {
   RadioAudioHandler() {
     _listen();
@@ -121,6 +131,7 @@ class RadioAudioHandler extends BaseAudioHandler implements RadioPlayer {
   AudioPlayer? _loading;
   final StreamController<String> _errors = StreamController.broadcast();
   final StreamController<String?> _nowPlaying = StreamController.broadcast();
+  final StreamController<RadioSkip> _skips = StreamController.broadcast();
   final ValueNotifier<Duration?> _sleepRemaining = ValueNotifier(null);
   final StreamController<PlaybackStatus> _statuses =
       StreamController.broadcast();
@@ -136,6 +147,9 @@ class RadioAudioHandler extends BaseAudioHandler implements RadioPlayer {
 
   /// Ya se avisó que la emisora elegida no conectó.
   bool _failed = false;
+
+  /// Si la emisora elegida no conecta, la app prueba otra enseguida.
+  bool _skipOnError = false;
   PlaybackStatus? _lastStatus;
 
   /// Numera las conexiones, para ignorar lo que llega tarde de la anterior.
@@ -158,6 +172,9 @@ class RadioAudioHandler extends BaseAudioHandler implements RadioPlayer {
   Stream<String> get errorStream => _errors.stream;
 
   @override
+  Stream<RadioSkip> get skipStream => _skips.stream;
+
+  @override
   ValueListenable<Duration?> get sleepRemaining => _sleepRemaining;
 
   // ---------------------------------------------------------------------------
@@ -165,8 +182,9 @@ class RadioAudioHandler extends BaseAudioHandler implements RadioPlayer {
   // ---------------------------------------------------------------------------
 
   @override
-  Future<void> playStation(Station station) async {
+  Future<void> playStation(Station station, {bool skipOnError = false}) async {
     _station = station;
+    _skipOnError = skipOnError;
     unawaited(_linkControls());
     _pausedAt = null;
     _pausedOffline = false;
@@ -259,6 +277,12 @@ class RadioAudioHandler extends BaseAudioHandler implements RadioPlayer {
 
   @override
   Future<void> play() => resume();
+
+  @override
+  Future<void> skipToNext() async => _skips.add(RadioSkip.next);
+
+  @override
+  Future<void> skipToPrevious() async => _skips.add(RadioSkip.previous);
 
   @override
   Future<void> pause() async {
@@ -419,10 +443,14 @@ class RadioAudioHandler extends BaseAudioHandler implements RadioPlayer {
     playbackState.add(
       playbackState.value.copyWith(
         controls: [
+          MediaControl.skipToPrevious.copyWith(
+            label: appStrings.previousStation,
+          ),
           if (playing)
             MediaControl.pause.copyWith(label: appStrings.pause)
           else
             MediaControl.play.copyWith(label: appStrings.play),
+          MediaControl.skipToNext.copyWith(label: appStrings.nextStation),
           _closeControl,
         ],
         systemActions: const {
@@ -431,7 +459,8 @@ class RadioAudioHandler extends BaseAudioHandler implements RadioPlayer {
           MediaAction.playPause,
           MediaAction.stop,
         },
-        androidCompactActionIndices: const [0, 1],
+        // Plegada caben tres: Play/Pausa, Siguiente y Cerrar.
+        androidCompactActionIndices: const [1, 2, 3],
         processingState: switch (_player.processingState) {
           _ when reconnecting => AudioProcessingState.buffering,
           _ when _opening => AudioProcessingState.loading,
@@ -479,6 +508,7 @@ class RadioAudioHandler extends BaseAudioHandler implements RadioPlayer {
     _errors.add(
       appStrings.stationConnectError(_station?.nombre ?? appStrings.theStation),
     );
+    if (_skipOnError) return;
     playbackState.add(
       playbackState.value.copyWith(
         processingState: AudioProcessingState.error,

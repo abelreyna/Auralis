@@ -52,6 +52,15 @@ class AppLocalizationsEs extends AppLocalizations {
   String get stop => 'Detener';
 
   @override
+  String get previousStation => 'Radio anterior';
+
+  @override
+  String get nextStation => 'Radio siguiente';
+
+  @override
+  String get randomStation => 'Radio al azar';
+
+  @override
   String get next => 'Siguiente';
 
   @override
@@ -717,7 +726,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get manualPlayerBody =>
-      'Toca el reproductor de abajo para abrirlo. Desde ahí compartes la radio, la marcas como favorita o pones el temporizador para que se apague sola.';
+      'Toca el reproductor de abajo para abrirlo. Con las flechas pasas a la radio anterior o a la siguiente de la lista, y con las flechas cruzadas suena una al azar. Desde ahí también compartes la radio, la marcas como favorita o pones el temporizador para que se apague sola.';
 
   @override
   String get manualAccountTitle => 'Tu cuenta';
@@ -891,7 +900,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get tourNewsBody =>
-      'Retiramos la sección de música de YouTube para dedicarnos por completo a las radios en vivo. Tus radios favoritas siguen igual.';
+      'Ya no incluye la sección de música: ahora todo gira en torno a las radios en vivo. Tus radios favoritas siguen igual.';
 
   @override
   String get stationOwnerTitle => '¿Es tu emisora?';

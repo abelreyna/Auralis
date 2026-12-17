@@ -53,7 +53,8 @@ class LibraryScreen extends StatelessWidget {
               style: TextStyle(color: context.glass.textSecondary),
             ),
           ),
-          for (final station in favorites) StationCard(station: station),
+          for (final station in favorites)
+            StationCard(station: station, from: favorites),
         ],
       ],
     );

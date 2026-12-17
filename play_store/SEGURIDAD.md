@@ -30,13 +30,10 @@ Mientras no se active, la app avisa que el registro con correo todavía no está
 
 No lo apliques antes: dejaría fuera a quienes aún tienen la 2.0.x. Un APK instalado a mano tampoco pasa esta comprobación; para probarlo usa la prueba interna de Play.
 
-## 4. Servidor de YouTube
-
-Sigue [`server/README.md`](../server/README.md). Hasta entonces la clave de YouTube va dentro de la app y se puede extraer. Necesita el paso 3 funcionando.
-
-## 5. Claves y avisos
+## 4. Claves y avisos
 
 - Google Cloud → Credenciales: restringe la clave de Firebase a la app de Android y a sus API (la lista está en la [guía](GUIA_PUBLICACION.md)); si activas App Check, incluye **Firebase App Check API**.
+- Las claves y el servidor de la música ([`server/`](../server/README.md)) solo los usa la 2.1.1. Bórralos cuando nadie la tenga.
 - Activa la verificación en dos pasos en tus cuentas de Google, GitHub y Cloudflare. Quien entre a ellas controla la app.
 
 ## Comprobaciones
@@ -45,4 +42,4 @@ Sigue [`server/README.md`](../server/README.md). Hasta entonces la clave de YouT
 | --- | --- |
 | App: validaciones, direcciones peligrosas, límites, caché | `flutter test` |
 | Base de datos: intentos de leer o ensuciar datos ajenos | `npm install` y `npm test` en `tool/reglas` |
-| Servidor: avalanchas, falsificaciones, cupo | `npm test` en `server` |
+| Servidor (solo la 2.1.1) | `npm test` en `server` |

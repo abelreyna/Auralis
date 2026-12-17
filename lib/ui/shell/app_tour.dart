@@ -371,9 +371,7 @@ class _TourCard extends StatelessWidget {
                   DecoratedBox(
                     decoration: const BoxDecoration(
                       shape: BoxShape.circle,
-                      gradient: LinearGradient(
-                        colors: AppColors.playlistGradient,
-                      ),
+                      gradient: LinearGradient(colors: AppColors.brandGradient),
                     ),
                     child: Padding(
                       padding: const EdgeInsets.all(8),
@@ -461,7 +459,7 @@ class _HolePainter extends CustomPainter {
       Paint()
         ..style = PaintingStyle.stroke
         ..strokeWidth = 3
-        ..shader = const LinearGradient(colors: AppColors.playlistGradient)
+        ..shader = const LinearGradient(colors: AppColors.brandGradient)
             .createShader(hole)
         ..maskFilter = const MaskFilter.blur(BlurStyle.solid, 4),
     );

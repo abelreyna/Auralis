@@ -15,9 +15,9 @@ class StorageService {
 
   static Future<StorageService> create({CacheStore? cache}) async {
     final prefs = await SharedPreferences.getInstance();
-    // Hasta la 2.0.1 las respuestas de internet se guardaban aquí, y había que
-    // leerlas todas al abrir la app.
-    for (final key in _oldCaches) {
+    // Android lee todas las preferencias al abrir la app: se quita lo que
+    // dejaron las versiones anteriores y ya no se usa.
+    for (final key in _unusedKeys) {
       if (prefs.containsKey(key)) await prefs.remove(key);
     }
     return StorageService(prefs, cache: cache);
@@ -28,11 +28,18 @@ class StorageService {
   /// Respuestas de internet guardadas (catálogos, búsquedas).
   final CacheStore cache;
 
-  static const List<String> _oldCaches = [
+  static const List<String> _unusedKeys = [
+    // Cachés, hasta la 2.0.1.
     'curated_catalog_cache',
     'countries_cache',
     'music_catalog_cache',
     'youtube_cache',
+    // Sección de música, hasta la 2.1.1.
+    'playlists',
+    'recent_songs',
+    'recent_searches',
+    'unplayable_songs',
+    'youtube_searches',
   ];
 
   static const String _kFavoriteIds = 'favorite_ids';
@@ -154,26 +161,6 @@ class StorageService {
   Future<void> saveRadioCountry(String? code) => code == null
       ? _prefs.remove(_kRadioCountry)
       : _prefs.setString(_kRadioCountry, code);
-
-  // ---------------------------------------------------------------------------
-  // Música de versiones anteriores
-  // ---------------------------------------------------------------------------
-
-  /// Hasta la 2.1.1 la app tenía música de YouTube. Sus datos se quedan en el
-  /// teléfono, sin usarse, hasta que el usuario pide quitar lo suyo.
-  static const List<String> _oldMusicKeys = [
-    'playlists',
-    'recent_songs',
-    'recent_searches',
-    'unplayable_songs',
-    'youtube_searches',
-  ];
-
-  Future<void> removeOldMusic() async {
-    for (final key in _oldMusicKeys) {
-      await _prefs.remove(key);
-    }
-  }
 
   // ---------------------------------------------------------------------------
   // Radios escuchadas hace poco

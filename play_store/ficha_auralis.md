@@ -20,7 +20,10 @@ Radios en vivo del Perú y del mundo: noticias, cumbia, salsa, rock y más.
 Auralis reúne en una sola app las radios en vivo del Perú y del mundo, para que las escuches estés donde estés. Antes se llamaba Radios Perú Mix.
 
 RADIOS EN VIVO
-Cientos de emisoras del Perú (nacionales, regionales y locales) y radios de otros países: noticias, cumbia, salsa, rock & pop, folklore, baladas, música urbana y más. La radio sigue sonando con la pantalla apagada y la controlas desde la notificación.
+Cientos de emisoras del Perú (nacionales, regionales y locales) y radios de otros países: noticias, cumbia, salsa, rock & pop, folklore, baladas, música urbana y más. La radio sigue sonando con la pantalla apagada y, si se corta internet, vuelve sola.
+
+CAMBIA DE RADIO SIN BUSCAR
+Pasa a la siguiente o vuelve a la anterior desde la app, la notificación, la pantalla de bloqueo o tus auriculares. También puedes dejar que suene una al azar.
 
 ENCUENTRA TU RADIO AL TOQUE
 Busca por nombre o frecuencia, también por voz, y explora por género o por región. Las radios que escuchaste hace poco te esperan en Buscar.
@@ -58,27 +61,9 @@ Aviso: Auralis es un directorio independiente. Los nombres, logos y transmisione
 
 ```
 <es-419>
-Auralis ahora se dedica por completo a la radio: más simple y directa. Retiramos la sección de música de YouTube. Tus radios favoritas siguen igual.
-Nuevo: «¿Es tu emisora?», para que las emisoras pidan cambios o su retiro.
-</es-419>
-```
-
-## Notas de la versión `2.0.1 (4)`
-
-```
-<es-419>
-Nuevo: «Radio sorpresa» pone una radio al azar de cualquier parte del mundo.
-Carga todas las radios de cada país, busca en el catálogo completo y agrega las que falten. Ya no se ocultan radios con nombres parecidos, como BBC Radio 1 y 2.
-La app siempre abre con tu país.
-El recorrido inicial explica mejor cómo llevar el celular en el bolsillo con tu música: usa el candado de Auralis, no el botón de bloqueo.
-</es-419>
-```
-
-## Notas de la versión `2.0.0 (3)`
-
-```
-<es-419>
-¡Ahora somos Auralis! Diseño renovado con modo oscuro, Radios en Vivo, Mis favoritos y una pestaña de música para buscar canciones de YouTube y armar tus playlists. Inicia sesión con Google para tener tus playlists y favoritas en todos tus teléfonos. Incluye recorrido guiado, manual de usuario, radios de otros países, búsqueda por voz y español, inglés y portugués.
+Auralis ahora se dedica por completo a la radio: más simple y directa. Ya no incluye la sección de música; tus radios favoritas siguen igual.
+Nuevo: botones de radio anterior, siguiente y al azar, también en la notificación; «Todo el mundo» para buscar en todos los países; «Seguir escuchando»; y la radio vuelve sola si se corta internet.
+Muchas más radios con su logo.
 </es-419>
 ```
 
@@ -88,7 +73,7 @@ El recorrido inicial explica mejor cómo llevar el celular en el bolsillo con tu
 | --- | --- |
 | Ícono (512 × 512) | `play_store/icon-512.png` |
 | Gráfico de funciones (1024 × 500) | `play_store/feature-graphic.png` |
-| Capturas de teléfono (9:16) | Las de `play_store/screenshots/`. **Pendiente:** las actuales muestran el selector «Música»; hay que tomarlas de nuevo con la 2.2.0 |
+| Capturas de teléfono (9:16) | Las de `play_store/screenshots/`. **Pendiente:** son de la 2.1; hay que tomarlas de nuevo con la 2.2.0 |
 
 ## Política de privacidad
 

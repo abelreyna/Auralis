@@ -12,9 +12,12 @@ import 'station_logo.dart';
 
 /// Tarjeta de vidrio de cada emisora en la lista, con el brillo de su género.
 class StationCard extends StatelessWidget {
-  const StationCard({super.key, required this.station});
+  const StationCard({super.key, required this.station, this.from});
 
   final Station station;
+
+  /// La lista donde está, que recorren Anterior y Siguiente.
+  final List<Station>? from;
 
   @override
   Widget build(BuildContext context) {
@@ -38,8 +41,9 @@ class StationCard extends StatelessWidget {
         radius: 18,
         glow: isCurrent ? AppColors.live : AppColors.genre(station.genero),
         glowStrength: isCurrent ? 1 : 0.4,
-        onTap: () =>
-            isCurrent ? provider.togglePlayPause() : provider.play(station),
+        onTap: () => isCurrent
+            ? provider.togglePlayPause()
+            : provider.play(station, from: from),
         child: Padding(
           padding: const EdgeInsets.fromLTRB(12, 10, 4, 10),
           child: Row(

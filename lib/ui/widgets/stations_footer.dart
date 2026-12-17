@@ -109,7 +109,7 @@ class _SearchOption extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
           child: Row(
             children: [
-              Icon(icon, color: AppColors.playlistGradient.last, size: 28),
+              Icon(icon, color: AppColors.brandGradient.last, size: 28),
               const SizedBox(width: 12),
               Expanded(
                 child: Column(

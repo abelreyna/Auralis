@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
@@ -68,12 +70,14 @@ class PlayerScreen extends StatelessWidget {
         body: SafeArea(
           child: LayoutBuilder(
             builder: (context, constraints) {
-              final artSize = (constraints.maxWidth - 96)
-                  .clamp(160.0, 300.0)
-                  .toDouble();
+              // En pantallas bajas el logo se achica para dejar ver los botones.
+              final artSize = min(
+                constraints.maxWidth - 96,
+                constraints.maxHeight * 0.42,
+              ).clamp(120.0, 300.0);
               return SingleChildScrollView(
                 padding: const EdgeInsets.symmetric(
-                  horizontal: 32,
+                  horizontal: 20,
                   vertical: 16,
                 ),
                 child: ConstrainedBox(
@@ -106,30 +110,13 @@ class PlayerScreen extends StatelessWidget {
                         errorMessage: provider.errorMessage,
                       ),
                       const SizedBox(height: 24),
+                      _Controls(station: station),
+                      const SizedBox(height: 24),
                       Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                        mainAxisAlignment: MainAxisAlignment.center,
                         children: [
-                          IconButton(
-                            tooltip: provider.isFavorite(station)
-                                ? context.l10n.removeFavorite
-                                : context.l10n.addFavorite,
-                            iconSize: 28,
-                            onPressed: () => provider.toggleFavorite(station),
-                            icon: Icon(
-                              provider.isFavorite(station)
-                                  ? Icons.favorite
-                                  : Icons.favorite_border,
-                              color: provider.isFavorite(station)
-                                  ? AppColors.live
-                                  : glass.textSecondary,
-                            ),
-                          ),
-                          PlayPauseButton(
-                            status: provider.status,
-                            onPressed: provider.togglePlayPause,
-                            size: 44,
-                            filled: true,
-                          ),
+                          const Flexible(child: _SleepTimerButton()),
+                          const SizedBox(width: 8),
                           IconButton(
                             tooltip: context.l10n.stop,
                             iconSize: 32,
@@ -141,8 +128,6 @@ class PlayerScreen extends StatelessWidget {
                           ),
                         ],
                       ),
-                      const SizedBox(height: 24),
-                      const _SleepTimerButton(),
                       const SizedBox(height: 12),
                       TextButton(
                         onPressed: () =>
@@ -160,6 +145,63 @@ class PlayerScreen extends StatelessWidget {
           ),
         ),
       ),
+    );
+  }
+}
+
+/// Favorita, anterior, Play/Pausa, siguiente y una al azar.
+class _Controls extends StatelessWidget {
+  const _Controls({required this.station});
+
+  final Station station;
+
+  @override
+  Widget build(BuildContext context) {
+    final provider = context.watch<RadioProvider>();
+    final l10n = context.l10n;
+    final glass = context.glass;
+    final favorite = provider.isFavorite(station);
+    final canSkip = provider.canSkip;
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      children: [
+        IconButton(
+          tooltip: favorite ? l10n.removeFavorite : l10n.addFavorite,
+          iconSize: 28,
+          onPressed: () => provider.toggleFavorite(station),
+          icon: Icon(
+            favorite ? Icons.favorite : Icons.favorite_border,
+            color: favorite ? AppColors.live : glass.textSecondary,
+          ),
+        ),
+        IconButton(
+          tooltip: l10n.previousStation,
+          iconSize: 36,
+          color: glass.textPrimary,
+          onPressed: canSkip ? provider.playPrevious : null,
+          icon: const Icon(Icons.skip_previous_rounded),
+        ),
+        PlayPauseButton(
+          status: provider.status,
+          onPressed: provider.togglePlayPause,
+          size: 44,
+          filled: true,
+        ),
+        IconButton(
+          tooltip: l10n.nextStation,
+          iconSize: 36,
+          color: glass.textPrimary,
+          onPressed: canSkip ? provider.playNext : null,
+          icon: const Icon(Icons.skip_next_rounded),
+        ),
+        IconButton(
+          tooltip: l10n.randomStation,
+          iconSize: 28,
+          color: glass.textSecondary,
+          onPressed: canSkip ? provider.playRandom : null,
+          icon: const Icon(Icons.shuffle_rounded),
+        ),
+      ],
     );
   }
 }

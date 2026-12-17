@@ -25,6 +25,12 @@ class FakeRadioPlayer implements RadioPlayer {
   /// Si es `true`, la próxima emisora falla al conectar.
   bool failNext = false;
 
+  /// Emisoras que nunca conectan.
+  final Set<String> dead = {};
+
+  /// Si la última emisora se abrió con la opción de probar otra si falla.
+  bool skipOnError = false;
+
   @override
   Stream<PlaybackStatus> get statusStream => _status.stream;
   @override
@@ -34,12 +40,20 @@ class FakeRadioPlayer implements RadioPlayer {
   @override
   ValueListenable<Duration?> get sleepRemaining => _sleep;
 
+  final StreamController<RadioSkip> _skips = StreamController.broadcast();
+  @override
+  Stream<RadioSkip> get skipStream => _skips.stream;
+
+  /// Botón de la notificación, los auriculares o el auto.
+  void emitSkip(RadioSkip skip) => _skips.add(skip);
+
   void emitNowPlaying(String? title) => _nowPlaying.add(title);
 
   @override
-  Future<void> playStation(Station station) async {
+  Future<void> playStation(Station station, {bool skipOnError = false}) async {
     played.add(station);
-    if (failNext) {
+    this.skipOnError = skipOnError;
+    if (failNext || dead.contains(station.id)) {
       failNext = false;
       _errors.add('No se pudo conectar con ${station.nombre}.');
       _status.add(PlaybackStatus.idle);

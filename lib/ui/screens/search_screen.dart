@@ -198,7 +198,8 @@ class _RadioResults extends StatelessWidget {
       ] else ...[
         SliverList.builder(
           itemCount: results.length,
-          itemBuilder: (context, index) => StationCard(station: results[index]),
+          itemBuilder: (context, index) =>
+              StationCard(station: results[index], from: results),
         ),
         const SliverToBoxAdapter(child: SearchWorldCard()),
       ],

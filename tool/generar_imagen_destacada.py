@@ -3,8 +3,8 @@
 Uso (desde la raíz del proyecto):  python tool/generar_imagen_destacada.py
 
 Fondo azul noche con brillo violeta, el ícono, el nombre, el lema y un
-teléfono con las tarjetas de vidrio de la app. No usa logos de emisoras, portadas
-de canciones ni la marca YouTube: son marcas y obras de terceros.
+teléfono con las tarjetas de vidrio de la app. No usa logos de emisoras:
+son marcas de terceros.
 
 Requiere Pillow (pip install pillow) y las fuentes Segoe UI de Windows.
 """

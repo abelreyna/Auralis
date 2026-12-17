@@ -52,6 +52,15 @@ class AppLocalizationsPt extends AppLocalizations {
   String get stop => 'Parar';
 
   @override
+  String get previousStation => 'Rádio anterior';
+
+  @override
+  String get nextStation => 'Próxima rádio';
+
+  @override
+  String get randomStation => 'Rádio aleatória';
+
+  @override
   String get next => 'Próxima';
 
   @override
@@ -715,7 +724,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get manualPlayerBody =>
-      'Toque no player embaixo para abri-lo. Dali você compartilha a rádio, marca como favorita ou põe o temporizador para desligar sozinha.';
+      'Toque no player de baixo para abri-lo. Com as setas você vai para a rádio anterior ou a próxima da lista, e com as setas cruzadas toca uma aleatória. De lá você também compartilha a rádio, marca como favorita ou ativa o timer para que desligue sozinha.';
 
   @override
   String get manualAccountTitle => 'Sua conta';
@@ -888,7 +897,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get tourNewsBody =>
-      'Retiramos a seção de música do YouTube para nos dedicarmos por completo às rádios ao vivo. Suas rádios favoritas continuam aqui.';
+      'A seção de música saiu: agora tudo gira em torno das rádios ao vivo. Suas rádios favoritas continuam aqui.';
 
   @override
   String get stationOwnerTitle => 'É a sua rádio?';

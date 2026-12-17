@@ -32,7 +32,7 @@ class SurpriseRadioCard extends StatelessWidget {
         button: true,
         child: GlassPanel(
           radius: 18,
-          glow: AppColors.playlistGradient.first,
+          glow: AppColors.brandGradient.first,
           glowStrength: 0.6,
           onTap: finding ? null : () => _play(context, radio),
           child: Padding(
@@ -42,9 +42,7 @@ class SurpriseRadioCard extends StatelessWidget {
                 DecoratedBox(
                   decoration: const BoxDecoration(
                     shape: BoxShape.circle,
-                    gradient: LinearGradient(
-                      colors: AppColors.playlistGradient,
-                    ),
+                    gradient: LinearGradient(colors: AppColors.brandGradient),
                   ),
                   child: SizedBox.square(
                     dimension: 38,

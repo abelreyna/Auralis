@@ -112,7 +112,7 @@ class _Benefit extends StatelessWidget {
               DecoratedBox(
                 decoration: const BoxDecoration(
                   shape: BoxShape.circle,
-                  gradient: LinearGradient(colors: AppColors.playlistGradient),
+                  gradient: LinearGradient(colors: AppColors.brandGradient),
                 ),
                 child: Padding(
                   padding: const EdgeInsets.all(9),

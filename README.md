@@ -2,8 +2,6 @@
 
 Auralis (antes **Radios Perú Mix**) es un directorio y reproductor de emisoras de radio en vivo del Perú y del mundo, para **Android** e **iOS**. Está en español, inglés y portugués. Está hecho con **Flutter**.
 
-La especificación completa está en [documentacion_proyecto_radio.md](documentacion_proyecto_radio.md).
-
 ## Funcionalidades
 
 - **Idiomas:** español, inglés y portugués (`lib/l10n/*.arb`).
@@ -13,7 +11,10 @@ La especificación completa está en [documentacion_proyecto_radio.md](documenta
   - Por defecto se muestran las radios del país donde está el teléfono. El país sale de la red móvil o del chip y, si no hay, de la región del teléfono; no usa el GPS ni pide permisos. Si no se sabe, se usa Perú.
   - El botón con la bandera junto a «Radios en Vivo» (y Ajustes → País de las radios) abre la lista de países de Radio Browser, con buscador y la opción «Automático».
 - **Catálogo híbrido** para el Perú: el JSON curado [`assets/data/radios_peru.json`](assets/data/radios_peru.json), servido desde GitHub, se combina con cientos de emisoras peruanas de [Radio Browser API](https://www.radio-browser.info/) sin duplicados. Los demás países usan solo Radio Browser, con las más escuchadas en «Radios en Vivo».
-- **Reproducción en segundo plano** con controles de Play/Pausa y Cerrar en la notificación y en la pantalla de bloqueo. Cerrar detiene la radio y saca la app de Recientes.
+- **Reproducción en segundo plano** con Anterior, Play/Pausa, Siguiente y Cerrar en la notificación y en la pantalla de bloqueo. Cerrar detiene la radio y saca la app de Recientes.
+- **Anterior, siguiente y al azar:** en el reproductor, la notificación, los auriculares y el auto. Recorren la lista donde se tocó la radio (Radios en Vivo, resultados, favoritas o todas las del país) y, si una no conecta, prueban otra, hasta tres. El botón de flechas cruzadas pone una al azar del país; después, Anterior vuelve a la de antes.
+- **Radio sorpresa:** una radio al azar de cualquier parte del mundo.
+- **Reconexión automática** si se corta internet, y **«Seguir escuchando»** con la última radio.
 - **Metadatos en vivo (ICY)**: canción o programa en curso, en la app y en la notificación.
 - **Buscador y filtros** por nombre, frecuencia, departamento/región y género.
 - **Búsqueda por voz:** el micrófono de cada buscador abre el reconocimiento de voz del teléfono; lo dicho se escribe y se busca solo. Mientras se habla, la radio se pausa. La app no graba audio ni pide el permiso de micrófono.
@@ -31,13 +32,17 @@ La especificación completa está en [documentacion_proyecto_radio.md](documenta
 - **Temporizador de apagado** de 15, 30, 45 o 60 minutos.
 - **Diseño de vidrio con brillos de neón**, en modo oscuro (predeterminado), claro o según el sistema.
 - **Compartir** la app o la emisora actual. El enlace `auralis://station/<id>` abre la app reproduciendo esa emisora (los de antes, `radiosperumix://station/<id>`, también).
-- **Sin publicidad propia** ni SDK de AdMob (ver [Activar anuncios](#activar-anuncios-admob)).
+- **Sin publicidad propia** ni SDK de anuncios.
 
-## Música de YouTube (retirada en la 2.2.0)
+## Versiones anteriores a la 2.2.0
 
-Hasta la 2.1.1 la app tenía búsqueda de canciones, mixes y playlists de YouTube. Ese código está en la etiqueta [`musica-youtube-2.1.1`](https://github.com/abelreyna/Auralis/tree/musica-youtube-2.1.1).
+Hasta la 2.1.1 la app tenía una sección de música. Su código está en la etiqueta [`musica-youtube-2.1.1`](https://github.com/abelreyna/Auralis/tree/musica-youtube-2.1.1).
 
-Mientras alguien use la 2.1.1 no se borran `assets/data/musica_peru.json` (esa versión lo descarga de aquí) ni el servidor de [`server/`](server/README.md). Las playlists guardadas en las cuentas se conservan sin usarse (`CloudLibrary.oldPlaylists`).
+Esto queda **solo para quien aún use la 2.1.1** y se borra cuando nadie la tenga:
+
+- `assets/data/musica_peru.json`: esa versión lo descarga de aquí.
+- [`server/`](server/README.md), el servidor de Cloudflare, y sus claves.
+- `CloudLibrary.oldPlaylists`: conserva las playlists de las cuentas, sin usarlas. En el teléfono, la app borra los datos de esa sección al abrirse.
 
 ## Requisitos
 
@@ -81,7 +86,10 @@ lib/
 │   ├── radio_api_service.dart        # Servicio híbrido GitHub JSON + Radio Browser API, y lista de países
 │   ├── device_service.dart           # País del teléfono, nombres de países y búsqueda por voz (MainActivity.kt)
 │   ├── remote_json_loader.dart       # Red → caché → JSON empaquetado (radios y emisoras retiradas)
-│   ├── audio_handler.dart            # just_audio + audio_service, errores de stream y Sleep Timer
+│   ├── audio_handler.dart            # just_audio + audio_service, notificación, errores y temporizador
+│   ├── reconnector.dart              # Recupera la radio cuando se corta internet
+│   ├── cache_store.dart              # Respuestas de internet guardadas en la carpeta de caché
+│   ├── guarded_client.dart           # Cliente de red con servidores permitidos y límites
 │   ├── storage_service.dart          # Favoritos, tema, recientes, cachés y la primera vez
 │   ├── account_service.dart          # Contrato de la cuenta de Google y la nube (falso en las pruebas)
 │   ├── firebase_account_service.dart # Google Sign-In, Firebase Auth y Cloud Firestore
@@ -89,11 +97,11 @@ lib/
 │   └── share_service.dart            # Textos y diálogo nativo para compartir
 ├── providers/
 │   ├── language_provider.dart        # Idioma de la app (automático o elegido)
-│   ├── radio_provider.dart           # Estado de la radio, favoritas y país de las radios
+│   ├── radio_provider.dart           # Radio que suena, anterior/siguiente, favoritas y país
 │   ├── account_provider.dart         # Inicio de sesión, perfil y sincronización con la nube
 │   └── onboarding_provider.dart      # Bienvenida y recorrido guiado
 └── ui/
-    ├── shell/                        # AppShell (4 pestañas), ShellController y recorrido guiado
+    ├── shell/                        # AppShell (pestañas), ShellController y recorrido guiado
     ├── screens/                      # Inicio, Buscar, Favoritos, Ajustes, reproductor, Mi cuenta, bienvenida y manual
     └── widgets/                      # Vidrio, tarjetas, mini reproductor…
 ```
@@ -144,14 +152,3 @@ Si está en `radios_peru.json`, quítala también de ahí: así deja de verse en
 
 - Equipo de firma en Xcode y publicación en App Store.
 - Reemplazar `AppConstants.appStoreUrl` por el enlace de App Store cuando la app esté publicada.
-
-## Activar anuncios (AdMob)
-
-1. Agrega el SDK:
-   ```bash
-   flutter pub add google_mobile_ads
-   ```
-2. Agrega el ID de aplicación de AdMob en `AndroidManifest.xml` (`<meta-data android:name="com.google.android.gms.ads.APPLICATION_ID" .../>`) y en `Info.plist` (`GADApplicationIdentifier`).
-3. En `main.dart`, inicializa con `MobileAds.instance.initialize()`. En `lib/ui/widgets/ad_space.dart`, carga un `BannerAd` y muéstralo con `AdWidget`. Después coloca `AdSpace`, por ejemplo, encima del mini reproductor, en `lib/ui/shell/app_shell.dart`.
-4. Cambia `AppConstants.enableAds` a `true`.
-5. Actualiza la política de privacidad y la sección de anuncios y datos en Play Console.

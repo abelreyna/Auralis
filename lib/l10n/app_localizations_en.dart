@@ -52,6 +52,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get stop => 'Stop';
 
   @override
+  String get previousStation => 'Previous station';
+
+  @override
+  String get nextStation => 'Next station';
+
+  @override
+  String get randomStation => 'Random station';
+
+  @override
   String get next => 'Next';
 
   @override
@@ -710,7 +719,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get manualPlayerBody =>
-      'Tap the player at the bottom to open it. From there you share the station, add it to favorites or set the sleep timer so it turns off by itself.';
+      'Tap the player at the bottom to open it. The arrows take you to the previous or next station in the list, and the crossed arrows play a random one. From there you can also share the station, mark it as a favorite or set the timer to turn it off automatically.';
 
   @override
   String get manualAccountTitle => 'Your account';
@@ -884,7 +893,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get tourNewsBody =>
-      'We removed the YouTube music section to focus entirely on live radio. Your favorite stations are still here.';
+      'The music section is gone: everything is now about live radio. Your favorite stations are still here.';
 
   @override
   String get stationOwnerTitle => 'Is this your station?';
