@@ -42,6 +42,12 @@ abstract final class AppConstants {
       'assets/data/emisoras_bloqueadas.json';
   static const String blocklistCacheKey = 'emisoras-bloqueadas';
 
+  /// Logos corregidos de emisoras de Radio Browser.
+  static const String logosUrl =
+      'https://raw.githubusercontent.com/abelreyna/Auralis/main/assets/data/logos_radios.json';
+  static const String logosAssetPath = 'assets/data/logos_radios.json';
+  static const String logosCacheKey = 'logos-radios';
+
   // ---------------------------------------------------------------------------
   // Límites
   // ---------------------------------------------------------------------------

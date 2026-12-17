@@ -1,10 +1,11 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/station_logos.dart';
 import '../../models/station_model.dart';
 
-/// Logo de la emisora guardado en caché. Si no tiene logo o falla la
-/// descarga, muestra las iniciales sobre un color derivado del nombre.
+/// Logo de la emisora guardado en caché, completo y sobre fondo blanco: muchos
+/// son alargados o transparentes. Si no tiene logo o falla la descarga, muestra las iniciales sobre un color derivado del nombre.
 class StationLogo extends StatelessWidget {
   const StationLogo({
     super.key,
@@ -25,18 +26,26 @@ class StationLogo extends StatelessWidget {
       borderRadius: BorderRadius.circular(borderRadius),
       child: SizedBox.square(
         dimension: size,
-        child: station.urlLogo.isEmpty
-            ? fallback
-            : CachedNetworkImage(
-                imageUrl: station.urlLogo,
-                fit: BoxFit.cover,
-                // Descarga el logo al tamaño en que se muestra para ahorrar
-                // memoria y datos móviles.
-                memCacheWidth: (size * pixelRatio).round(),
-                fadeInDuration: const Duration(milliseconds: 200),
-                placeholder: (context, url) => fallback,
-                errorWidget: (context, url, error) => fallback,
+        child: ValueListenableBuilder(
+          valueListenable: StationLogos.corrections,
+          builder: (context, _, _) {
+            final url = StationLogos.urlFor(station);
+            if (url.isEmpty) return fallback;
+            return CachedNetworkImage(
+              imageUrl: url,
+              imageBuilder: (context, image) => ColoredBox(
+                color: Colors.white,
+                child: Image(image: image, fit: BoxFit.contain),
               ),
+              // Descarga el logo al tamaño en que se muestra para ahorrar
+              // memoria y datos móviles.
+              memCacheWidth: (size * pixelRatio).round(),
+              fadeInDuration: const Duration(milliseconds: 200),
+              placeholder: (context, url) => fallback,
+              errorWidget: (context, url, error) => fallback,
+            );
+          },
+        ),
       ),
     );
   }

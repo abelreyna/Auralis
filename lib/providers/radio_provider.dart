@@ -235,6 +235,9 @@ class RadioProvider extends ChangeNotifier {
 
   StationBlocklist _blocklist = const StationBlocklist();
 
+  /// Logos corregidos de las emisoras; las tarjetas se actualizan solas.
+  Future<void> loadLogos() => _api.loadLogos();
+
   /// Carga las emisoras retiradas: primero las que ya se conocían y luego la
   /// lista al día. Ninguna se muestra ni se puede reproducir.
   Future<void> loadBlocklist() async {

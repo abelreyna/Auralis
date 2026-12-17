@@ -64,6 +64,7 @@ Future<void> main() async {
   DeepLinkService().listen(radio.handleDeepLink);
   unawaited(radio.loadStations());
   unawaited(radio.loadCountries());
+  unawaited(radio.loadLogos());
   unawaited(radio.loadBlocklist());
   // Nombres de los países en el idioma de la app, y de nuevo si cambia.
   unawaited(radio.loadCountryNames(language.languageCode));

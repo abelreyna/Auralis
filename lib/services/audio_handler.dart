@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 import 'package:just_audio/just_audio.dart';
 
 import '../core/constants.dart';
+import '../core/station_logos.dart';
 import '../core/security.dart';
 import '../l10n/l10n.dart';
 import '../models/station_model.dart';
@@ -173,6 +174,7 @@ class RadioAudioHandler extends BaseAudioHandler implements RadioPlayer {
     _reconnector.reset();
     _nowPlaying.add(null);
 
+    final logo = StationLogos.urlFor(station);
     final item = MediaItem(
       id: station.id,
       title: station.nombre,
@@ -181,7 +183,7 @@ class RadioAudioHandler extends BaseAudioHandler implements RadioPlayer {
           : station.subtitle,
       album: AppConstants.appName,
       genre: station.genero,
-      artUri: station.urlLogo.isEmpty ? null : Uri.tryParse(station.urlLogo),
+      artUri: logo.isEmpty ? null : Uri.tryParse(logo),
       isLive: true,
     );
     mediaItem.add(item);

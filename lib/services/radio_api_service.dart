@@ -7,6 +7,7 @@ import 'package:http/http.dart' as http;
 import '../core/text_utils.dart';
 import '../core/constants.dart';
 import '../core/security.dart';
+import '../core/station_logos.dart';
 import '../core/station_keys.dart';
 import '../models/radio_country.dart';
 import '../models/station_blocklist.dart';
@@ -261,6 +262,33 @@ class RadioApiService {
       isUsable: (value) => value != null,
     );
     return blocklist ?? const StationBlocklist();
+  }
+
+  /// Logos corregidos: primero los que ya están en el teléfono y después los de
+  /// GitHub, como mucho una descarga cada [AppConstants.catalogCacheTtl].
+  Future<void> loadLogos() async {
+    try {
+      final entry = await _cache.read(AppConstants.logosCacheKey);
+      final saved = StationLogos.parse(
+        entry?.body ?? await _bundle.loadString(AppConstants.logosAssetPath),
+      );
+      if (saved.isNotEmpty) StationLogos.corrections.value = saved;
+      final (logos, _) = await loadJsonWithFallback(
+        client: _client,
+        bundle: _bundle,
+        url: AppConstants.logosUrl,
+        assetPath: AppConstants.logosAssetPath,
+        cache: _cache,
+        cacheKey: AppConstants.logosCacheKey,
+        clock: _clock,
+        parse: StationLogos.parse,
+        isUsable: (value) => value.isNotEmpty,
+        freshFor: AppConstants.catalogCacheTtl,
+      );
+      if (logos.isNotEmpty) StationLogos.corrections.value = logos;
+    } on Object {
+      // Sin la lista, cada radio muestra el logo de su catálogo.
+    }
   }
 
   /// Emisoras de un país en Radio Browser ordenadas por popularidad, a partir

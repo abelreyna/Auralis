@@ -16,7 +16,7 @@
     "region": "Lima",
     "genero": "Noticias",
     "url_stream": "https://neptuno-2-audio.mediaserver.digital/79525baf-b0f5-4013-a8bd-3c5c293c6561",
-    "url_logo": "https://statics.exitosanoticias.pe/exitosa/img/global/favicon.png",
+    "url_logo": "https://static2.mytuner.mobi/media/tvos_radios/145/radio-exitosa.f046bec1.jpg",
     "es_destacada": true
   },
   {
@@ -66,7 +66,7 @@
     "region": "Lima",
     "genero": "Rock & Pop",
     "url_stream": "https://mdstrm.com/audio/6839e28eb3fdc597ac2e2e43/icecast.audio",
-    "url_logo": "https://mmo.aiircdn.com/766/64637f9984614.png",
+    "url_logo": "https://static2.mytuner.mobi/media/tvos_radios/421/radio-magica-883-fm.ec269816.png",
     "es_destacada": false
   },
   {
@@ -111,12 +111,12 @@
   },
   {
     "id": "pe_lamega_lima",
-    "nombre": "Radio La Mega",
-    "frecuencia": "",
+    "nombre": "Radio MegaMix",
+    "frecuencia": "96.7 FM",
     "region": "Lima",
     "genero": "Cumbia",
     "url_stream": "https://mdstrm.com/audio/5fada56fe4e09508207a7951/icecast.audio",
-    "url_logo": "https://eaudioplayer.radio-grpp.io/static/dist/img/favicons/apple-touch-icon.png",
+    "url_logo": "https://cdn.onlineradiobox.com/img/l/4/121254.v7.png",
     "es_destacada": false
   },
   {
@@ -126,7 +126,7 @@
     "region": "Lima",
     "genero": "Cumbia",
     "url_stream": "https://mdstrm.com/audio/6839e1f153fcf56d988d5943/icecast.audio",
-    "url_logo": "https://mmo.aiircdn.com/766/65031e32c1e74.png",
+    "url_logo": "https://static2.mytuner.mobi/media/tvos_radios/243/radio-nueva-q.79783f13.png",
     "es_destacada": false
   },
   {
@@ -136,7 +136,7 @@
     "region": "Lima",
     "genero": "Cumbia",
     "url_stream": "https://lakalle.egostreaming.pe/radio/a7b9c3e4567f8d0123456789/",
-    "url_logo": "https://cdn.instant.audio/images/logos/radios-com-pe/kalle.png",
+    "url_logo": "https://static2.mytuner.mobi/media/tvos_radios/484/radio-la-kalle.dc00363f.jpg",
     "es_destacada": false
   },
   {
@@ -176,7 +176,7 @@
     "region": "Lima",
     "genero": "Baladas",
     "url_stream": "https://mdstrm.com/audio/6839e2376607bdf6b2fcde27/icecast.audio",
-    "url_logo": "https://mmo.aiircdn.com/766/6a97035cd37a8910818.png",
+    "url_logo": "https://static2.mytuner.mobi/media/tvos_radios/567/radio-ritmo-romantica.e8e292c5.png",
     "es_destacada": true
   },
   {
@@ -186,7 +186,7 @@
     "region": "Lima",
     "genero": "Baladas",
     "url_stream": "https://mdstrm.com/audio/5fada514fc16c006bd63370f/icecast.audio",
-    "url_logo": "https://eaudioplayer.radio-grpp.io/static/dist/img/favicons/apple-touch-icon.png?v=2016063020297",
+    "url_logo": "https://static2.mytuner.mobi/media/tvos_radios/eLk5CpPL4E.png",
     "es_destacada": false
   },
   {
@@ -196,7 +196,7 @@
     "region": "Lima",
     "genero": "Baladas",
     "url_stream": "https://mdstrm.com/audio/5fad731fcf097a068af3c8f7/icecast.audio",
-    "url_logo": "https://sportada.radio-grpp.io/felicidad/img/img_compartir_felicidad.png",
+    "url_logo": "https://static2.mytuner.mobi/media/tvos_radios/tkVbkyCh6S.jpg",
     "es_destacada": false
   },
   {
@@ -216,7 +216,7 @@
     "region": "Lima",
     "genero": "Folklore",
     "url_stream": "http://live.radiofolkperu.com/listen/radiofolkperu/radio.mp3",
-    "url_logo": "",
+    "url_logo": "https://static2.mytuner.mobi/media/tvos_radios/047/radiofolkperucom-953fm-musica-andina-latinoamericana.67aac802.png",
     "es_destacada": false
   },
   {
@@ -256,7 +256,7 @@
     "region": "Arequipa",
     "genero": "Noticias",
     "url_stream": "https://tupanel.info/stream/radioyaravi/stream",
-    "url_logo": "",
+    "url_logo": "https://static2.mytuner.mobi/media/tvos_radios/sbejepghhg7z.png",
     "es_destacada": false
   },
   {
@@ -266,7 +266,7 @@
     "region": "Arequipa",
     "genero": "Rock & Pop",
     "url_stream": "https://tupanel.info:2000/stream/radiojr/stream",
-    "url_logo": "",
+    "url_logo": "https://static2.mytuner.mobi/media/tvos_radios/vh7ccjsuuc5y.jpg",
     "es_destacada": false
   },
   {
@@ -286,7 +286,7 @@
     "region": "Cusco",
     "genero": "Variado",
     "url_stream": "https://stream.laut.fm/ramcusco",
-    "url_logo": "",
+    "url_logo": "https://assets.laut.fm/10237dbd1ca917dfdfbf113f8a76cd7c?t=_640x640",
     "es_destacada": false
   },
   {
@@ -316,7 +316,7 @@
     "region": "Lambayeque",
     "genero": "Variado",
     "url_stream": "https://sp.onliveperu.com/8128/stream",
-    "url_logo": "",
+    "url_logo": "https://www.estacionesfm.com/logos_radio/radio_fuego_4x4x4x.png",
     "es_destacada": false
   },
   {
@@ -326,7 +326,7 @@
     "region": "Lambayeque",
     "genero": "Variado",
     "url_stream": "https://sp.oyotunstream.com:10979/;",
-    "url_logo": "",
+    "url_logo": "https://raw.githubusercontent.com/abelreyna/Auralis/main/docs/logos/jhc.png",
     "es_destacada": false
   },
   {
@@ -336,7 +336,7 @@
     "region": "Áncash",
     "genero": "Cumbia",
     "url_stream": "https://panel.innovatestream.pe:10990/undefined",
-    "url_logo": "https://i0.wp.com/radionova.pe/wp-content/uploads/2022/08/cropped-LOGO-4-2048x1365-11.png?fit=500%2C226&ssl=1",
+    "url_logo": "https://static2.mytuner.mobi/media/tvos_radios/kbc7y835ayqm.jpg",
     "es_destacada": false
   },
   {
@@ -356,7 +356,7 @@
     "region": "Junín",
     "genero": "Variado",
     "url_stream": "https://streaming.virtugo.digital:8002/stream",
-    "url_logo": "https://radio1550.com/uploads/logos/OoHiata9WQe3kOtMknIyFji88wmeIsmFWDBb4ZHq.png",
+    "url_logo": "https://static2.mytuner.mobi/media/tvos_radios/469/radio-1550-am.a04fa85a.png",
     "es_destacada": false
   },
   {
@@ -366,7 +366,7 @@
     "region": "Apurímac",
     "genero": "Noticias",
     "url_stream": "https://servistreampro.info:8486/;",
-    "url_logo": "https://radiotitanka.pe/imgs/titanka_logo.png",
+    "url_logo": "https://static2.mytuner.mobi/media/tvos_radios/962/radio-titanka-abancay.059a1cbc.png",
     "es_destacada": false
   },
   {
@@ -396,7 +396,7 @@
     "region": "Tacna",
     "genero": "Noticias",
     "url_stream": "http://sp.oyotunstream.com:8064/",
-    "url_logo": "",
+    "url_logo": "https://static2.mytuner.mobi/media/tvos_radios/677/radio-andina-tarata.ec31777e.png",
     "es_destacada": false
   },
   {
