@@ -428,5 +428,15 @@
     "url_stream": "https://mediastreamm.com/8202/stream/;",
     "url_logo": "",
     "es_destacada": false
+  },
+  {
+    "id": "web_recuerda",
+    "nombre": "Recuerda",
+    "frecuencia": "",
+    "region": "Internet",
+    "genero": "Baladas",
+    "url_stream": "https://recuerda.streeemer.com/listen/recuerda/radio.aac",
+    "url_logo": "https://static2.mytuner.mobi/media/tvos_radios/007/recuerda.ec023a93.png",
+    "es_destacada": false
   }
 ]
