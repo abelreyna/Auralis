@@ -1173,6 +1173,18 @@ abstract class AppLocalizations {
   /// **'Toca una radio para escucharla. Sigue sonando aunque bloquees el celular, y la controlas desde la notificación. ¿Te duermes escuchándola? En el reproductor pones el temporizador y se apaga sola.'**
   String get tourLiveBody;
 
+  /// No description provided for @tourRandomTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Radios al azar'**
+  String get tourRandomTitle;
+
+  /// No description provided for @tourRandomBody.
+  ///
+  /// In es, this message translates to:
+  /// **'¿No sabes qué escuchar? Toca aquí y suena una radio de cualquier parte del mundo. En el reproductor, las flechas cruzadas ponen otra al azar, y con las demás flechas pasas a la anterior o a la siguiente.'**
+  String get tourRandomBody;
+
   /// No description provided for @tourVoiceTitle.
   ///
   /// In es, this message translates to:
@@ -1302,7 +1314,7 @@ abstract class AppLocalizations {
   /// No description provided for @manualRadiosBody.
   ///
   /// In es, this message translates to:
-  /// **'En Inicio, toca cualquier radio para escucharla. Sigue sonando si sales de la app o apagas la pantalla, y la pausas o la detienes desde la notificación. Desliza la lista hacia abajo para actualizarla.'**
+  /// **'En Inicio, toca cualquier radio para escucharla. Sigue sonando si sales de la app o apagas la pantalla, y la pausas o la detienes desde la notificación. Desliza la lista hacia abajo para actualizarla. «Radio sorpresa» pone una al azar de cualquier parte del mundo.'**
   String get manualRadiosBody;
 
   /// No description provided for @manualCountryTitle.

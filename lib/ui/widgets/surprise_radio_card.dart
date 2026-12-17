@@ -26,68 +26,65 @@ class SurpriseRadioCard extends StatelessWidget {
         ? '${countryFlag(country)} ${radio.countryName(country)} · '
               '${station.nombre}'
         : l10n.surpriseHint;
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
-      child: Semantics(
-        button: true,
-        child: GlassPanel(
-          radius: 18,
-          glow: AppColors.brandGradient.first,
-          glowStrength: 0.6,
-          onTap: finding ? null : () => _play(context, radio),
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(10, 8, 12, 8),
-            child: Row(
-              children: [
-                DecoratedBox(
-                  decoration: const BoxDecoration(
-                    shape: BoxShape.circle,
-                    gradient: LinearGradient(colors: AppColors.brandGradient),
-                  ),
-                  child: SizedBox.square(
-                    dimension: 38,
-                    child: finding
-                        ? const Padding(
-                            padding: EdgeInsets.all(10),
-                            child: CircularProgressIndicator(
-                              strokeWidth: 2.5,
-                              color: Colors.white,
-                            ),
-                          )
-                        : const Icon(
-                            Icons.casino_rounded,
+    return Semantics(
+      button: true,
+      child: GlassPanel(
+        radius: 18,
+        glow: AppColors.brandGradient.first,
+        glowStrength: 0.6,
+        onTap: finding ? null : () => _play(context, radio),
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(10, 8, 12, 8),
+          child: Row(
+            children: [
+              DecoratedBox(
+                decoration: const BoxDecoration(
+                  shape: BoxShape.circle,
+                  gradient: LinearGradient(colors: AppColors.brandGradient),
+                ),
+                child: SizedBox.square(
+                  dimension: 38,
+                  child: finding
+                      ? const Padding(
+                          padding: EdgeInsets.all(10),
+                          child: CircularProgressIndicator(
+                            strokeWidth: 2.5,
                             color: Colors.white,
-                            size: 22,
                           ),
-                  ),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        l10n.surpriseTitle,
-                        style: TextStyle(
-                          color: glass.textPrimary,
-                          fontWeight: FontWeight.w700,
-                          fontSize: 15,
+                        )
+                      : const Icon(
+                          Icons.casino_rounded,
+                          color: Colors.white,
+                          size: 22,
                         ),
-                      ),
-                      Text(
-                        subtitle,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                          color: glass.textSecondary,
-                          fontSize: 12.5,
-                        ),
-                      ),
-                    ],
-                  ),
                 ),
-              ],
-            ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      l10n.surpriseTitle,
+                      style: TextStyle(
+                        color: glass.textPrimary,
+                        fontWeight: FontWeight.w700,
+                        fontSize: 15,
+                      ),
+                    ),
+                    Text(
+                      subtitle,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        color: glass.textSecondary,
+                        fontSize: 12.5,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
           ),
         ),
       ),

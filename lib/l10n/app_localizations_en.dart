@@ -616,6 +616,13 @@ class AppLocalizationsEn extends AppLocalizations {
       'Tap a station to listen. It keeps playing even when you lock your phone, and you control it from the notification. Falling asleep to it? Set the sleep timer in the player and it turns off by itself.';
 
   @override
+  String get tourRandomTitle => 'Random stations';
+
+  @override
+  String get tourRandomBody =>
+      'Not sure what to listen to? Tap here to play a station from anywhere in the world. In the player, the crossed arrows play another random one, and the other arrows take you to the previous or next station.';
+
+  @override
   String get tourVoiceTitle => 'Search and voice';
 
   @override
@@ -691,7 +698,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get manualRadiosBody =>
-      'On Home, tap any station to listen. It keeps playing if you leave the app or turn off the screen, and you pause or stop it from the notification. Pull the list down to refresh it.';
+      'On Home, tap any station to listen. It keeps playing if you leave the app or turn off the screen, and you pause or stop it from the notification. Pull the list down to refresh it. “Surprise station” plays a random one from anywhere in the world.';
 
   @override
   String get manualCountryTitle => 'Countries, genres and regions';

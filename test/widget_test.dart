@@ -830,11 +830,11 @@ void main() {
 
       // El recorrido empieza solo.
       expect(find.text('Te mostramos la app'), findsOneWidget);
-      expect(find.text('1 de 8'), findsOneWidget);
+      expect(find.text('1 de 9'), findsOneWidget);
       await tester.tap(find.text('Siguiente'));
       await tester.pumpAndSettle();
       expect(find.text('Tu cuenta'), findsOneWidget);
-      expect(find.text('2 de 8'), findsOneWidget);
+      expect(find.text('2 de 9'), findsOneWidget);
 
       // «Omitir» lo cierra y no vuelve a salir.
       await tester.tap(find.text('Omitir'));
@@ -861,6 +861,7 @@ void main() {
         'Tu cuenta',
         'País de las radios',
         'Radios en vivo',
+        'Radios al azar',
         'Buscar y por voz',
         'Favoritos',
         'Ajustes',
@@ -882,9 +883,10 @@ void main() {
       await pumpApp(tester, firstLaunch: true, realPhone: true);
       expect(find.text('Bienvenido a Auralis'), findsNothing);
       expect(find.text('Auralis ahora es solo radio'), findsOneWidget);
-      expect(find.text('1 de 1'), findsNothing);
-      await tester.tap(find.text('Listo'));
-      await tester.pumpAndSettle();
+      expect(await walkTour(tester), [
+        'Auralis ahora es solo radio',
+        'Radios al azar',
+      ]);
       expect(find.text('Auralis ahora es solo radio'), findsNothing);
       expect(storage.getTourSeen(), isTrue);
       expect(storage.getTourVersion(), AppConstants.tourVersion);
@@ -1012,6 +1014,7 @@ void main() {
         'Tu cuenta',
         'País de las radios',
         'Radios en vivo',
+        'Radios al azar',
         'Buscar y por voz',
         'Favoritos',
         'Ajustes',
@@ -1046,6 +1049,16 @@ void main() {
       expect(player.played, [station]);
       expect(provider.currentStation?.id, station.id);
       expect(find.text(progress), findsOneWidget);
+
+      await tester.tap(find.text('Siguiente'));
+      await tester.pumpAndSettle();
+      expect(find.text('Radios al azar'), findsOneWidget);
+
+      // La radio sorpresa también se puede probar ahí mismo.
+      await tester.tap(find.text('Radio sorpresa'));
+      await tester.pumpAndSettle();
+      expect(player.played, hasLength(2));
+      expect(find.text('Radios al azar'), findsOneWidget);
 
       await tester.tap(find.text('Siguiente'));
       await tester.pumpAndSettle();

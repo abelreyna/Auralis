@@ -623,6 +623,13 @@ class AppLocalizationsEs extends AppLocalizations {
       'Toca una radio para escucharla. Sigue sonando aunque bloquees el celular, y la controlas desde la notificación. ¿Te duermes escuchándola? En el reproductor pones el temporizador y se apaga sola.';
 
   @override
+  String get tourRandomTitle => 'Radios al azar';
+
+  @override
+  String get tourRandomBody =>
+      '¿No sabes qué escuchar? Toca aquí y suena una radio de cualquier parte del mundo. En el reproductor, las flechas cruzadas ponen otra al azar, y con las demás flechas pasas a la anterior o a la siguiente.';
+
+  @override
   String get tourVoiceTitle => 'Buscar y por voz';
 
   @override
@@ -698,7 +705,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get manualRadiosBody =>
-      'En Inicio, toca cualquier radio para escucharla. Sigue sonando si sales de la app o apagas la pantalla, y la pausas o la detienes desde la notificación. Desliza la lista hacia abajo para actualizarla.';
+      'En Inicio, toca cualquier radio para escucharla. Sigue sonando si sales de la app o apagas la pantalla, y la pausas o la detienes desde la notificación. Desliza la lista hacia abajo para actualizarla. «Radio sorpresa» pone una al azar de cualquier parte del mundo.';
 
   @override
   String get manualCountryTitle => 'Países, géneros y regiones';

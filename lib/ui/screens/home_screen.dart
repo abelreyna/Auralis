@@ -155,7 +155,12 @@ class _RadiosHome extends StatelessWidget {
         slivers: [
           // Arriba: el mini reproductor no tapa de qué país es la sorpresa.
           const SliverToBoxAdapter(child: KeepListeningCard()),
-          const SliverToBoxAdapter(child: SurpriseRadioCard()),
+          SliverToBoxAdapter(
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+              child: SurpriseRadioCard(key: TourTargets.surprise),
+            ),
+          ),
           SliverToBoxAdapter(
             child: SectionHeader(
               l10n.liveRadios,

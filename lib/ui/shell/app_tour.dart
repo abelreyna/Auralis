@@ -13,6 +13,7 @@ abstract final class TourTargets {
   static final GlobalKey account = GlobalKey(debugLabel: 'tour:account');
   static final GlobalKey country = GlobalKey(debugLabel: 'tour:country');
   static final GlobalKey liveRadios = GlobalKey(debugLabel: 'tour:live');
+  static final GlobalKey surprise = GlobalKey(debugLabel: 'tour:surprise');
   static final GlobalKey tabSearch = GlobalKey(debugLabel: 'tour:tab-search');
   static final GlobalKey tabLibrary = GlobalKey(debugLabel: 'tour:tab-library');
   static final GlobalKey tabSettings = GlobalKey(
@@ -57,6 +58,13 @@ List<TourStep> appTourSteps(
         title: l10n.tourNewsTitle,
         body: l10n.tourNewsBody,
       ),
+      TourStep(
+        target: TourTargets.surprise,
+        interactive: true,
+        icon: Icons.casino_rounded,
+        title: l10n.tourRandomTitle,
+        body: l10n.tourRandomBody,
+      ),
     ];
   }
   return [
@@ -84,6 +92,13 @@ List<TourStep> appTourSteps(
       icon: Icons.radio_rounded,
       title: l10n.tourLiveTitle,
       body: l10n.tourLiveBody,
+    ),
+    TourStep(
+      target: TourTargets.surprise,
+      interactive: true,
+      icon: Icons.casino_rounded,
+      title: l10n.tourRandomTitle,
+      body: l10n.tourRandomBody,
     ),
     TourStep(
       target: TourTargets.tabSearch,
