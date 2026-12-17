@@ -10,6 +10,7 @@ import '../shell/app_tour.dart';
 import '../widgets/account_widgets.dart';
 import '../widgets/country_picker.dart';
 import '../widgets/glass.dart';
+import '../widgets/keep_listening_card.dart';
 import '../widgets/live_station_tile.dart';
 import '../widgets/station_card.dart';
 import '../widgets/stations_footer.dart';
@@ -153,6 +154,7 @@ class _RadiosHome extends StatelessWidget {
       child: CustomScrollView(
         slivers: [
           // Arriba: el mini reproductor no tapa de qué país es la sorpresa.
+          const SliverToBoxAdapter(child: KeepListeningCard()),
           const SliverToBoxAdapter(child: SurpriseRadioCard()),
           SliverToBoxAdapter(
             child: SectionHeader(

@@ -13,6 +13,7 @@ import '../widgets/glass.dart';
 import '../widgets/search_field.dart';
 import '../widgets/station_card.dart';
 import '../widgets/station_filters.dart';
+import '../widgets/station_owner.dart';
 import '../widgets/stations_footer.dart';
 
 /// Buscar radios por nombre, frecuencia, región y género. El buscador queda
@@ -135,10 +136,8 @@ class _RadioResults extends StatelessWidget {
         const SliverToBoxAdapter(child: RegionFilter()),
         if (provider.hasActiveFilters)
           ..._matchSlivers(context, provider)
-        else ...[
-          const SliverToBoxAdapter(child: AddStationCard()),
+        else
           ..._recentSlivers(context, provider),
-        ],
         SliverPadding(padding: EdgeInsets.only(bottom: _bottomSpace(context))),
       ],
     );
@@ -158,6 +157,11 @@ class _RadioResults extends StatelessWidget {
         ),
       ];
     }
+    // Tampoco está en el catálogo mundial: se puede pedir.
+    final canSuggest =
+        provider.isWorldwide &&
+        provider.query.length >= 3 &&
+        provider.selectedGenre == null;
     return [
       SliverToBoxAdapter(
         child: SectionHeader(
@@ -171,15 +175,25 @@ class _RadioResults extends StatelessWidget {
       // Si no hay resultados va primero, para que no quede bajo la barra.
       if (results.isEmpty) ...[
         const SliverToBoxAdapter(child: SearchWorldCard()),
-        const SliverToBoxAdapter(child: AddStationCard()),
         SliverToBoxAdapter(
-          child: MessageView(
-            icon: Icons.search_off_rounded,
-            title: l10n.noResults,
-            message: l10n.noStationsMatch,
-            actionLabel: l10n.clearFilters,
-            onAction: provider.clearFilters,
-          ),
+          child: canSuggest
+              ? MessageView(
+                  icon: Icons.search_off_rounded,
+                  title: l10n.noResults,
+                  message: l10n.suggestStationHint,
+                  actionLabel: l10n.suggestStation,
+                  onAction: () => openSupportMail(
+                    context,
+                    suggestStationMail(l10n, provider.query),
+                  ),
+                )
+              : MessageView(
+                  icon: Icons.search_off_rounded,
+                  title: l10n.noResults,
+                  message: l10n.noStationsMatch,
+                  actionLabel: l10n.clearFilters,
+                  onAction: provider.clearFilters,
+                ),
         ),
       ] else ...[
         SliverList.builder(
@@ -187,9 +201,8 @@ class _RadioResults extends StatelessWidget {
           itemBuilder: (context, index) => StationCard(station: results[index]),
         ),
         const SliverToBoxAdapter(child: SearchWorldCard()),
-        const SliverToBoxAdapter(child: AddStationCard()),
       ],
-      const SliverToBoxAdapter(child: StationsFooter(showAdd: false)),
+      const SliverToBoxAdapter(child: StationsFooter()),
     ];
   }
 

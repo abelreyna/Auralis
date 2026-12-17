@@ -85,9 +85,6 @@ abstract final class AppConstants {
   static const String curatedCacheKey = 'catalogo-curado';
   static const String countriesCacheKey = 'paises';
 
-  /// Formulario público de Radio Browser para agregar una emisora.
-  static const String addStationUrl = 'https://www.radio-browser.info/add';
-
   /// País de las radios cuando no se puede saber dónde está el teléfono.
   static const String defaultCountryCode = 'PE';
 
@@ -159,6 +156,9 @@ abstract final class AppConstants {
 
   /// Opciones del temporizador de apagado, en minutos.
   static const List<int> sleepTimerMinutes = [15, 30, 45, 60];
+
+  /// Si una emisora no responde en este tiempo, se avisa.
+  static const Duration connectTimeout = Duration(seconds: 20);
 
   /// Tras una pausa larga se reconecta el stream para volver al directo en
   /// lugar de continuar con audio atrasado del búfer.

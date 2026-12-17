@@ -106,22 +106,6 @@ class AppLocalizationsPt extends AppLocalizations {
       'Não foi possível carregar mais rádios. Verifique sua conexão.';
 
   @override
-  String get missingStation => 'Falta uma rádio?';
-
-  @override
-  String get missingStationHint => 'Adicione-a ao catálogo público';
-
-  @override
-  String get addStationTitle => 'Adicionar uma rádio';
-
-  @override
-  String get addStationBody =>
-      'As rádios vêm do Radio Browser, um catálogo público ao qual qualquer pessoa pode adicionar emissoras.\n\nNo formulário (em inglês), escreva o nome, o endereço do stream, o país e as etiquetas, como “news” ou “rock”: delas sai a categoria. Quando o catálogo a publicar, ela aparecerá no Auralis ao atualizar a lista.';
-
-  @override
-  String get openRadioBrowser => 'Abrir o Radio Browser';
-
-  @override
   String get surpriseTitle => 'Rádio surpresa';
 
   @override
@@ -168,6 +152,27 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get stationPlayError => 'Não foi possível reproduzir a rádio.';
+
+  @override
+  String get reconnecting => 'Sem sinal. Reconectando…';
+
+  @override
+  String get keepListening => 'Continuar ouvindo';
+
+  @override
+  String get suggestStation => 'Sugerir esta rádio';
+
+  @override
+  String get suggestStationHint =>
+      'Não está no catálogo mundial. Sugira e tentaremos adicioná-la.';
+
+  @override
+  String get suggestStationSubject => 'Sugestão de rádio';
+
+  @override
+  String suggestStationMail(String name) {
+    return 'Rádio: $name\nCidade ou país:\nOnde você a ouve (site ou rede social), se souber:\n';
+  }
 
   @override
   String get connecting => 'Conectando…';

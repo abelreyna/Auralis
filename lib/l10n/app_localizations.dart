@@ -268,36 +268,6 @@ abstract class AppLocalizations {
   /// **'No se pudieron cargar más radios. Revisa tu conexión.'**
   String get loadMoreFailed;
 
-  /// No description provided for @missingStation.
-  ///
-  /// In es, this message translates to:
-  /// **'¿Falta una radio?'**
-  String get missingStation;
-
-  /// No description provided for @missingStationHint.
-  ///
-  /// In es, this message translates to:
-  /// **'Agrégala al catálogo público'**
-  String get missingStationHint;
-
-  /// No description provided for @addStationTitle.
-  ///
-  /// In es, this message translates to:
-  /// **'Agregar una radio'**
-  String get addStationTitle;
-
-  /// No description provided for @addStationBody.
-  ///
-  /// In es, this message translates to:
-  /// **'Las radios salen de Radio Browser, un catálogo público al que cualquiera puede sumar emisoras.\n\nEn su formulario (en inglés) escribe el nombre, la dirección del stream, el país y las etiquetas, como «news» o «rock»: de ellas sale la categoría. Cuando el catálogo la publique, aparecerá en Auralis al actualizar la lista.'**
-  String get addStationBody;
-
-  /// No description provided for @openRadioBrowser.
-  ///
-  /// In es, this message translates to:
-  /// **'Abrir Radio Browser'**
-  String get openRadioBrowser;
-
   /// No description provided for @surpriseTitle.
   ///
   /// In es, this message translates to:
@@ -387,6 +357,42 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'No se pudo reproducir la emisora.'**
   String get stationPlayError;
+
+  /// No description provided for @reconnecting.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin señal. Reconectando…'**
+  String get reconnecting;
+
+  /// No description provided for @keepListening.
+  ///
+  /// In es, this message translates to:
+  /// **'Seguir escuchando'**
+  String get keepListening;
+
+  /// No description provided for @suggestStation.
+  ///
+  /// In es, this message translates to:
+  /// **'Sugerir esta radio'**
+  String get suggestStation;
+
+  /// No description provided for @suggestStationHint.
+  ///
+  /// In es, this message translates to:
+  /// **'No está en el catálogo mundial. Sugiérela y trataremos de agregarla.'**
+  String get suggestStationHint;
+
+  /// No description provided for @suggestStationSubject.
+  ///
+  /// In es, this message translates to:
+  /// **'Sugerencia de radio'**
+  String get suggestStationSubject;
+
+  /// No description provided for @suggestStationMail.
+  ///
+  /// In es, this message translates to:
+  /// **'Radio: {name}\nCiudad o país:\nDónde la escuchas (página web o red social), si lo sabes:\n'**
+  String suggestStationMail(String name);
 
   /// No description provided for @connecting.
   ///

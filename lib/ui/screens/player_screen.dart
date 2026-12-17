@@ -245,6 +245,10 @@ class _LiveMetadata extends StatelessWidget {
               context.l10n.connecting,
               style: TextStyle(color: glass.textSecondary, fontSize: 12),
             ),
+            PlaybackStatus.reconnecting => Text(
+              context.l10n.reconnecting,
+              style: TextStyle(color: glass.textSecondary, fontSize: 12),
+            ),
             PlaybackStatus.paused => Text(
               context.l10n.paused,
               style: TextStyle(color: glass.textSecondary, fontSize: 12),

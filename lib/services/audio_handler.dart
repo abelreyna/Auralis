@@ -9,9 +9,11 @@ import '../core/constants.dart';
 import '../core/security.dart';
 import '../l10n/l10n.dart';
 import '../models/station_model.dart';
+import 'reconnector.dart';
 
 /// Estado simplificado del reproductor que consume la interfaz.
-enum PlaybackStatus { idle, loading, playing, paused, error }
+/// [reconnecting]: ya sonaba, se cortó y se está recuperando sola.
+enum PlaybackStatus { idle, loading, playing, reconnecting, paused, error }
 
 /// Contrato del reproductor de radio. La app usa [RadioAudioHandler]; las
 /// pruebas pueden usar una implementación falsa sin plugins nativos.
@@ -44,13 +46,38 @@ abstract interface class RadioPlayer {
 /// publica la notificación nativa (Android) y los controles de la pantalla de
 /// bloqueo (iOS) con Play/Pausa y Cerrar.
 class RadioAudioHandler extends BaseAudioHandler implements RadioPlayer {
-  RadioAudioHandler({AudioPlayer? player}) : _player = player ?? AudioPlayer() {
-    _player.playbackEventStream.listen(
-      (_) => _broadcastState(),
-      onError: _onPlaybackError,
-    );
-    _player.playingStream.listen((_) => _broadcastState());
-    _player.icyMetadataStream.listen(_onIcyMetadata);
+  RadioAudioHandler() {
+    _listen();
+  }
+
+  void _listen() {
+    final player = _player;
+    _playerEvents.addAll([
+      player.playbackEventStream.listen(
+        (_) => _sync(),
+        onError: (Object _) => _onStreamError(),
+      ),
+      player.playingStream.listen((_) => _sync()),
+      player.playerStateStream.listen((_) => _sync()),
+      player.errorStream.listen((_) => _onStreamError()),
+      player.icyMetadataStream.listen(_onIcyMetadata),
+    ]);
+  }
+
+  /// just_audio pone en cola la emisora nueva hasta que la anterior termine de
+  /// conectar, que con una caída puede ser medio minuto. Si todavía no
+  /// responde, se deja ese reproductor y se usa otro.
+  void _replacePlayer() {
+    final stuck = _player;
+    for (final subscription in _playerEvents) {
+      unawaited(subscription.cancel());
+    }
+    _playerEvents.clear();
+    _player = AudioPlayer();
+    // Nace ya en marcha: en pausa parecería que la detuvo el usuario.
+    unawaited(_player.play());
+    _listen();
+    unawaited(stuck.dispose().catchError((Object _) {}));
   }
 
   /// Arranca el servicio de audio en segundo plano. Debe llamarse una sola vez
@@ -86,18 +113,42 @@ class RadioAudioHandler extends BaseAudioHandler implements RadioPlayer {
     action: MediaAction.stop,
   );
 
-  final AudioPlayer _player;
+  AudioPlayer _player = AudioPlayer();
+  final List<StreamSubscription<Object?>> _playerEvents = [];
+
+  /// El reproductor que aún está abriendo una transmisión.
+  AudioPlayer? _loading;
   final StreamController<String> _errors = StreamController.broadcast();
   final StreamController<String?> _nowPlaying = StreamController.broadcast();
   final ValueNotifier<Duration?> _sleepRemaining = ValueNotifier(null);
+  final StreamController<PlaybackStatus> _statuses =
+      StreamController.broadcast();
+
+  late final Reconnector _reconnector = Reconnector(
+    retry: () => unawaited(_connect()),
+    giveUp: _onGiveUp,
+  );
+
+  /// Se puso en pausa mientras se recuperaba la conexión: al continuar hay que
+  /// conectar de nuevo.
+  bool _pausedOffline = false;
+
+  /// Ya se avisó que la emisora elegida no conectó.
+  bool _failed = false;
+  PlaybackStatus? _lastStatus;
+
+  /// Numera las conexiones, para ignorar lo que llega tarde de la anterior.
+  int _request = 0;
+
+  /// Se eligió una emisora y aún no se sabe si conecta.
+  bool _opening = false;
 
   Station? _station;
   DateTime? _pausedAt;
   Timer? _sleepTicker;
 
   @override
-  Stream<PlaybackStatus> get statusStream =>
-      _player.playerStateStream.map(_toStatus).distinct();
+  Stream<PlaybackStatus> get statusStream => _statuses.stream;
 
   @override
   Stream<String?> get nowPlayingStream => _nowPlaying.stream;
@@ -116,6 +167,10 @@ class RadioAudioHandler extends BaseAudioHandler implements RadioPlayer {
   Future<void> playStation(Station station) async {
     _station = station;
     _pausedAt = null;
+    _pausedOffline = false;
+    _failed = false;
+    _opening = true;
+    _reconnector.reset();
     _nowPlaying.add(null);
 
     final item = MediaItem(
@@ -130,17 +185,39 @@ class RadioAudioHandler extends BaseAudioHandler implements RadioPlayer {
       isLive: true,
     );
     mediaItem.add(item);
+    await _connect();
+  }
 
+  /// Abre la transmisión de la emisora elegida. También la usa la reconexión.
+  Future<void> _connect() async {
+    final station = _station;
+    final item = mediaItem.value;
+    if (station == null || item == null) return;
+    final request = ++_request;
+    if (_loading == _player) _replacePlayer();
+    final player = _player;
+    _loading = player;
     try {
-      await _player.setAudioSource(
-        AudioSource.uri(Uri.parse(station.urlStream), tag: item),
-      );
+      await player
+          .setAudioSource(
+            AudioSource.uri(Uri.parse(station.urlStream), tag: item),
+          )
+          .whenComplete(() {
+            if (_loading == player) _loading = null;
+          })
+          .timeout(AppConstants.connectTimeout);
       // play() termina cuando se detiene la reproducción, por eso no se espera.
-      unawaited(_player.play());
+      if (request != _request) return;
+      unawaited(player.play());
+      _opening = false;
+      _sync();
     } on PlayerInterruptedException {
       // Se pidió otra emisora antes de que esta terminara de cargar.
-    } catch (error) {
-      _onPlaybackError(error);
+    } catch (_) {
+      // Mientras tanto el usuario pudo elegir otra.
+      if (request != _request) return;
+      _opening = false;
+      _onPlaybackError();
     }
   }
 
@@ -152,6 +229,7 @@ class RadioAudioHandler extends BaseAudioHandler implements RadioPlayer {
     if (station == null) return;
     final pausedAt = _pausedAt;
     final needsResync =
+        _pausedOffline ||
         _player.processingState == ProcessingState.idle ||
         (pausedAt != null &&
             DateTime.now().difference(pausedAt) >
@@ -170,13 +248,31 @@ class RadioAudioHandler extends BaseAudioHandler implements RadioPlayer {
   @override
   Future<void> pause() async {
     _pausedAt = DateTime.now();
-    await _player.pause();
+    // Primero se pausa: si no, parecería que continúa tras una llamada.
+    final waiting = _reconnector.isActive || _opening;
+    final paused = _player.pause();
+    if (waiting) _holdOffline();
+    await paused;
+  }
+
+  void _holdOffline() {
+    _request++;
+    _opening = false;
+    _reconnector.reset();
+    _pausedOffline = true;
+    _sync();
   }
 
   @override
   Future<void> stopPlayback() async {
     cancelSleepTimer();
     _pausedAt = null;
+    _pausedOffline = false;
+    _failed = false;
+    _opening = false;
+    _request++;
+    _reconnector.reset();
+    _station = null;
     await _player.stop();
     _nowPlaying.add(null);
     // Con el estado en "idle" el sistema retira la notificación.
@@ -240,6 +336,50 @@ class RadioAudioHandler extends BaseAudioHandler implements RadioPlayer {
   // Estado, errores y metadatos
   // ---------------------------------------------------------------------------
 
+  /// Revisa si la radio se cortó y publica el estado en la app, la
+  /// notificación y la pantalla de bloqueo.
+  void _sync() {
+    final playing = _player.playing;
+    final state = _player.processingState;
+    if (!playing) {
+      // Una llamada la pausó justo mientras se recuperaba.
+      if (_reconnector.isActive) return _holdOffline();
+      _reconnector.pausedWhileWaiting();
+    } else if (_pausedOffline) {
+      // Terminó la llamada: just_audio continúa, pero ya no hay conexión.
+      final station = _station;
+      if (station != null) unawaited(playStation(station));
+      return;
+    } else {
+      switch (state) {
+        case ProcessingState.ready:
+          if (!_opening && !_failed) _reconnector.playing();
+        case ProcessingState.buffering:
+          _reconnector.stalled();
+        case ProcessingState.idle || ProcessingState.completed:
+          if (!_reconnector.isActive) _reconnector.failed();
+        case ProcessingState.loading:
+          break;
+      }
+    }
+    _publish();
+  }
+
+  void _publish() {
+    _broadcastState();
+    final status = _status;
+    if (status == _lastStatus) return;
+    _lastStatus = status;
+    _statuses.add(status);
+  }
+
+  PlaybackStatus get _status {
+    if (_reconnector.isActive) return PlaybackStatus.reconnecting;
+    if (_opening) return PlaybackStatus.loading;
+    if (_pausedOffline) return PlaybackStatus.paused;
+    return _toStatus(PlayerState(_player.playing, _player.processingState));
+  }
+
   static PlaybackStatus _toStatus(PlayerState state) {
     switch (state.processingState) {
       case ProcessingState.idle:
@@ -255,7 +395,12 @@ class RadioAudioHandler extends BaseAudioHandler implements RadioPlayer {
 
   /// Publica el estado para la notificación y la pantalla de bloqueo.
   void _broadcastState() {
-    final playing = _player.playing;
+    if (_failed) return;
+    // Mientras se reconecta figura como activa: si no, Android quitaría la
+    // notificación y, con la pantalla apagada, dormiría la app.
+    final reconnecting = _reconnector.isActive;
+    final connecting = reconnecting || _opening;
+    final playing = (_player.playing || connecting) && !_pausedOffline;
     playbackState.add(
       playbackState.value.copyWith(
         controls: [
@@ -273,6 +418,9 @@ class RadioAudioHandler extends BaseAudioHandler implements RadioPlayer {
         },
         androidCompactActionIndices: const [0, 1],
         processingState: switch (_player.processingState) {
+          _ when reconnecting => AudioProcessingState.buffering,
+          _ when _opening => AudioProcessingState.loading,
+          _ when _pausedOffline => AudioProcessingState.ready,
           ProcessingState.idle => AudioProcessingState.idle,
           ProcessingState.loading => AudioProcessingState.loading,
           ProcessingState.buffering => AudioProcessingState.buffering,
@@ -287,7 +435,32 @@ class RadioAudioHandler extends BaseAudioHandler implements RadioPlayer {
     );
   }
 
-  void _onPlaybackError(Object error, [StackTrace? stackTrace]) {
+  /// Errores sueltos del reproductor. Mientras se abre una emisora pueden ser
+  /// de la anterior: los de la nueva los informa [_connect].
+  void _onStreamError() {
+    if (!_opening) _onPlaybackError();
+  }
+
+  void _onPlaybackError() {
+    if (_station == null || _pausedOffline || _failed) return;
+    if (_reconnector.heard) {
+      _reconnector.failed();
+      // Si se acabaron los intentos, [_onGiveUp] ya avisó.
+      if (!_failed) _publish();
+      return;
+    }
+    _showError();
+  }
+
+  /// No volvió la conexión: se avisa y se suelta la transmisión.
+  void _onGiveUp() {
+    _showError();
+    unawaited(_player.stop());
+  }
+
+  void _showError() {
+    _failed = true;
+    _lastStatus = null;
     _errors.add(
       appStrings.stationConnectError(_station?.nombre ?? appStrings.theStation),
     );

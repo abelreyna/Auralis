@@ -12,19 +12,40 @@ Uri stationOwnerMail(AppLocalizations l10n, {Station? station}) {
       ? l10n.stationOwnerSubject
       : '${l10n.stationOwnerSubject}: ${station.nombre}';
   final body = l10n.stationOwnerMail(station?.nombre ?? '', station?.id ?? '');
-  return Uri(
-    scheme: 'mailto',
-    path: AppConstants.supportEmail,
-    query:
-        'subject=${Uri.encodeComponent(subject)}'
-        '&body=${Uri.encodeComponent(body)}',
-  );
+  return _supportMail(subject, body);
+}
+
+/// Correo para sugerir una radio que no está en el catálogo, con lo que el
+/// usuario buscó.
+Uri suggestStationMail(AppLocalizations l10n, String name) => _supportMail(
+  '${l10n.suggestStationSubject}: $name',
+  l10n.suggestStationMail(name),
+);
+
+Uri _supportMail(String subject, String body) => Uri(
+  scheme: 'mailto',
+  path: AppConstants.supportEmail,
+  query:
+      'subject=${Uri.encodeComponent(subject)}'
+      '&body=${Uri.encodeComponent(body)}',
+);
+
+/// Abre la app de correo; si no hay ninguna, muestra la dirección.
+Future<void> openSupportMail(BuildContext context, Uri mail) async {
+  final messenger = ScaffoldMessenger.of(context);
+  final failed = context.l10n.couldNotOpen(AppConstants.supportEmail);
+  var opened = false;
+  try {
+    opened = await launchUrl(mail, mode: LaunchMode.externalApplication);
+  } on Exception {
+    opened = false;
+  }
+  if (!opened) messenger.showSnackBar(SnackBar(content: Text(failed)));
 }
 
 /// «¿Es tu emisora?»: aclara que Auralis es independiente y abre el correo
 /// para pedir un cambio o el retiro.
 Future<void> showStationOwner(BuildContext context, {Station? station}) async {
-  final messenger = ScaffoldMessenger.of(context);
   final l10n = context.l10n;
   final accepted = await showDialog<bool>(
     context: context,
@@ -44,19 +65,6 @@ Future<void> showStationOwner(BuildContext context, {Station? station}) async {
       ],
     ),
   );
-  if (accepted != true) return;
-  var opened = false;
-  try {
-    opened = await launchUrl(
-      stationOwnerMail(l10n, station: station),
-      mode: LaunchMode.externalApplication,
-    );
-  } on Exception {
-    opened = false;
-  }
-  if (!opened) {
-    messenger.showSnackBar(
-      SnackBar(content: Text(l10n.couldNotOpen(AppConstants.supportEmail))),
-    );
-  }
+  if (accepted != true || !context.mounted) return;
+  await openSupportMail(context, stationOwnerMail(l10n, station: station));
 }

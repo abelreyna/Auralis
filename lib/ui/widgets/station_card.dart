@@ -144,7 +144,8 @@ class _NowPlayingIndicator extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 4),
       child: switch (status) {
-        PlaybackStatus.loading => const SizedBox.square(
+        PlaybackStatus.loading ||
+        PlaybackStatus.reconnecting => const SizedBox.square(
           dimension: 20,
           child: CircularProgressIndicator(strokeWidth: 2, color: color),
         ),

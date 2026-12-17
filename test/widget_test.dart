@@ -153,20 +153,35 @@ void main() {
       );
     });
 
-    testWidgets('en Buscar se puede agregar una radio que falta', (
+    testWidgets('una radio que no está en ningún país se puede sugerir', (
       tester,
     ) async {
       await pumpApp(tester);
       await openTab(tester, 'Buscar');
-      expect(find.text('¿Falta una radio?'), findsOneWidget);
-
-      // También cuando la búsqueda no encuentra nada.
       await tester.enterText(find.byType(TextField), 'radio inexistente');
       await tester.pumpAndSettle();
       expect(find.text('Sin resultados'), findsOneWidget);
-      await tester.tap(find.text('¿Falta una radio?'));
+      // Primero se busca en todos los países.
+      expect(find.text('Sugerir esta radio'), findsNothing);
+      await tester.tap(find.text('Buscar en todo el mundo'));
       await tester.pumpAndSettle();
-      expect(find.text('Abrir Radio Browser'), findsOneWidget);
+      expect(find.text('Buscar en todo el mundo'), findsNothing);
+      expect(find.text('Sugerir esta radio'), findsOneWidget);
+    });
+
+    testWidgets('«Seguir escuchando» pone la última radio', (tester) async {
+      await pumpApp(tester);
+      expect(find.text('Seguir escuchando'), findsNothing);
+      await provider.play(provider.stations.first);
+      await tester.pumpAndSettle();
+      expect(find.text('Seguir escuchando'), findsNothing);
+
+      await provider.stop();
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Seguir escuchando'));
+      await tester.pumpAndSettle();
+      expect(provider.currentStation, provider.stations.first);
+      expect(find.text('Seguir escuchando'), findsNothing);
     });
 
     testWidgets('Buscar filtra las emisoras', (tester) async {

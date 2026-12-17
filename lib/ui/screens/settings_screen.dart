@@ -15,7 +15,6 @@ import '../widgets/account_widgets.dart';
 import '../widgets/country_picker.dart';
 import '../widgets/glass.dart';
 import '../widgets/station_owner.dart';
-import '../widgets/stations_footer.dart';
 import '../widgets/share_origin.dart';
 import 'manual_screen.dart';
 
@@ -127,11 +126,6 @@ class SettingsScreen extends StatelessWidget {
               title: l10n.userManual,
               onTap: () =>
                   context.read<ShellController>().push(const ManualScreen()),
-            ),
-            _SettingsTile(
-              icon: Icons.add_circle_outline_rounded,
-              title: l10n.addStationTitle,
-              onTap: () => showAddStation(context),
             ),
             _SettingsTile(
               icon: Icons.privacy_tip_outlined,

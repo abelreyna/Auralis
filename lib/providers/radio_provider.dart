@@ -514,7 +514,9 @@ class RadioProvider extends ChangeNotifier {
   Station? get currentStation => _current;
   PlaybackStatus get status => _status;
   bool get isPlaying => _status == PlaybackStatus.playing;
-  bool get isBusy => _status == PlaybackStatus.loading;
+  bool get isBusy =>
+      _status == PlaybackStatus.loading ||
+      _status == PlaybackStatus.reconnecting;
 
   /// Canción o programa en curso según los metadatos ICY de la emisora.
   String? get nowPlaying => _nowPlaying;
@@ -542,6 +544,7 @@ class RadioProvider extends ChangeNotifier {
     switch (_status) {
       case PlaybackStatus.playing:
       case PlaybackStatus.loading:
+      case PlaybackStatus.reconnecting:
         _status = PlaybackStatus.paused;
         notifyListeners();
         await _player.pause();
@@ -740,6 +743,11 @@ class RadioProvider extends ChangeNotifier {
   // ---------------------------------------------------------------------------
 
   final List<Station> _recentStations;
+
+  /// Para «Seguir escuchando»: la última radio, si ahora no suena ninguna.
+  Station? get lastStation => _current == null && !_isFindingSurprise
+      ? recentStations.firstOrNull
+      : null;
 
   /// Las últimas radios que sonaron, la más reciente primero. Si la emisora
   /// sigue en el catálogo se usan sus datos al día.

@@ -43,6 +43,8 @@ class _RadioMiniPlayer extends StatelessWidget {
         : '$nowPlaying • ${station.nombre}';
     final detail = hasError
         ? context.l10n.connectFailedTapRetry
+        : status == PlaybackStatus.reconnecting
+        ? context.l10n.reconnecting
         : (station.subtitle.isEmpty
               ? genreLabel(context.l10n, station.genero)
               : station.subtitle);
@@ -81,7 +83,7 @@ class _RadioMiniPlayer extends StatelessWidget {
                   Text.rich(
                     TextSpan(
                       children: [
-                        if (!hasError)
+                        if (!hasError && status != PlaybackStatus.reconnecting)
                           TextSpan(
                             text: '${context.l10n.liveShort}  ',
                             style: TextStyle(
@@ -137,7 +139,8 @@ class PlayPauseButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final (IconData icon, String tooltip) = switch (status) {
       PlaybackStatus.playing => (Icons.pause_rounded, context.l10n.pause),
-      PlaybackStatus.loading => (Icons.pause_rounded, context.l10n.pause),
+      PlaybackStatus.loading ||
+      PlaybackStatus.reconnecting => (Icons.pause_rounded, context.l10n.pause),
       PlaybackStatus.error => (Icons.refresh_rounded, context.l10n.retry),
       PlaybackStatus.paused ||
       PlaybackStatus.idle => (Icons.play_arrow_rounded, context.l10n.play),
@@ -145,7 +148,9 @@ class PlayPauseButton extends StatelessWidget {
     return _PlayButton(
       icon: icon,
       tooltip: tooltip,
-      loading: status == PlaybackStatus.loading,
+      loading:
+          status == PlaybackStatus.loading ||
+          status == PlaybackStatus.reconnecting,
       onPressed: onPressed,
       size: size,
       filled: filled,
