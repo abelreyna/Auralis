@@ -36,7 +36,7 @@
     "region": "Lima",
     "genero": "Noticias",
     "url_stream": "https://n06.radiojar.com/2fse67zuv8hvv",
-    "url_logo": "",
+    "url_logo": "https://pbo.pe/wp-content/uploads/2022/12/cropped-icon-192x192.png",
     "es_destacada": false
   },
   {
@@ -56,7 +56,7 @@
     "region": "Lima",
     "genero": "Rock & Pop",
     "url_stream": "https://mdstrm.com/audio/5fada553978fe1080e3ac5ea/icecast.audio",
-    "url_logo": "https://upload.wikimedia.org/wikipedia/commons/thumb/b/be/Logostudio92.png/225px-Logostudio92.png",
+    "url_logo": "https://static.mytuner.mobi/media/radios-150px/gScBgqwDEp.jpg",
     "es_destacada": true
   },
   {
@@ -76,7 +76,7 @@
     "region": "Lima",
     "genero": "Rock & Pop",
     "url_stream": "https://radioz.egostreaming.pe/radio/3e4f6a1b2c3d4e567890abcd/",
-    "url_logo": "",
+    "url_logo": "https://static2.mytuner.mobi/media/tvos_radios/605/radio-z-rock-pop.64ba82ca.jpg",
     "es_destacada": false
   },
   {
@@ -106,7 +106,7 @@
     "region": "Lima",
     "genero": "Cumbia",
     "url_stream": "https://karibena.egostreaming.pe/radio/6898b6e52d9e088a6de159/",
-    "url_logo": "",
+    "url_logo": "https://static2.mytuner.mobi/media/tvos_radios/144/la-karibena.e4a6a8a3.jpg",
     "es_destacada": true
   },
   {
@@ -156,7 +156,7 @@
     "region": "Lima",
     "genero": "Salsa",
     "url_stream": "https://mdstrm.com/audio/6839e261d2efddf5bfbc2d3d/icecast.audio",
-    "url_logo": "http://radiomar.pe/assets/images/imagen-Radiomar-enVivo.jpg",
+    "url_logo": "https://static2.mytuner.mobi/media/tvos_radios/094/radiomar-1063-fm.8c095564.jpg",
     "es_destacada": false
   },
   {
@@ -196,7 +196,7 @@
     "region": "Lima",
     "genero": "Baladas",
     "url_stream": "https://mdstrm.com/audio/5fad731fcf097a068af3c8f7/icecast.audio",
-    "url_logo": "",
+    "url_logo": "https://sportada.radio-grpp.io/felicidad/img/img_compartir_felicidad.png",
     "es_destacada": false
   },
   {
@@ -206,7 +206,7 @@
     "region": "Lima",
     "genero": "Baladas",
     "url_stream": "https://mdstrm.com/audio/6839e24cf4eacd81ada4e6b4/icecast.audio",
-    "url_logo": "",
+    "url_logo": "https://upload.wikimedia.org/wikipedia/commons/a/a2/Logolainolvidable2020.png",
     "es_destacada": false
   },
   {
@@ -226,7 +226,7 @@
     "region": "La Libertad",
     "genero": "Folklore",
     "url_stream": "https://raymistream.net/listen/perufolkradio/live",
-    "url_logo": "https://perufolkradio.com/wp-content/uploads/2020/06/cropped-pfr512-180x180.png",
+    "url_logo": "https://i.postimg.cc/VkPf5xJY/images.png",
     "es_destacada": false
   },
   {
@@ -276,7 +276,7 @@
     "region": "Cusco",
     "genero": "Variado",
     "url_stream": "https://stream.radiosalkantaycusco.com/7662/stream",
-    "url_logo": "",
+    "url_logo": "https://static2.mytuner.mobi/media/tvos_radios/717/radio-salkantay.2eaf541c.jpg",
     "es_destacada": false
   },
   {
@@ -296,7 +296,7 @@
     "region": "Piura",
     "genero": "Variado",
     "url_stream": "https://miradioperu.com/8008/stream",
-    "url_logo": "",
+    "url_logo": "https://cdn.instant.audio/images/logos/radios-com-pe/girasol-piura.png",
     "es_destacada": false
   },
   {
@@ -306,7 +306,7 @@
     "region": "La Libertad",
     "genero": "Variado",
     "url_stream": "http://oyotunstream.com:7066/;",
-    "url_logo": "",
+    "url_logo": "https://static-media.streema.com/media/cache/b1/a0/b1a00fb4b10b496411a62343660d97f4.jpg",
     "es_destacada": false
   },
   {
@@ -316,7 +316,7 @@
     "region": "Lambayeque",
     "genero": "Variado",
     "url_stream": "https://sp.onliveperu.com/8128/stream",
-    "url_logo": "https://www.estacionesfm.com/imgfm/imgfm/radio_fuego_4x4x4x.png",
+    "url_logo": "",
     "es_destacada": false
   },
   {
@@ -365,7 +365,7 @@
     "frecuencia": "",
     "region": "Apurímac",
     "genero": "Noticias",
-    "url_stream": "http://servistream.info:8482/stream",
+    "url_stream": "https://servistreampro.info:8486/;",
     "url_logo": "https://radiotitanka.pe/imgs/titanka_logo.png",
     "es_destacada": false
   },
@@ -386,7 +386,7 @@
     "region": "Loreto",
     "genero": "Variado",
     "url_stream": "https://sp.oyotunstream.com/8006/stream",
-    "url_logo": "",
+    "url_logo": "https://static2.mytuner.mobi/media/tvos_radios/308/radio-loreto.2fc00c1a.png",
     "es_destacada": false
   },
   {
@@ -406,7 +406,7 @@
     "region": "Moquegua",
     "genero": "Rock & Pop",
     "url_stream": "https://stream.zeno.fm/nf615ybey98uv",
-    "url_logo": "",
+    "url_logo": "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEhndOcTdeCMulzisL68FlcTNOgiV8xFT1P23kaj7f88YYPJ-ER0Mj7MjESHTbu-4czWMhtoHNtKTL-xUtiwRTTHM55BxGfdzLOSpHzcvDsyVPcRkE-JPukLelZP1NaOkDbGq-VLEvp2iuED4DrZWK9o5u9vsOsTW-ABd_XyC9XNwYElvmqlJgbuxY4dvWBh/s320/1000047887.jpg",
     "es_destacada": false
   },
   {
@@ -426,7 +426,7 @@
     "region": "San Martín",
     "genero": "Variado",
     "url_stream": "https://mediastreamm.com/8202/stream/;",
-    "url_logo": "",
+    "url_logo": "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEhAk78RY1kARs3ptAByw7UJx77qFJFbeHReCamziBlFtnhBywNhZFL3SFFDXUbSxdmZ_z7PTuPcQ-T94i962yzsvOtF4d-Nn-X6sU2YxMwKt3hWQ0tB8z0izITRximbCOP_s6EOFeA9imVhCnAgQLLXQ9U49PuWSVql5dwPcxZ9DPJEvoOmIr2bpyywhfV0/s320/1000047953.jpg",
     "es_destacada": false
   },
   {
